@@ -57,7 +57,12 @@ function updateMutCloud(dt, t) {
   const ev = MC.cur; MC.t += dt;
   // tanaman hilang/diganti saat awan datang: batal
   const pl = plotsOfLoc()[ev.i];
-  if (ev.loc !== state.locId || !pl || !pl.cropId) { MC.phase = 'leave'; MC.t = 0; MC.from.copy(MC.pos); MC.to.copy(MC.pos).addScaledVector(SCR_R, 16); }
+  if (MC.phase !== 'leave' && (ev.loc !== state.locId || !pl || !pl.cropId)) {   // cukup sekali, kalau diulang tiap frame awan diam di tempat
+    const nx = nextTarget();
+    if (nx) mcStartApproach(nx, false);
+    else { MC.phase = 'leave'; MC.t = 0; MC.from.copy(MC.pos); MC.to.copy(MC.pos).addScaledVector(SCR_R, 16); }
+    return;
+  }
   const pal = MC.pal || boltPal(null, 0);
   let glow = 0, dark = 0;
   if (MC.phase === 'approach') {

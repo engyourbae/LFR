@@ -50,7 +50,7 @@
     const now = performance.now();
     if (now - modalT > 120) { modalT = now; const mo = !!document.querySelector('.modal-backdrop.open'); if (mo !== modalOpen) { modalOpen = mo; if (!mo) renderer.shadowMap.needsUpdate = true; } }
     const idle = coarse && now - lastAct > 5000;
-    const cap = modalOpen ? 10 : idle ? 30 : 60;
+    const cap = modalOpen ? 10 : idle ? 30 : (P.max || 60);
     if (cap < 60 || frozen) { P.minRatio = P.ratio; guardUntil = now + 2500; }
     else if (now > guardUntil && P.minRatio !== 0.75) P.minRatio = 0.75;   // pengatur resolusi lama jangan salah mengira FPS rendah
     if (P.cap !== cap) P.cap = cap;

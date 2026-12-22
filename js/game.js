@@ -162,7 +162,7 @@ function updateLightning(dt) {
   }
   LIGHT.f = f;
   if (LIGHT.pal && LIGHT.pal.rainbow) { const c = CL.tmp2.setHSL((time * 1.3) % 1, 1, 0.65); flashPoint.color.copy(c); flashHemi.color.copy(c); flashHemi.groundColor.copy(c); strikeGlow.material.color.copy(c); }
-  flashEl.style.opacity = (f * 0.26).toFixed(3);
+  flashEl.style.opacity = (f * 0.26).toFixed(3); flashEl.style.visibility = f > 0 ? 'visible' : 'hidden';
   flashHemi.intensity = f * 1.0;
   renderer.toneMappingExposure = expBase + f * 0.3;
   cloudMat.emissiveIntensity = f * 0.9;
@@ -173,7 +173,7 @@ function updateLightning(dt) {
       m.material.opacity = Math.min(1, fl * (m.geometry.parameters.radius > 0.1 ? 0.6 : 1));
       if (b.rainbow && m.userData.hue != null) m.material.color.setHSL((time * 1.3 + m.userData.hue) % 1, 1, 0.6);
     });
-    if (b.t > b.life) { scene.remove(b.grp); b.grp.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); bolts.splice(i, 1); }
+    if (b.t > b.life) { scene.remove(b.grp); b.grp.children.forEach(m => { m.geometry.dispose(); if (m.material.userData.pool && boltMats.length < 36) boltMats.push(m.material); else m.material.dispose(); }); bolts.splice(i, 1); }
   }
 }
 function processStrikes(dt) {

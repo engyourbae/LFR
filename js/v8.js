@@ -19,3 +19,13 @@
   addEventListener('pagehide', leave); addEventListener('pageshow', back);
   catchUp(); save();
 })();
+/* pemanasan shader petir & percikan saat memuat, supaya sambaran pertama tidak tersendat */
+(function () {
+  try {
+    const g = makeBolt(new T.Vector3(0, 10, 0), new T.Vector3(0, 1, 0));
+    const m = new T.Mesh(partGeo, new T.MeshBasicMaterial({ transparent: true }));
+    scene.add(g, m); renderer.compile(scene, camera); scene.remove(g, m);
+    g.children.forEach(o => { o.geometry.dispose(); boltMats.push(o.material); });
+    partPool.push(m);
+  } catch (e) { console.warn('prewarm', e); }
+})();

@@ -52,6 +52,7 @@ function placeCloud(c) { // posisi di bidang: u searah layar-kanan, v kedalaman 
 
 /* ---------- lightning ---------- */
 const bolts = [];
+const boltMats = [];   // dipakai ulang: shader petir tidak dikompilasi ulang tiap sambaran
 const WHITE_L = new T.Color('#ffffff');
 /* warna petir mengikuti mutasi / ukuran target */
 function boltPal(mutId, sz) {
@@ -74,7 +75,9 @@ function makeBolt(from, to, pal) {
   const grp = new T.Group();
   const addTube = (arr, r, color, op, hue) => {
     const geo = new T.TubeGeometry(new T.CatmullRomCurve3(arr, false, 'catmullrom', 0.1), arr.length * 3, r, 5, false);
-    const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    const mat = boltMats.pop() || new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    mat.color.set(color); mat.opacity = op; mat.userData.pool = true;
+    const m = new T.Mesh(geo, mat);
     m.renderOrder = 8; if (pal.rainbow && hue != null) m.userData.hue = hue; grp.add(m);
   };
   addTube(pts, 0.05, '#ffffff', 1); addTube(pts, 0.2, pal.mid, 0.5, 0); addTube(pts, 0.45, pal.outer, 0.2, 0.33);
