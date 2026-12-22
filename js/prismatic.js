@@ -28,7 +28,7 @@
     for (let i = 1; i < seg; i++) { const t = i / seg, p = from.clone().lerp(to, t), j = Math.pow(1 - t, 1.2) * amp + 0.05; p.x += rand(-j, j) * 0.8; p.z += rand(-j, j) * 0.8; pts.push(p); }
     pts.push(to.clone()); return pts;
   }
-  function makePrismBolt(from, to, I) {
+  function makePrismBolt(from, to, I, lite) {
     const grp = new T.Group(), pts = mainPath(from, to, 15, 1.25);
     tube(grp, pts, 0.07, '#ffffff', 1); tube(grp, pts, 0.2, '#ffffff', 0.5);
     tube(grp, pts, 0.85 * I, '#ff6bd6', 0.09, 0.5);
@@ -40,7 +40,7 @@
       });
       tube(grp, arr, 0.05, hexHue(k / CH), 1, k / CH); tube(grp, arr, 0.2, hexHue(k / CH), 0.34, k / CH);
     }
-    const nF = Math.round(4 + 8 * I);
+    const nF = lite ? 2 : Math.round(4 + 8 * I);   // sambaran susulan memakai cabang sedikit
     for (let b = 0; b < nF; b++) {                        // cabang berwarna + anak cabang
       const si = 2 + Math.floor(Math.random() * 10), st = pts[si], hue = Math.random();
       const grow = (start, dir, steps, depth) => {
@@ -63,7 +63,7 @@
     return grp;
   }
   const _makeBolt = makeBolt;
-  makeBolt = function (from, to, pal) { return pal && pal.rainbow ? makePrismBolt(from, to, pal.tier >= 8 ? 1 : 0.72) : _makeBolt(from, to, pal); };
+  makeBolt = function (from, to, pal) { if (pal && pal.rainbow && PR.main) { const g = PR.main; PR.main = null; return g; } return pal && pal.rainbow ? makePrismBolt(from, to, pal.tier >= 8 ? 1 : 0.72) : _makeBolt(from, to, pal); };
 
   /* ---------- suara ---------- */
   function bus() { if (!AU.ctx) return null; if (!PR.bus) { PR.bus = AU.ctx.createGain(); PR.bus.connect(AU.ctx.destination); } PR.bus.gain.value = state.bgmOn ? 1 : 0; return PR.bus; }
@@ -122,8 +122,7 @@
   }
   function restrike(tg, pal, I) {
     const from = new V3(tg.x + rand(-0.7, 0.7), tg.fy != null ? tg.fy : 10.5, tg.z + rand(-0.7, 0.7)), to = new V3(tg.x, tg.y != null ? tg.y : 0.8, tg.z);
-    const grp = makePrismBolt(from, to, I); scene.add(grp); bolts.push({ grp, t: 0, life: 0.5, rainbow: true });
-    const arcs = groundArcs(tg.x, tg.z, I); scene.add(arcs); bolts.push({ grp: arcs, t: 0, life: 0.9, rainbow: true });
+    const grp = PR.extra.pop() || makePrismBolt(from, to, I, true); scene.add(grp); bolts.push({ grp, t: 0, life: 0.5, rainbow: true });
     ring(tg.x, tg.z, Math.random(), true, I); PR.shake = Math.max(PR.shake, 0.14 * I);
     if (tg.slot != null && slots[tg.slot]) slots[tg.slot].zap = 1;
     rainbowBurst(tg.x, tg.z, 3);
@@ -142,16 +141,24 @@
   };
   function startNext() {
     const e = PR.q.shift(); if (!e) return;
-    PR.cur = e; PR.t = 0; PR.fired = false; PR.I = e.tier >= 8 ? 1 : 0.72; PR.D = 1.15 * (PR.I > 0.9 ? 1 : 0.8); PR.nextSpark = 0; PR.nextRing = 0; PR.ev = (PR.I > 0.9 ? [0.12, 0.29, 0.52] : [0.14, 0.32]).map(t => ({ t, done: false }));
+    PR.cur = e; PR.step = 0; PR.extra = []; PR.main = PR.arcs = null; PR.t = 0; PR.fired = false; PR.I = e.tier >= 8 ? 1 : 0.72; PR.D = 1.15 * (PR.I > 0.9 ? 1 : 0.8); PR.nextSpark = 0; PR.nextRing = 0; PR.ev = (PR.I > 0.9 ? [0.12, 0.29, 0.52] : [0.14, 0.32]).map(t => ({ t, done: false }));
     PR.recent[e.key] = performance.now();
     PR.cloud = !!(MC.phase === 'strike' && MC.cur && MC.cur.i === e.tg.slot && e.tg.slot != null);
     if (PR.cloud) MC.hits = 2;                          // awan tidak menyambar sendiri lagi: urutan ini yang mengurus
     sfxDread(PR.D);
   }
   function finish() {
+    [PR.main, PR.arcs].concat(PR.extra || []).forEach(g => g && g.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); })); PR.main = PR.arcs = null; PR.extra = [];
     PR.cur = null; PR.cloud = false; PR.dim = 0; PR.shake = 0; camera.position.copy(CAM0);
     dread.style.opacity = 0; flashP.style.opacity = 0; if (AU.master) setMaster();
     if (PR.q.length) startNext();
+  }
+  function prebuild() {                                   // satu bentuk per frame, bukan semuanya saat menyambar
+    const tg = PR.cur.tg, I = PR.I, step = PR.step || 0; if (step > 4) return; PR.step = step + 1;
+    if (step === 1) { PR.arcs = groundArcs(tg.x, tg.z, I); return; }
+    const from = new V3(tg.x + rand(-0.6, 0.6), tg.fy != null ? tg.fy : 10.5, tg.z + rand(-0.6, 0.6)), to = new V3(tg.x, tg.y != null ? tg.y : 0.8, tg.z);
+    const g = makePrismBolt(from, to, I, step > 0);
+    if (step === 0) PR.main = g; else PR.extra.push(g);
   }
   function fire() {
     const e = PR.cur, tg = Object.assign({}, e.tg, { __pr: true }), I = PR.I, pal = boltPal(tg.mut, tg.sz);
@@ -160,7 +167,7 @@
     const lb = bolts[bolts.length - 1]; if (lb) lb.life = 1.5;
     LIGHT.timeline = [[0, 1], [0.06, 0.2], [0.12, 1], [0.2, 0.25], [0.29, 1], [0.38, 0.2], [0.52, 0.95], [0.7, 0.3], [0.9, 0.55], [1.25, 0.12]].filter(p => I > 0.9 || p[0] < 0.4 || p[0] > 0.8);
     LIGHT.t = 0; LIGHT.hold = 1.45;
-    const arcs = groundArcs(tg.x, tg.z, I); scene.add(arcs); bolts.push({ grp: arcs, t: 0, life: 1.2, rainbow: true });
+    const arcs = PR.arcs || groundArcs(tg.x, tg.z, I); PR.arcs = null; scene.add(arcs); bolts.push({ grp: arcs, t: 0, life: 1.2, rainbow: true });
     ring(tg.x, tg.z, 0, true, I); ring(tg.x, tg.z, 0.33, true, I * 0.75); ring(tg.x, tg.z, 0.66, true, I * 0.5); pillar(tg.x, tg.z, I);
     rainbowBurst(tg.x, tg.z, 7); PR.shake = 0.26 * I; sfxBoom(I);
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 70, 40, 220]); } catch (_) {}
@@ -172,6 +179,7 @@
     if (e) {
       PR.t += dt; const tg = e.tg, I = PR.I;
       if (!PR.fired) {
+        prebuild();
         const k = clamp(PR.t / PR.D, 0, 1);
         PR.dim = smooth(0, 0.35, k) * 0.62 * I; PR.shake = Math.max(PR.shake * 0.9, 0.012 * k * k * (0.5 + I * 0.5));
         dread.style.opacity = (k * 0.95).toFixed(3); dread.style.setProperty('--h', ((time * 90) % 360).toFixed(0));

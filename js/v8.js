@@ -27,5 +27,10 @@
     scene.add(g, m); renderer.compile(scene, camera); scene.remove(g, m);
     g.children.forEach(o => { o.geometry.dispose(); boltMats.push(o.material); });
     partPool.push(m);
+    const add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide };
+    const r = new T.Mesh(new T.RingGeometry(0.9, 1, 8), new T.MeshBasicMaterial(add));
+    const cg = new T.CylinderGeometry(1, 1, 1, 6, 1, true); cg.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(cg.attributes.position.count * 3), 3));
+    const p = new T.Mesh(cg, new T.MeshBasicMaterial(Object.assign({ vertexColors: true, fog: false }, add)));
+    scene.add(r, p); renderer.compile(scene, camera); scene.remove(r, p); window.__keepFx = [r, p];
   } catch (e) { console.warn('prewarm', e); }
 })();
