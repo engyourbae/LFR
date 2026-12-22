@@ -5,15 +5,15 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::sync::OnceLock;
 
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 3;
 const CONFIG_JSON: &str = include_str!("../data/config.json");
 
 #[derive(Deserialize)]
 struct Mutation { id: String, tier: f64, w: f64, mult: f64 }
 #[derive(Deserialize)]
-struct Size { kg: f64 }
+struct Size { kg: f64, coin: f64 }
 #[derive(Deserialize)]
-struct Crop { id: String, kg: f64, #[serde(default)] secret: bool }
+struct Crop { id: String, kg: f64, coin: f64, #[serde(default)] secret: bool }
 #[derive(Deserialize)]
 struct Config {
     #[serde(rename = "CROPS")] crops: Vec<Crop>,
@@ -120,6 +120,81 @@ pub fn normalize_save(raw: &str) -> Option<String> {
     serde_json::to_string(&Value::Object(o)).ok()
 }
 
+
+// ---------- V3: tas & item (padanan ui.js, v3.js, config.js) ----------
+fn mut_of(it: &Value) -> Option<&'static Mutation> {
+    it.get("mut").and_then(Value::as_str).and_then(|s| cfg().mutations.iter().find(|m| m.id == s))
+}
+fn num(it: &Value, k: &str) -> f64 { it.get(k).and_then(Value::as_f64).unwrap_or(0.0) }
+fn has_mut(it: &Value) -> bool { it.get("mut").and_then(Value::as_str).map_or(false, |s| !s.is_empty()) }
+fn truthy(it: &Value, k: &str) -> bool {
+    match it.get(k) { Some(Value::Bool(b)) => *b, Some(Value::Number(n)) => n.as_f64() != Some(0.0), Some(Value::String(s)) => !s.is_empty(), Some(Value::Array(_)) | Some(Value::Object(_)) => true, _ => false }
+}
+fn rank_of(it: &Value) -> f64 { mut_of(it).map_or(0.0, |m| m.tier * 10.0) + num(it, "sz") * 3.0 + num(it, "kg") * 0.01 }
+fn crop_of(it: &Value) -> &'static Crop {
+    let id = it.get("crop").and_then(Value::as_str).unwrap_or("");
+    cfg().crops.iter().find(|c| c.id == id).unwrap_or(&cfg().crops[0])
+}
+fn id_of(it: &Value) -> f64 { num(it, "id") }
+fn displayed(display: &[Value], id: f64) -> bool { display.iter().any(|d| d.as_f64() == Some(id)) }
+fn kind_of(it: &Value) -> &'static str {
+    let sz = num(it, "sz") != 0.0;
+    if has_mut(it) { if sz { "Mutasi Besar" } else { "Mutasi" } } else if sz { "Besar" } else { "Normal" }
+}
+/// kode filter: 0 semua, 1 normal, 2 besar, 3 mutasi, 4 mutasi besar
+fn filter_ok(it: &Value, f: u32) -> bool {
+    let (m, s) = (has_mut(it), num(it, "sz") != 0.0);
+    match f { 0 => true, 1 => !m && !s, 2 => !m && s, 3 => m && !s, 4 => m && s, _ => false }
+}
+/// Harga jual satu item (padanan price() di v3.js): 25% nilai dasar, minimal 1.
+pub fn sell_price(crop_idx: usize, mut_idx: i32, sz: u32) -> i32 {
+    let c = &cfg().crops[crop_idx];
+    let v = c.coin * mu(mut_idx).map_or(1.0, |m| m.mult) * cfg().sizes[sz as usize].coin * 0.25;
+    (v.round() as i32).max(1)
+}
+/// op: 0 urut+filter (arg=kode filter) -> larik id | 1 item terbuang saat tas penuh (arg 0 = aturan ui.js, 1 = aturan v3.js) -> id atau -1
+///     2 total kg | 3 slot pajangan untuk item baru | 4 nama+jenis tiap item
+pub fn inventory_op(op: u32, input: &str, arg: f64) -> Option<String> {
+    let d: Value = serde_json::from_str(input).ok()?;
+    let bag = d.get("bag")?.as_array()?;
+    let disp: &[Value] = d.get("display").and_then(Value::as_array).map_or(&[], |v| v.as_slice());
+    let out: Value = match op {
+        0 => {
+            let mut l: Vec<&Value> = bag.iter().filter(|i| filter_ok(i, arg as u32)).collect();
+            l.sort_by(|a, b| rank_of(b).partial_cmp(&rank_of(a)).unwrap_or(std::cmp::Ordering::Equal));
+            Value::Array(l.iter().map(|i| i.get("id").cloned().unwrap_or(Value::Null)).collect())
+        }
+        1 => {
+            let mut lo: Option<&Value> = None;
+            for x in bag {
+                let ok = !displayed(disp, id_of(x)) && (arg == 0.0 || !truthy(x, "fav"));
+                if ok && lo.map_or(true, |l| rank_of(x) < rank_of(l)) { lo = Some(x); }
+            }
+            lo.map_or(Value::from(-1), |l| l.get("id").cloned().unwrap_or(Value::from(-1)))
+        }
+        2 => Value::from(bag.iter().fold(0.0, |a, b| a + num(b, "kg"))),
+        3 => {
+            let find = |x: &Value| bag.iter().any(|i| x.as_f64().map_or(false, |v| id_of(i) == v));
+            let mut s: i64 = disp.iter().position(|x| x.is_null() || !find(x)).map_or(-1, |p| p as i64);
+            if s < 0 {
+                let mut lo = 1e9;
+                for (k, x) in disp.iter().enumerate() {
+                    let r = bag.iter().find(|i| x.as_f64() == Some(id_of(i))).map_or(0.0, rank_of);
+                    if r < lo { lo = r; s = k as i64; }
+                }
+            }
+            Value::from(s)
+        }
+        4 => Value::Array(bag.iter().map(|i| {
+            let (c, m, sz) = (crop_of(i), mut_of(i), num(i, "sz"));
+            let _ = m;
+            serde_json::json!({ "kind": kind_of(i), "crop": c.id, "sz": sz })
+        }).collect()),
+        _ => return None,
+    };
+    serde_json::to_string(&out).ok()
+}
+
 // ---------- ekspor C-ABI untuk browser ----------
 static mut OUT: Vec<u8> = Vec::new();
 fn set_out(s: String) -> *const u8 {
@@ -134,6 +209,11 @@ fn set_out(s: String) -> *const u8 {
     let s = std::str::from_utf8(std::slice::from_raw_parts(p, n)).unwrap_or("");
     set_out(normalize_save(s).unwrap_or_default())
 }
+#[no_mangle] pub unsafe extern "C" fn core_inventory(op: u32, p: *const u8, n: usize, arg: f64) -> *const u8 {
+    let s = std::str::from_utf8(std::slice::from_raw_parts(p, n)).unwrap_or("");
+    set_out(inventory_op(op, s, arg).unwrap_or_default())
+}
+#[no_mangle] pub extern "C" fn core_sell_price(crop: u32, m: i32, sz: u32) -> i32 { sell_price(crop as usize, m, sz) }
 #[no_mangle] pub extern "C" fn core_mut_chance(kaca: u32, badai: u32, l: f64) -> f64 { mut_chance(kaca != 0, badai != 0, l) }
 #[no_mangle] pub extern "C" fn core_roll_mutation(r1: f64, r2: f64, kaca: u32, badai: u32, l: f64) -> i32 { roll_mutation(r1, r2, kaca != 0, badai != 0, l) }
 #[no_mangle] pub extern "C" fn core_roll_size(r: f64, l: f64) -> u32 { roll_size(r, l) }
@@ -147,6 +227,13 @@ mod tests {
     use super::*;
     #[test] fn abi_cocok_bridge() {
         assert!(include_str!("../../js/rust_bridge.js").contains(&format!("const ABI = {};", ABI_VERSION)));
+    }
+    #[test] fn tas_urut_dan_buang() {
+        let bag = r#"{"bag":[{"id":1,"crop":"sawi","kg":1},{"id":2,"crop":"sawi","mut":"emas","sz":1,"kg":1},{"id":3,"crop":"sawi","kg":1}],"display":[2,null]}"#;
+        assert_eq!(inventory_op(0, bag, 0.0).unwrap(), "[2,1,3]");
+        assert_eq!(inventory_op(1, bag, 0.0).unwrap(), "1");
+        assert_eq!(inventory_op(0, bag, 3.0).unwrap(), "[]");
+        assert_eq!(sell_price(0, -1, 0), 6);
     }
     #[test] fn rumus_dasar() {
         assert_eq!(mut_chance(false, false, 0.0), 0.10);
