@@ -5,15 +5,15 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::sync::OnceLock;
 
-pub const ABI_VERSION: u32 = 3;
+pub const ABI_VERSION: u32 = 4;
 const CONFIG_JSON: &str = include_str!("../data/config.json");
 
 #[derive(Deserialize)]
 struct Mutation { id: String, tier: f64, w: f64, mult: f64 }
 #[derive(Deserialize)]
-struct Size { kg: f64, coin: f64 }
+struct Size { kg: f64, coin: f64, vis: f64 }
 #[derive(Deserialize)]
-struct Crop { id: String, kg: f64, coin: f64, #[serde(default)] secret: bool }
+struct Crop { id: String, kg: f64, coin: f64, dur: f64, #[serde(default)] secret: bool }
 #[derive(Deserialize)]
 struct Config {
     #[serde(rename = "CROPS")] crops: Vec<Crop>,
@@ -195,6 +195,20 @@ pub fn inventory_op(op: u32, input: &str, arg: f64) -> Option<String> {
     serde_json::to_string(&out).ok()
 }
 
+
+// ---------- V4: tanaman & pertumbuhan (padanan updateGrowth/plantAt/updatePlots di game.js) ----------
+/// Hujan menyiram otomatis. Padanan dua baris `if (rainy ...) p.watered = true` di updateGrowth.
+pub fn watered_after(watered: bool, rainy: bool) -> bool { watered || rainy }
+/// Tambahan pertumbuhan satu langkah. Sama persis dengan versi JS: dt sudah dibatasi 0.1 oleh loop render (belum diubah).
+pub fn growth_step(growth: f64, dt: f64, speed_mult: f64, watered: bool) -> f64 {
+    growth + dt * speed_mult * (if watered { 1.65 } else { 1.0 })
+}
+pub fn growth_pct(growth: f64, dur: f64) -> f64 { clamp(growth / dur, 0.0, 1.0) }
+fn smooth(a: f64, b: f64, x: f64) -> f64 { let t = clamp((x - a) / (b - a), 0.0, 1.0); t * t * (3.0 - 2.0 * t) }
+fn vis(tier: u32) -> f64 { cfg().sizes.get(tier as usize).map_or(1.0, |s| s.vis) }
+pub fn leaf_scale(pct: f64, tier: u32) -> f64 { (0.22 + 0.78 * smooth(0.0, 0.85, pct)) * (1.0 + (vis(tier) - 1.0) * 0.5) }
+pub fn fruit_scale(pct: f64, tier: u32) -> f64 { smooth(0.5, 1.0, pct).max(0.01) * vis(tier) }
+
 // ---------- ekspor C-ABI untuk browser ----------
 static mut OUT: Vec<u8> = Vec::new();
 fn set_out(s: String) -> *const u8 {
@@ -214,6 +228,12 @@ fn set_out(s: String) -> *const u8 {
     set_out(inventory_op(op, s, arg).unwrap_or_default())
 }
 #[no_mangle] pub extern "C" fn core_sell_price(crop: u32, m: i32, sz: u32) -> i32 { sell_price(crop as usize, m, sz) }
+#[no_mangle] pub extern "C" fn core_watered_after(w: u32, rainy: u32) -> u32 { watered_after(w != 0, rainy != 0) as u32 }
+#[no_mangle] pub extern "C" fn core_growth(g: f64, dt: f64, speed: f64, w: u32) -> f64 { growth_step(g, dt, speed, w != 0) }
+#[no_mangle] pub extern "C" fn core_growth_pct(g: f64, dur: f64) -> f64 { growth_pct(g, dur) }
+#[no_mangle] pub extern "C" fn core_leaf_scale(pct: f64, tier: u32) -> f64 { leaf_scale(pct, tier) }
+#[no_mangle] pub extern "C" fn core_fruit_scale(pct: f64, tier: u32) -> f64 { fruit_scale(pct, tier) }
+#[no_mangle] pub extern "C" fn core_lightning_boost(crop: u32) -> f64 { cfg().crops[crop as usize].dur * 0.04 }
 #[no_mangle] pub extern "C" fn core_mut_chance(kaca: u32, badai: u32, l: f64) -> f64 { mut_chance(kaca != 0, badai != 0, l) }
 #[no_mangle] pub extern "C" fn core_roll_mutation(r1: f64, r2: f64, kaca: u32, badai: u32, l: f64) -> i32 { roll_mutation(r1, r2, kaca != 0, badai != 0, l) }
 #[no_mangle] pub extern "C" fn core_roll_size(r: f64, l: f64) -> u32 { roll_size(r, l) }
@@ -234,6 +254,13 @@ mod tests {
         assert_eq!(inventory_op(1, bag, 0.0).unwrap(), "1");
         assert_eq!(inventory_op(0, bag, 3.0).unwrap(), "[]");
         assert_eq!(sell_price(0, -1, 0), 6);
+    }
+    #[test] fn pertumbuhan() {
+        assert_eq!(growth_step(0.0, 0.1, 3.0, false), 0.30000000000000004);
+        assert_eq!(growth_step(1.0, 0.1, 1.0, true), 1.0 + 0.1 * 1.0 * 1.65);
+        assert!(watered_after(false, true) && !watered_after(false, false));
+        assert_eq!(growth_pct(30.0, 20.0), 1.0);
+        assert!(leaf_scale(0.0, 0) > 0.21 && fruit_scale(0.0, 0) == 0.01);
     }
     #[test] fn rumus_dasar() {
         assert_eq!(mut_chance(false, false, 0.0), 0.10);
