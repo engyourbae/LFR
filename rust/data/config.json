@@ -378,7 +378,7 @@
   }
  ],
  "BAG_MAX": 150,
- "STORAGE_KEY": "lutio_farmstead_save_v1",
+ "STORAGE_KEY": "lutio_rust_save_v1",
  "OLD_MUT": {
   "emas": "emas",
   "safir": "perak",
