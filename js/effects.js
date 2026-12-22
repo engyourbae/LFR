@@ -1,9 +1,11 @@
 /* ---------- particles ---------- */
 const parts = [];
 const partGeo = new T.SphereGeometry(0.07, 6, 5);
+const partPool = [];   // pooling: partikel dipakai ulang, tidak dibuat/dibuang terus
 function burst(pos, color, n, up = 3.2, spread = 1.6, grav = 8) {
   for (let i = 0; i < n; i++) {
-    const m = new T.Mesh(partGeo, new T.MeshBasicMaterial({ color, transparent: true }));
+    const m = partPool.pop() || new T.Mesh(partGeo, new T.MeshBasicMaterial({ transparent: true }));
+    m.material.color.set(color); m.material.opacity = 1;
     m.position.copy(pos); scene.add(m);
     const a = rand(0, 6.28), s = rand(0.3, 1) * spread;
     parts.push({ m, v: new T.Vector3(Math.cos(a) * s, rand(0.5, 1) * up, Math.sin(a) * s), life: rand(0.5, 0.9), grav });
@@ -13,7 +15,7 @@ function updateParts(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.life -= dt; p.v.y -= p.grav * dt; p.m.position.addScaledVector(p.v, dt);
     p.m.material.opacity = clamp(p.life * 2, 0, 1);
-    if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); parts.splice(i, 1); }
+    if (p.life <= 0) { scene.remove(p.m); if (partPool.length < 96) partPool.push(p.m); else p.m.material.dispose(); parts.splice(i, 1); }
   }
 }
 
@@ -125,11 +127,44 @@ function doLightning() {
 }
 
 /* ---------- rain ---------- */
-const RAIN_N = 1100, rainPos = new Float32Array(RAIN_N * 6), rainSeed = [];
+const RAIN_N = 420, rainPos = new Float32Array(RAIN_N * 6), rainSeed = [];
 for (let i = 0; i < RAIN_N; i++) rainSeed.push({ x: rand(-17, 17), z: rand(-17, 17), y: rand(0, 11), sp: rand(16, 24) });
 const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rainPos, 3)); rainGeo.setDrawRange(0, 0);
 const rain = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: '#cfe3ff', transparent: true, opacity: 0.55, depthWrite: false }));
 rain.frustumCulled = false; scene.add(rain);
+
+/* riak, percikan, genangan: pool tetap (3 draw call), anak dari `rain` agar ikut tersembunyi di map tanpa hujan */
+const RIP_N = 40, DROP_N = 80, PUD = [[-7.5, 3], [7.2, 4.5], [-6.8, -3.5], [0.5, 6.8], [6.6, 1.2], [-3, 7.5]];
+const flat = (color, op) => { return new T.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }); };
+const ripGeo = new T.RingGeometry(0.82, 1, 14).rotateX(-Math.PI / 2), pudGeo = new T.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
+const ripMesh = new T.InstancedMesh(ripGeo, flat('#e4f1ff', 0.4), RIP_N);
+const pudMesh = new T.InstancedMesh(pudGeo, flat('#8fb4cc', 0), PUD.length);
+const dropPos = new Float32Array(DROP_N * 3).fill(-9), dropVel = new Float32Array(DROP_N * 3), dropGeo = new T.BufferGeometry();
+dropGeo.setAttribute('position', new T.BufferAttribute(dropPos, 3));
+const drops = new T.Points(dropGeo, new T.PointsMaterial({ color: '#e4f1ff', size: 2.5, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
+const rips = Array.from({ length: RIP_N }, () => ({ t: 1, x: 0, y: 0, z: 0 })), dum = new T.Object3D();
+let ripI = 0, dropI = 0;
+PUD.forEach(([x, z], i) => { dum.position.set(x, 0.015, z); dum.scale.set(0.6 + (i % 3) * 0.2, 1, 0.4 + (i % 2) * 0.15); dum.updateMatrix(); pudMesh.setMatrixAt(i, dum.matrix); });
+dum.scale.set(0, 0, 0); dum.updateMatrix(); for (let i = 0; i < RIP_N; i++) ripMesh.setMatrixAt(i, dum.matrix);
+[ripMesh, pudMesh, drops].forEach(o => { o.frustumCulled = false; rain.add(o); });
+function splash(x, y, z) {
+  const r = rips[ripI = (ripI + 1) % RIP_N]; r.t = 0; r.x = x; r.y = y; r.z = z;
+  for (let k = 0; k < 2; k++) { const o = (dropI = (dropI + 1) % DROP_N) * 3; dropPos[o] = x; dropPos[o + 1] = y; dropPos[o + 2] = z; dropVel[o] = rand(-0.5, 0.5); dropVel[o + 1] = rand(0.7, 1.3); dropVel[o + 2] = rand(-0.5, 0.5); }
+}
+function updateSplashes(dt) {
+  for (let i = 0; i < RIP_N; i++) {
+    const r = rips[i]; if (r.t >= 1) continue;
+    r.t += dt * 2; const s = r.t >= 1 ? 0 : (0.05 + r.t * 0.22) * (1 - r.t * r.t * 0.5);
+    dum.position.set(r.x, r.y, r.z); dum.scale.set(s, s, s); dum.updateMatrix(); ripMesh.setMatrixAt(i, dum.matrix);
+  }
+  ripMesh.instanceMatrix.needsUpdate = true;
+  for (let o = 0; o < DROP_N * 3; o += 3) {
+    if (dropPos[o + 1] < -1) continue;
+    dropVel[o + 1] -= 7 * dt; for (let k = 0; k < 3; k++) dropPos[o + k] += dropVel[o + k] * dt;
+    if (dropVel[o + 1] < -1.1) dropPos[o + 1] = -9;
+  }
+  dropGeo.attributes.position.needsUpdate = true;
+}
 
 /* ---------- fireflies (malam) ---------- */
 const FF_N = 26, ffGeo = new T.BufferGeometry(), ffPos = new Float32Array(FF_N * 3), ffSeed = [];

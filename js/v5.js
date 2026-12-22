@@ -8,7 +8,7 @@
     rendah: ['Rendah', 'Paling ringan, gambar agak lembut', Math.min(dpr, 1), 4],
     auto: ['Otomatis', 'Resolusi turun sendiri saat game berat', start, 2]
   };
-  let mode = 'tinggi', autoMin = 0.75;
+  let mode = 'auto', autoMin = 0.75;
   try { const s = localStorage.getItem('lfr_gfx'); if (MODES[s]) mode = s; } catch (_) { }
   /* selain Otomatis: batas bawah = resolusi pilihan, jadi pengatur lama tidak bisa menurunkannya */
   Object.defineProperty(P, 'minRatio', { get: () => mode === 'auto' ? autoMin : P.ratio, set: v => { if (mode === 'auto') autoMin = v; } });

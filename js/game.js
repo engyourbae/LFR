@@ -187,14 +187,19 @@ function processStrikes(dt) {
   }
 }
 function updateRain(dt) {
-  const vis = Math.floor(RAIN_N * env.rain); rainGeo.setDrawRange(0, vis * 2);
-  rain.material.opacity = 0.35 + env.rain * 0.3;
+  const q = window.LFPerf ? LFPerf.shadowN : 2;   // 2 Tinggi, 3 Sedang, 4 Rendah
+  const vis = Math.floor(RAIN_N * env.rain * (q >= 4 ? 0.5 : q === 3 ? 0.75 : 1)); rainGeo.setDrawRange(0, vis * 2);
+  rain.material.opacity = 0.25 + env.rain * 0.25;
+  const base = !(window.LFMaps && LFMaps.active());
+  pudMesh.visible = base && env.wet > 0.03; pudMesh.material.opacity = env.wet * 0.3;
+  updateSplashes(dt);
+  if (base && env.rain > 0.2 && Math.random() < dt * 8 * env.rain) { const p = PUD[Math.floor(Math.random() * PUD.length)]; splash(p[0] + rand(-0.35, 0.35), 0.025, p[1] + rand(-0.2, 0.2)); }
   if (vis <= 0) return;
   const slant = 0.16 + env.wind * 0.18;
   for (let i = 0; i < vis; i++) {
     const s = rainSeed[i]; s.y -= s.sp * dt;
-    if (s.y < 0) { s.y = 11 + rand(0, 2); s.x = rand(-17, 17); s.z = rand(-17, 17); if (Math.random() < 0.02) { const px = s.x - POND.x, pz = s.z - POND.z; if (px * px + pz * pz > 40) { s.x = POND.x + rand(-1.8, 1.8); s.z = POND.z + rand(-1.8, 1.8); spawnRipple(s.x - POND.x, s.z - POND.z); } } }
-    const o = i * 6, len = 0.55 + s.sp * 0.02;
+    if (s.y < 0) { if (Math.random() < 0.35 && Math.abs(s.x) < 12 && Math.abs(s.z) < 12) splash(s.x, groundY(s.x, s.z) + 0.02, s.z); s.y = 11 + rand(0, 2); s.x = rand(-17, 17); s.z = rand(-17, 17); if (Math.random() < 0.02) { const px = s.x - POND.x, pz = s.z - POND.z; if (px * px + pz * pz > 40) { s.x = POND.x + rand(-1.8, 1.8); s.z = POND.z + rand(-1.8, 1.8); spawnRipple(s.x - POND.x, s.z - POND.z); } } }
+    const o = i * 6, len = 0.3 + s.sp * 0.012;
     rainPos[o] = s.x; rainPos[o + 1] = s.y; rainPos[o + 2] = s.z;
     rainPos[o + 3] = s.x - slant * len; rainPos[o + 4] = s.y + len; rainPos[o + 5] = s.z;
   }

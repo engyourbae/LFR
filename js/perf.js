@@ -8,15 +8,16 @@
    (WebGL/Three.js sudah memakai GPU; GPUI adalah framework Rust desktop sehingga tidak bisa dipakai di browser.) */
 (function () {
   const P = { cap: 60, fps: 60, ratio: renderer.getPixelRatio(), base: renderer.getPixelRatio(), minRatio: 0.75, shadowN: 2, hidden: document.hidden };
-  let lastRun = 0, acc = 0, frames = 0, tmark = performance.now(), goodSecs = 0, cool = 0, fc = 0;
+  let due = 0, lastRun = 0, acc = 0, frames = 0, tmark = performance.now(), goodSecs = 0, cool = 0, fc = 0;
 
   /* 1. batas FPS + berhenti saat tersembunyi */
   const _raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (cb) {
     return _raf(function w(now) {
-      const min = 1000 / P.cap - 1.5;
+      const step = 1000 / P.cap;   // jadwal akumulatif: layar 90/144 Hz tetap rata-rata 60, bukan 45/48
       if (P.hidden) { _raf(w); return; }
-      if (now - lastRun < min) { _raf(w); return; }
+      if (now < due - 2) { _raf(w); return; }
+      due = Math.max(due + step, now);
       acc += now - lastRun; frames++; lastRun = now; cb(now);
     });
   };
