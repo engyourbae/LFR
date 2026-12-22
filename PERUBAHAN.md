@@ -21,3 +21,14 @@ Cek sintaks, jalan di Chromium headless tanpa error halaman, dan susulan 100 det
 - FPS, 1% low, RAM, suhu, baterai: belum diukur. Perlu HP asli (panel FPS di game, atau chrome://inspect).
 - Badai, banyak hewan/tanaman, pindah map berulang, dan mode ?rust=1: belum diuji.
 - Instancing tambahan, LOD, shader, geometri petir, dan migrasi Rust lanjutan: belum dikerjakan.
+
+## Tambahan (tahap 1b)
+- js/mutcloud.js: awan langsung pergi bila tanamannya sudah dipanen (pindah ke target lain bila masih ada).
+- js/v5.js, js/v1.js: tombol "Batas FPS 60/120" di Atur grafik (bawaan 60).
+- js/effects.js, js/game.js: bahan petir dipakai ulang; lapisan kilat disembunyikan saat tidak aktif. Efeknya pada FPS terburuk belum diukur.
+- sw.js: cache v6.
+
+## Tambahan (tahap 1c): patah saat petir menyambar
+- js/v8.js: shader petir dan percikan dipanaskan saat memuat.
+- Terukur di Chromium headless saat hujan (jumlah kompilasi shader pada 4 sambaran): sebelumnya 2,1,1,1; sekarang 1,0,0,0. Frame terburuk di HP belum diukur.
+- sw.js: cache v7.
