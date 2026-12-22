@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- ===== Judul, deskripsi & pencarian ===== -->
+  <title>Luti'O Farmstead | Game Berkebun 3D Offline: Tanam, Mutasi Langka &amp; Badai Petir</title>
+  <meta name="description" content="Main gratis Luti'O Farmstead, game berkebun 3D di browser. Tanam sayur &amp; buah, panggil awan petir untuk mutasi langka 7 tier, jaga kebun bersama Bobi, pajang hasil panen di altar. Bisa offline." />
+  <meta name="keywords" content="Luti'O Farmstead, game berkebun, game farming 3D, game offline, game browser, game PWA, game Three.js, game mutasi, game petik panen, game santai, game Indonesia, farming simulator" />
+  <meta name="author" content="engyourbae" />
+  <meta name="creator" content="engyourbae" />
+  <meta name="publisher" content="engyourbae" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <meta name="rating" content="general" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="language" content="Indonesian" />
+  <meta name="application-name" content="Luti'O Farmstead" />
+  <meta name="generator" content="Luti'O Farmstead" />
+  <meta name="category" content="games" />
+  <link rel="canonical" href="https://engyourbae.github.io/LF/" />
+  <!-- gambar pratinjau untuk WhatsApp / Google / penyimak lain yang tidak membaca og:image -->
+  <meta itemprop="name" content="Luti'O Farmstead" />
+  <meta itemprop="image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <link rel="image_src" href="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <link rel="alternate" hreflang="id" href="https://engyourbae.github.io/LF/" />
+  <link rel="alternate" hreflang="x-default" href="https://engyourbae.github.io/LF/" />
+
+  <!-- ===== Tampilan perangkat: layar penuh & landscape otomatis ===== -->
+  <meta name="theme-color" content="#16301f" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="format-detection" content="telephone=no, email=no, address=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Luti'O Farm" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
+  <meta name="x5-fullscreen" content="true" />
+  <meta name="full-screen" content="yes" />
+  <meta name="browsermode" content="application" />
+  <meta name="HandheldFriendly" content="true" />
+  <meta name="msapplication-TileColor" content="#4f834e" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <!-- ===== Ikon ===== -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- ===== Open Graph (Facebook, WhatsApp, Telegram, Discord, LinkedIn) ===== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Luti'O Farmstead" />
+  <meta property="og:title" content="Luti'O Farmstead | Berkebun 3D, Mutasi Langka &amp; Awan Petir" />
+  <meta property="og:description" content="Tanam, siram, panen. Awan datang menyambar tanamanmu dengan petir sesuai warna tier mutasinya. Gratis, offline, langsung dari browser." />
+  <meta property="og:url" content="https://engyourbae.github.io/LF/" />
+  <meta property="og:image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <meta property="og:image:secure_url" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Kebun 3D Luti'O Farmstead dengan sayur mutasi bercahaya, altar pameran, dan anjing penjaga Bobi" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- ===== Twitter / X ===== -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Luti'O Farmstead | Game Berkebun 3D Offline" />
+  <meta name="twitter:description" content="Tanam, panen, mutasi 7 tier, dan saksikan awan petir menyambar tanamanmu. Gratis dan bisa offline." />
+  <meta name="twitter:image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <meta name="twitter:image:alt" content="Kebun 3D Luti'O Farmstead dengan sayur mutasi bercahaya" />
+  <meta name="twitter:url" content="https://engyourbae.github.io/LF/" />
+  <meta name="twitter:creator" content="@engyourbae" />
+
+  <!-- ===== Data terstruktur (rich result Google) ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Luti'O Farmstead",
+    "alternateName": "LF",
+    "url": "https://engyourbae.github.io/LF/",
+    "description": "Game berkebun 3D di browser: tanam sayur dan buah, mutasi langka 7 tier dengan petir berwarna, anjing penjaga Bobi, altar pameran dengan 4 pilar buff, dan cuaca dinamis. Bisa dimainkan offline.",
+    "image": "https://engyourbae.github.io/LF/assets/og-image.jpg?v=2",
+    "genre": ["Simulation", "Farming", "Casual"],
+    "applicationCategory": "GameApplication",
+    "gamePlatform": "Web Browser",
+    "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+    "playMode": "SinglePlayer",
+    "inLanguage": "id",
+    "isAccessibleForFree": true,
+    "author": { "@type": "Person", "name": "engyourbae", "url": "https://github.com/engyourbae" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/extras.css" />
+  <link rel="stylesheet" href="./css/shop.css" />
+  <link rel="stylesheet" href="./css/maps.css" />
+  <link rel="stylesheet" href="./css/v1.css" />
+  <link rel="stylesheet" href="./css/v2.css" />
+  <link rel="stylesheet" href="./css/v3.css" />
+  <link rel="stylesheet" href="./css/v4.css" />
+  <link rel="stylesheet" href="./css/v5.css" />
+  <link rel="stylesheet" href="./css/v6.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="tint"></div>
+  <div id="flash"></div>
+
+  <header>
+    <div class="hg">
+      <div class="pill glass display brand"><span class="title-full">Luti'O Farmstead</span><span class="title-short">Luti'O</span></div>
+      <div class="pill glass mono lvl"><span id="lvlText">Lv. 1</span><i class="xp"><b id="xpBar"></b></i></div>
+    </div>
+    <div class="hg r">
+      <div class="pill glass mono" id="envBadge"><i class="bi" id="envIco" data-i="sun" data-s="18"></i><span id="envTxt">Siang Cerah</span></div>
+      <div class="pill glass mono" id="coinBadge"><i class="bi" data-i="coin" data-s="18"></i><span id="coinTxt">250</span></div>
+      <div class="pill glass mono" id="diaBadge"><i class="bi" data-i="gem" data-s="18"></i><span id="diaTxt">2</span></div>
+      <div class="pill glass mono" id="essBadge"><i class="bi" data-i="flask" data-s="18"></i><span id="essTxt">5</span></div>
+      <button class="btn round" id="bgmBtn" title="Suara"><i id="bgmIco" data-i="spkOn" data-s="20"></i></button>
+    </div>
+  </header>
+
+  <nav class="loc-rail" id="locRail"></nav>
+  <div id="toastBox"></div>
+  <div id="banner"></div>
+  <div id="hint" class="glass"><i data-i="tap" data-s="18"></i><span>Tahan &amp; seret di atas petak untuk menanam, menyiram, dan memanen sekaligus (mouse: klik kiri + seret)</span></div>
+
+  <div class="dock glass">
+    <button class="dbtn" id="btnDog"><span class="ic"><i data-i="dog" data-s="26"></i></span><span id="dogLbl">Bobi</span></button>
+    <button class="dbtn" id="btnBag"><span class="ic"><i data-i="bag" data-s="26"></i><em id="bagCnt" class="cnt">0</em></span><span>Tas</span></button>
+    <button class="dbtn" id="btnLab"><span class="ic"><i data-i="museum" data-s="26"></i></span><span>Pameran</span></button>
+    <button class="dbtn" id="btnStage"><span class="ic"><i data-i="vase" data-s="26"></i></span><span>Pajangan</span></button>
+    <button class="dbtn" id="btnMission"><span class="ic"><i data-i="star" data-s="26"></i><em id="missionCnt" class="cnt" style="display:none">0</em></span><span>Misi</span></button>
+    <span class="sep"></span>
+    <button class="dbtn" id="btnWaterAll"><span class="ic"><i data-i="drop" data-s="26"></i></span><span>Siram</span></button>
+    <button class="dbtn primary" id="btnHarvestAll"><span class="ic"><i data-i="basket" data-s="26"></i></span><span>Panen</span></button>
+    <button class="dbtn amber seedbtn" id="btnSeed"><img id="seedIco" alt=""><span class="sl"><small>Benih</small><b id="seedName">Terong</b></span></button>
+  </div>
+
+  <div class="modal-backdrop" id="seedModal">
+    <div class="modal">
+      <div class="mh"><h3 class="display"><i data-i="seedling" data-s="24"></i>Pilih Benih</h3><button class="x" onclick="closeModal('seedModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <div class="seed-grid" id="seedGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bagModal">
+    <div class="modal wide">
+      <div class="mh"><h3 class="display"><i data-i="bag" data-s="24"></i>Tas Hasil Panen</h3><button class="x" onclick="closeModal('bagModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <div id="bagBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dogModal">
+    <div class="modal wide">
+      <div class="mh"><h3 class="display"><i data-i="dog" data-s="24"></i>Pakan &amp; Patroli Bobi</h3><button class="x" onclick="closeModal('dogModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <p class="note">Beri makan Bobi agar ia berpatroli dengan 4 kaki, masuk sampai ke dalam kebun, dan mengejar hama otomatis. Saat Bobi berjaga ia tidak bisa disentuh, jadi beri makan lewat menu ini. Setelah ia tidur lagi di rumahnya, kamu bisa menyentuhnya langsung.</p>
+      <div class="dog-status" id="dogStatus"></div>
+      <div class="food-grid">
+        <div class="food-card">
+          <div class="food-img" data-pack="drumstick"></div>
+          <b class="display">Paha Ayam</b>
+          <small class="mono">60 dtk patroli</small>
+          <button class="btn btn-amber" onclick="feedDog(60, 40)"><i data-i="coin" data-s="16"></i>40 koin</button>
+        </div>
+        <div class="food-card special">
+          <div class="food-img" data-pack="steak"></div>
+          <b class="display">Daging Spesial</b>
+          <small class="mono">180 dtk patroli</small>
+          <button class="btn btn-primary" onclick="feedDog(180, 100)"><i data-i="coin" data-s="16"></i>100 koin</button>
+        </div>
+      </div>
+      <h4 class="display dup-title"><i data-i="star" data-s="20"></i>Pencapaian Bobi</h4>
+      <p class="note">Latih Bobi sampai level 10 di tiap kemampuan. Biaya naik tiap level (level tinggi butuh esens &amp; berlian).</p>
+      <div id="dogUp"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stageModal">
+    <div class="modal wide">
+      <div class="mh"><h3 class="display"><i data-i="vase" data-s="24"></i>Panggung Pajangan 2×2</h3><button class="x" onclick="closeModal('stageModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <p class="note">Pajang hasil panen di 4 pilar tengah ladang: memberi buff koin dan menaikkan peluang mutasi tier tinggi.</p>
+      <div id="stageBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="missionModal">
+    <div class="modal wide">
+      <div class="mh"><h3 class="display"><i data-i="star" data-s="24"></i>Misi Kebun</h3><button class="x" onclick="closeModal('missionModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <p class="note">Selesaikan misi untuk koin, berlian, esens, dan benih misi yang tidak bisa didapat dari panen.</p>
+      <div id="missionBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="labModal">
+    <div class="modal wide">
+      <div class="mh"><h3 class="display"><i data-i="museum" data-s="24"></i>Pameran Luti'O</h3><button class="x" onclick="closeModal('labModal')" aria-label="Tutup"><i data-i="close" data-s="14"></i></button></div>
+      <p class="note">Etalase sayur &amp; buah hasil panenmu lengkap dengan efeknya: normal, besar, mutasi, sampai mutasi besar.</p>
+      <div id="labBody"></div>
+    </div>
+  </div>
+
+  <div id="loading"><div class="spin"></div><div>Memuat kebun…</div></div>
+  <div id="bootMsg"><div class="glass" style="padding:22px;border-radius:20px;">
+    <h2 class="display" style="margin:0;">Ups, game belum bisa jalan</h2><p></p>
+    <button class="btn btn-primary" onclick="location.reload()">Muat Ulang</button>
+  </div></div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>');</script>
+  <script src="./js/boot.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/crops.js"></script>
+  <script src="./js/crops2.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/plots.js"></script>
+  <script src="./js/effects.js"></script>
+  <script src="./js/creatures.js"></script>
+  <script src="./js/mutcloud.js"></script>
+  <script src="./js/screen.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/ext.js"></script>
+  <script src="./js/grades.js"></script>
+  <script src="./js/missions.js"></script>
+  <script src="./js/bobiup.js"></script>
+  <script src="./js/shop.js"></script>
+  <script src="./js/maps.js"></script>
+  <script src="./js/map_ladang.js"></script>
+  <script src="./js/map_pantai.js"></script>
+  <script src="./js/map_salju.js"></script>
+  <script src="./js/map_kristal.js"></script>
+  <script src="./js/prismatic.js"></script>
+  <script src="./js/perf.js"></script>
+  <script src="./js/v1.js"></script>
+  <script src="./js/v2.js"></script>
+  <script src="./js/v3.js"></script>
+  <script src="./js/v4.js"></script>
+  <script src="./js/v5.js"></script>
+  <script src="./js/v7.js"></script>
+  <script src="./js/rust_bridge.js"></script>
+</body>
+</html>
