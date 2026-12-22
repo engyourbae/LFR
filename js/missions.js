@@ -1,0 +1,130 @@
+/* ============================ UPDATE: MISI ============================
+   Hadiah: koin, berlian, esens, dan benih misi (stroberi, bunga mentari, cabai api).
+   Progres dihitung dari penghitung di ext.js dan dari kondisi game saat ini. */
+const lvlTotalDog = () => ['eye', 'spd', 'ref', 'alr'].reduce((a, k) => a + (state.ext.dog[k] || 0), 0);
+const seedsOfGrade = g => state.secrets.filter(id => gradeOf(getCrop(id)) === g).length;
+const specialSeeds = () => state.secrets.filter(id => gradeOf(getCrop(id)) !== 'misi').length;
+const stageItems = () => state.display.map(id => id != null ? itemOf(id) : null).filter(Boolean);
+const mk = (id, icon, name, desc, get, goal, rw) => ({ id, icon, name, desc, get, goal, rw });
+const MISSIONS = [
+  mk('plant10', 'seedling', 'Benih Pertama', 'Tanam 10 tanaman', () => stat('planted'), 10, { c: 60 }),
+  mk('plant60', 'seedling', 'Tangan Hijau', 'Tanam 60 tanaman', () => stat('planted'), 60, { c: 220, d: 1 }),
+  mk('plant250', 'seedling', 'Petani Sejati', 'Tanam 250 tanaman', () => stat('planted'), 250, { c: 800, d: 2, e: 1 }),
+  mk('water30', 'drop', 'Penyiram Setia', 'Siram 30 tanaman', () => stat('watered'), 30, { c: 80 }),
+  mk('water150', 'drop', 'Hujan Buatan', 'Siram 150 tanaman', () => stat('watered'), 150, { c: 300, d: 1 }),
+  mk('water600', 'drop', 'Dewa Hujan', 'Siram 600 tanaman', () => stat('watered'), 600, { c: 1000, d: 2 }),
+  mk('harv10', 'basket', 'Panen Perdana', 'Panen 10 tanaman', () => stat('harvested'), 10, { c: 100 }),
+  mk('harv25', 'basket', 'Tukang Kebun Rajin', 'Panen 25 tanaman', () => stat('harvested'), 25, { c: 150, seed: 'stroberi' }),
+  mk('harv100', 'basket', 'Juragan Sayur', 'Panen 100 tanaman', () => stat('harvested'), 100, { c: 600, d: 1 }),
+  mk('harv400', 'basket', 'Raja Lumbung', 'Panen 400 tanaman', () => stat('harvested'), 400, { c: 2000, d: 3, e: 2 }),
+  mk('earn1k', 'coin', 'Kantong Terisi', 'Dapat 1.000 koin dari panen', () => stat('earned'), 1000, { c: 150 }),
+  mk('earn10k', 'coin', 'Saudagar Kebun', 'Dapat 10.000 koin dari panen', () => stat('earned'), 10000, { c: 1000, d: 1 }),
+  mk('earn100k', 'coin', 'Konglomerat Tani', 'Dapat 100.000 koin dari panen', () => stat('earned'), 100000, { c: 6000, d: 4, e: 3 }),
+  mk('mut1', 'sparkle', 'Mutasi Pertama', 'Panen 1 tanaman mutasi', () => stat('mutHarv'), 1, { c: 120, e: 1 }),
+  mk('mut3', 'sparkle', 'Pemburu Mutasi', 'Panen 3 tanaman mutasi', () => stat('mutHarv'), 3, { c: 200, seed: 'cabai' }),
+  mk('mut15', 'sparkle', 'Kolektor Mutasi', 'Panen 15 tanaman mutasi', () => stat('mutHarv'), 15, { c: 700, e: 2 }),
+  mk('mut50', 'sparkle', 'Ahli Mutasi', 'Panen 50 tanaman mutasi', () => stat('mutHarv'), 50, { c: 3000, d: 3, e: 5 }),
+  mk('seen_emas', 'gem', 'Berkilau Emas', 'Dapatkan mutasi Emas (T3)', () => state.seen.emas ? 1 : 0, 1, { c: 300 }),
+  mk('seen_neon', 'gem', 'Cahaya Neon', 'Dapatkan mutasi Neon (T4)', () => state.seen.neon ? 1 : 0, 1, { c: 600, d: 1 }),
+  mk('seen_berlian', 'gem', 'Kristal Bening', 'Dapatkan mutasi Berlian Kristal (T5)', () => state.seen.berlian ? 1 : 0, 1, { c: 1200, d: 2 }),
+  mk('seen_blood', 'gem', 'Merah Darah', 'Dapatkan mutasi Blood (T6)', () => state.seen.blood ? 1 : 0, 1, { c: 2500, d: 3, e: 3 }),
+  mk('seen_prisma', 'gem', 'Pelangi Sejati', 'Dapatkan mutasi Prismatik (T7)', () => state.seen.prisma ? 1 : 0, 1, { c: 6000, d: 5, e: 3 }),
+  mk('seen_prismatic', 'gem', 'Wujud Tertinggi', 'Dapatkan mutasi Prismatic (T8)', () => state.seen.prismatic ? 1 : 0, 1, { c: 20000, d: 10, e: 10 }),
+  mk('big5', 'weight', 'Panen Jumbo', 'Panen 5 tanaman Besar atau Raksasa', () => stat('bigHarv'), 5, { c: 200 }),
+  mk('giant1', 'weight', 'Raksasa Kebun', 'Panen 1 tanaman Raksasa', () => stat('giantHarv'), 1, { c: 400, d: 1 }),
+  mk('giant10', 'weight', 'Kebun Raksasa', 'Panen 10 tanaman Raksasa', () => stat('giantHarv'), 10, { c: 2500, d: 3 }),
+  mk('pest5', 'bug', 'Usir Hama', 'Tangkap 5 hama', () => stat('pests'), 5, { c: 80 }),
+  mk('pest15', 'bug', 'Pemburu Hama', 'Tangkap 15 hama', () => stat('pests'), 15, { c: 150, seed: 'mentari' }),
+  mk('pest50', 'bug', 'Penjaga Kebun', 'Tangkap 50 hama', () => stat('pests'), 50, { c: 500, d: 1 }),
+  mk('pest150', 'bug', 'Pembasmi Legendaris', 'Tangkap 150 hama', () => stat('pests'), 150, { c: 1800, d: 2, e: 2 }),
+  mk('feed3', 'dog', 'Sayang Bobi', 'Beri makan Bobi 3 kali', () => stat('feeds'), 3, { c: 100 }),
+  mk('dogpest10', 'dog', 'Tugas Bobi', 'Bobi menangkap 10 hama', () => stat('dogPests'), 10, { c: 300 }),
+  mk('feed20', 'dog', 'Pawang Setia', 'Beri makan Bobi 20 kali', () => stat('feeds'), 20, { c: 700, d: 1 }),
+  mk('tre5', 'clover', 'Endusan Bobi', 'Bobi menemukan 5 harta karun', () => stat('treasures'), 5, { c: 200 }),
+  mk('tre30', 'clover', 'Pemburu Harta', 'Bobi menemukan 30 harta karun', () => stat('treasures'), 30, { c: 1500, d: 2 }),
+  mk('dogup5', 'dog', 'Latihan Bobi', 'Total level pencapaian Bobi mencapai 5', lvlTotalDog, 5, { c: 300, d: 1 }),
+  mk('dogup20', 'dog', 'Bobi Perkasa', 'Total level pencapaian Bobi mencapai 20', lvlTotalDog, 20, { c: 2000, d: 3 }),
+  mk('dogup40', 'dog', 'Bobi Dewa', 'Semua pencapaian Bobi level 10', lvlTotalDog, 40, { c: 10000, d: 10, e: 10 }),
+  mk('lv5', 'star', 'Petani Muda', 'Capai Level 5', () => state.level, 5, { c: 300, d: 1 }),
+  mk('lv10', 'star', 'Petani Mahir', 'Capai Level 10', () => state.level, 10, { c: 1000, d: 2 }),
+  mk('lv20', 'star', 'Petani Agung', 'Capai Level 20', () => state.level, 20, { c: 5000, d: 5 }),
+  mk('loc1', 'fence', 'Pindah Kebun', 'Buka 1 lokasi baru', () => state.unlockedLocs.length - 1, 1, { c: 200 }),
+  mk('loc2', 'fence', 'Juragan Tanah', 'Buka 2 lokasi baru', () => state.unlockedLocs.length - 1, 2, { c: 600, d: 1 }),
+  mk('loc3', 'fence', 'Tuan Tanah', 'Buka semua lokasi', () => state.unlockedLocs.length - 1, 3, { c: 1500, d: 2 }),
+  mk('stage4', 'vase', 'Panggung Penuh', 'Isi keempat pilar Pajangan', () => stageItems().length, 4, { c: 400, d: 1 }),
+  mk('stagemut', 'vase', 'Panggung Megah', 'Pajang 4 item mutasi sekaligus', () => stageItems().filter(i => i.mut).length, 4, { c: 1000, d: 2, e: 1 }),
+  mk('storm3', 'storm', 'Pemburu Petir', 'Saksikan 3 badai petir', () => stat('storms'), 3, { c: 250, e: 1 }),
+  mk('storm15', 'storm', 'Anak Badai', 'Saksikan 15 badai petir', () => stat('storms'), 15, { c: 1500, e: 2 }),
+  mk('seed1', 'lock', 'Benih Misterius', 'Temukan 1 benih spesial dari panen', specialSeeds, 1, { c: 500, d: 1 }),
+  mk('seed4', 'lock', 'Kolektor Benih', 'Temukan 4 benih spesial dari panen', specialSeeds, 4, { c: 3000, d: 3 }),
+  mk('legend1', 'star', 'Tuah Legend', 'Temukan benih grade Legend', () => seedsOfGrade('legend'), 1, { c: 2000, d: 3 }),
+  mk('mythic1', 'bolt', 'Takdir Mythic', 'Temukan benih grade Mythic', () => seedsOfGrade('mythic'), 1, { c: 5000, d: 5, e: 2 }),
+  mk('dewa1', 'sparkle', 'Berkah Dewa', 'Temukan benih grade Dewa', () => seedsOfGrade('dewa'), 1, { c: 15000, d: 10, e: 10 })
+];
+const missionForSeed = id => MISSIONS.find(m => m.rw.seed === id) || null;
+const mProg = m => Math.min(m.goal, Math.max(0, m.get()));
+const mDone = m => m.get() >= m.goal;
+const mClaimed = m => !!state.ext.claimed[m.id];
+const nf = n => n.toLocaleString('id-ID');
+
+function rewardHTML(rw) {
+  let h = '';
+  if (rw.c) h += `<span class="rw">${ic('coin', 13)}${nf(rw.c)}</span>`;
+  if (rw.d) h += `<span class="rw">${ic('gem', 13)}${rw.d}</span>`;
+  if (rw.e) h += `<span class="rw">${ic('flask', 13)}${rw.e}</span>`;
+  if (rw.seed) h += `<span class="rw seed" style="--gc:${GRADES.misi.color}">${ic('seedling', 13)}Benih ${getCrop(rw.seed).name}</span>`;
+  return h;
+}
+let missionTab = 'all', missionSig = '';
+function setMissionTab(t) { missionTab = t; missionSig = ''; renderMissions(); }
+function readyCount() { return MISSIONS.filter(m => mDone(m) && !mClaimed(m)).length; }
+function renderMissions() {
+  const body = $('missionBody'); if (!body) return;
+  const all = MISSIONS.map(m => ({ m, done: mDone(m), cl: mClaimed(m), p: mProg(m) }));
+  const ready = all.filter(x => x.done && !x.cl), going = all.filter(x => !x.done), fin = all.filter(x => x.cl);
+  going.sort((a, b) => b.p / b.m.goal - a.p / a.m.goal);
+  const list = missionTab === 'ready' ? ready : missionTab === 'going' ? going : missionTab === 'done' ? fin : ready.concat(going, fin);
+  const tabs = [['all', 'Semua'], ['ready', `Siap Klaim${ready.length ? ' (' + ready.length + ')' : ''}`], ['going', 'Berjalan'], ['done', 'Selesai']];
+  let h = `<div class="sumbar"><span>${ic('star', 16)} Selesai <b>${fin.length}/${MISSIONS.length}</b></span><span>${ic('basket', 16)} Siap klaim <b>${ready.length}</b></span></div>` +
+    `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === missionTab ? ' on' : ''}" onclick="setMissionTab('${k}')">${n}</button>`).join('')}</div>`;
+  h += list.length ? '<div class="mis-list">' + list.map(({ m, done, cl, p }) =>
+    `<div class="mis-row${done && !cl ? ' ready' : ''}${cl ? ' claimed' : ''}"><div class="mis-ic">${ic(m.icon, 26)}</div>` +
+    `<div class="mis-bd"><b>${m.name}</b><small>${m.desc}</small><div class="mis-bar"><i style="width:${(p / m.goal * 100).toFixed(1)}%"></i><span>${nf(p)} / ${nf(m.goal)}</span></div><div class="mis-rw">${rewardHTML(m.rw)}</div></div>` +
+    `<div class="mis-act">${cl ? `<span class="chip on">Diklaim</span>` : `<button class="btn mini ${done ? 'btn-primary' : ''}" ${done ? '' : 'disabled'} onclick="claimMission('${m.id}')">Klaim</button>`}</div></div>`).join('') + '</div>'
+    : '<div class="empty">Tidak ada misi di kategori ini.</div>';
+  body.innerHTML = h;
+}
+function claimMission(id) {
+  const m = MISSIONS.find(x => x.id === id); if (!m || mClaimed(m) || !mDone(m)) return;
+  state.ext.claimed[id] = 1; const rw = m.rw, parts = [];
+  if (rw.c) { state.coins += rw.c; parts.push(`+${nf(rw.c)} koin`); }
+  if (rw.d) { state.diamonds += rw.d; parts.push(`+${rw.d} berlian`); }
+  if (rw.e) { state.essence += rw.e; parts.push(`+${rw.e} esens`); }
+  sfxCoin(); setTimeout(sfxCoin, 140);
+  if (rw.seed) {
+    if (!state.secrets.includes(rw.seed)) state.secrets.push(rw.seed); state.seen['s_' + rw.seed] = 1;
+    showBanner(`Benih Misi: ${getCrop(rw.seed).name}!`, 'HADIAH MISI', GRADES.misi.color, 'seedling'); setTimeout(sfxHarvest, 300);
+  } else showToast(`Misi diklaim: ${parts.join(', ')}`);
+  save(); updateHud(); missionSig = ''; renderMissions(); updateMissionBadge();
+}
+function updateMissionBadge() {
+  const n = readyCount(), el = $('missionCnt'); if (!el) return;
+  el.style.display = n ? '' : 'none'; if (el.textContent !== String(n)) el.textContent = n;
+}
+/* pemantau ringan: misi baru selesai, badai, lencana */
+let mFirst = true, lastWeather = state.weather;
+setInterval(function () {
+  try {
+    if (state.weather === 'Badai Petir' && lastWeather !== 'Badai Petir') bump('storms'); lastWeather = state.weather;
+    const fresh = MISSIONS.filter(m => mDone(m) && !state.ext.notified[m.id]);
+    if (fresh.length) {
+      fresh.forEach(m => state.ext.notified[m.id] = 1);
+      if (mFirst && fresh.length > 1) showToast(`${fresh.length} misi siap diklaim!`, 'star');
+      else fresh.slice(0, 2).forEach(m => showToast(`Misi selesai: ${m.name}! Klaim di menu Misi`, 'star'));
+      sfxCoin(); saveExt();
+    }
+    mFirst = false; updateMissionBadge();
+    if ($('missionModal').classList.contains('open')) { const sig = MISSIONS.map(m => mProg(m) + (mClaimed(m) ? 'c' : '')).join(',') + missionTab; if (sig !== missionSig) { missionSig = sig; renderMissions(); } }
+  } catch (_) {}
+}, 500);
+$('btnMission').onclick = () => { missionSig = ''; renderMissions(); openModal('missionModal'); };

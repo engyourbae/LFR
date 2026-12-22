@@ -1,6 +1,6 @@
 /* V1 RUST: memuat modul WebAssembly. Opsional: jika gagal, game tetap berjalan penuh dengan JavaScript. */
 (function () {
-  const ABI = 2;
+  const ABI = 3;
   window.LutioCore = null;
   if (!window.WebAssembly) return;
   fetch('./wasm/lutio_core.wasm')
@@ -51,6 +51,46 @@
           if (bad.length > 20) break;
         }
       } finally { Math.random = mr; }
+      return bad.concat(this.parityInventory());
+    },
+    /* V3: operasi tas lewat Rust. op: 0 urut+filter, 1 item terbuang, 2 total kg, 3 slot pajangan, 4 nama+jenis */
+    inventory(op, bag, display, arg) {
+      const e = LutioCore, b = new TextEncoder().encode(JSON.stringify({ bag, display })), p = e.core_alloc(b.length);
+      new Uint8Array(e.memory.buffer, p, b.length).set(b);
+      const r = outStr(e.core_inventory(op, p, b.length, arg || 0)); e.core_free(p, b.length);
+      return JSON.parse(r);
+    },
+    parityInventory() {
+      const e = LutioCore, bad = [], J = JSON.stringify, rnd = n => Math.floor(Math.random() * n), F = ['all', 'normal', 'big', 'mut', 'mutbig'];
+      for (let t = 0; t < 400; t++) {
+        const n = rnd(40), bag = [];
+        for (let i = 0; i < n; i++) {
+          const it = { id: i + 1 + (t % 7) * 100, crop: CROPS[rnd(CROPS.length)].id, mut: Math.random() < 0.5 ? null : MUTATIONS[rnd(MUTATIONS.length)].id, sz: rnd(3), kg: [0.5, 1, 1, 2, 2.5][rnd(5)] };
+          if (Math.random() < 0.1) delete it.kg; if (Math.random() < 0.2) it.fav = true;
+          bag.push(it);
+        }
+        const display = [0, 1, 2, 3].map(() => Math.random() < 0.3 ? null : (bag.length && Math.random() < 0.85 ? bag[rnd(bag.length)].id : 99999));
+        F.forEach((f, fi) => {
+          const ref = bag.filter(filterFn(f)).sort((a, b) => itemRank(b) - itemRank(a)).map(x => x.id);
+          if (J(this.inventory(0, bag, display, fi)) !== J(ref)) bad.push('inv sort ' + f);
+        });
+        [0, 1].forEach(mode => {
+          let lo = null; bag.forEach(x => { if ((mode ? !x.fav : true) && display.indexOf(x.id) < 0 && (!lo || itemRank(x) < itemRank(lo))) lo = x; });
+          if (this.inventory(1, bag, display, mode) !== (lo ? lo.id : -1)) bad.push('inv evict ' + mode);
+        });
+        if (this.inventory(2, bag, display) !== bag.reduce((a, b) => a + (b.kg || 0), 0) && bag.some(x => x.kg !== undefined)) bad.push('inv kg');
+        const idOf = id => bag.find(x => x.id === id) || null;
+        let s = display.findIndex(x => x == null || !idOf(x));
+        if (s < 0) { let lo = 1e9; display.forEach((x, k) => { const r = itemRank(idOf(x)); if (r < lo) { lo = r; s = k; } }); }
+        if (this.inventory(3, bag, display) !== s) bad.push('inv slot');
+        const nm = this.inventory(4, bag, display);
+        bag.forEach((x, i) => { if (nm[i].kind !== itemKind(x) || getCrop(x.crop).id !== nm[i].crop) bad.push('inv kind'); });
+        if (bad.length > 20) break;
+      }
+      for (let ci = 0; ci < CROPS.length; ci++) for (let mj = -1; mj < MUTATIONS.length; mj++) for (let sz = 0; sz < 3; sz++) {
+        const mo = mj < 0 ? null : MUTATIONS[mj], ref = Math.max(1, Math.round(CROPS[ci].coin * (mo ? mo.mult : 1) * SIZES[sz].coin * 0.25));
+        if (e.core_sell_price(ci, mj, sz) !== ref) bad.push('price ' + [ci, mj, sz]);
+      }
       return bad;
     }
   };
