@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lutio-rust-v1';
+const CACHE_NAME = 'lutio-rust-v2';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css', './css/extras.css', './css/shop.css', './css/maps.css', './css/v1.css', './css/v2.css', './css/v3.css', './css/v4.css', './css/v5.css', './css/v6.css',
   './js/boot.js', './js/config.js', './js/audio.js', './js/icons.js', './js/ui.js', './js/engine.js', './js/crops.js', './js/crops2.js',
