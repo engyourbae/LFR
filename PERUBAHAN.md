@@ -32,3 +32,9 @@ Cek sintaks, jalan di Chromium headless tanpa error halaman, dan susulan 100 det
 - js/v8.js: shader petir dan percikan dipanaskan saat memuat.
 - Terukur di Chromium headless saat hujan (jumlah kompilasi shader pada 4 sambaran): sebelumnya 2,1,1,1; sekarang 1,0,0,0. Frame terburuk di HP belum diukur.
 - sw.js: cache v7.
+
+## Tambahan (tahap 1d): petir prismatic
+- js/prismatic.js: bentuk petir dicicil satu per frame selama fase mencekam; sambaran susulan bercabang lebih sedikit dan tidak membuat petir tanah baru.
+- js/v8.js: shader cincin dan pilar dipanaskan saat memuat.
+- Terukur di Chromium headless (2 sambaran): waktu JS petir terburuk 36/24 ms -> 19/17 ms; kompilasi shader 4/3 -> 0/0; draw call puncak 567/558 -> 500/527. FPS di HP belum diukur.
+- sw.js: cache v8.
