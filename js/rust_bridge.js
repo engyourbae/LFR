@@ -1,6 +1,6 @@
 /* V1 RUST: memuat modul WebAssembly. Opsional: jika gagal, game tetap berjalan penuh dengan JavaScript. */
 (function () {
-  const ABI = 3;
+  const ABI = 4;
   window.LutioCore = null;
   if (!window.WebAssembly) return;
   fetch('./wasm/lutio_core.wasm')
@@ -12,6 +12,8 @@
       window.LutioCore = instance.exports;
       window.LutioCore.mem = instance.exports.memory;
       console.info('[LutioCore] Rust aktif, ABI ' + v);
+      /* V4: pertumbuhan lewat Rust hanya jika URL memakai ?rust=1 (bawaan: JS asli) */
+      if (/[?&]rust=1/.test(location.search) && typeof updateGrowth === 'function') { updateGrowth = window.LutioRust.growth; console.info('[LutioCore] pertumbuhan memakai Rust'); }
     })
     .catch(e => console.warn('[LutioCore] tidak aktif:', e.message));
 
@@ -51,7 +53,7 @@
           if (bad.length > 20) break;
         }
       } finally { Math.random = mr; }
-      return bad.concat(this.parityInventory());
+      return bad.concat(this.parityInventory(), this.parityGrowth());
     },
     /* V3: operasi tas lewat Rust. op: 0 urut+filter, 1 item terbuang, 2 total kg, 3 slot pajangan, 4 nama+jenis */
     inventory(op, bag, display, arg) {
@@ -59,6 +61,41 @@
       new Uint8Array(e.memory.buffer, p, b.length).set(b);
       const r = outStr(e.core_inventory(op, p, b.length, arg || 0)); e.core_free(p, b.length);
       return JSON.parse(r);
+    },
+    /* V4: pengganti updateGrowth(dt) dengan struktur sama, hitungan di Rust */
+    growth(dt) {
+      const e = LutioCore;
+      LOCATIONS.forEach(loc => {
+        const plots = state.plotsByLoc[loc.id], rainy = loc.id !== 'kaca' && env.rain > 0.45 ? 1 : 0;
+        plots.forEach(p => {
+          if (p.unlocked && p.cropId) {
+            const w = e.core_watered_after(p.watered ? 1 : 0, rainy);
+            if (rainy) p.watered = true;
+            p.growth = e.core_growth(p.growth, dt, loc.speedMult, w);
+          }
+        });
+      });
+    },
+    parityGrowth() {
+      const e = LutioCore, bad = [], J = JSON.stringify, rnd = n => Math.floor(Math.random() * n), orig = updateGrowth, rain0 = env.rain, snap = J(state.plotsByLoc);
+      try {
+        for (let t = 0; t < 300; t++) {
+          const base = {}; LOCATIONS.forEach(l => { base[l.id] = state.plotsByLoc[l.id].map(() => ({ unlocked: Math.random() < 0.8, cropId: Math.random() < 0.7 ? CROPS[rnd(CROPS.length)].id : null, growth: Math.random() * 100, watered: Math.random() < 0.5, mutation: null, sizeTier: rnd(3) })); });
+          const dt = Math.random() * 0.1; env.rain = Math.random();
+          state.plotsByLoc = JSON.parse(J(base)); orig(dt); const a = J(state.plotsByLoc);
+          state.plotsByLoc = JSON.parse(J(base)); this.growth(dt); const b = J(state.plotsByLoc);
+          if (a !== b) { bad.push('growth ' + dt + ' rain ' + env.rain); break; }
+        }
+      } finally { state.plotsByLoc = JSON.parse(snap); env.rain = rain0; }
+      for (let i = 0; i < 2000; i++) {
+        const g = Math.random() * 120, c = CROPS[rnd(CROPS.length)], ci = CROPS.indexOf(c), tier = rnd(3), pct = clamp(g / c.dur, 0, 1), sv = SIZE_VIS[tier];
+        if (e.core_growth_pct(g, c.dur) !== pct) bad.push('pct');
+        if (e.core_leaf_scale(pct, tier) !== (0.22 + 0.78 * smooth(0, 0.85, pct)) * (1 + (sv - 1) * 0.5)) bad.push('leaf');
+        if (e.core_fruit_scale(pct, tier) !== Math.max(0.01, smooth(0.5, 1, pct)) * sv) bad.push('fruit');
+        if (e.core_lightning_boost(ci) !== c.dur * 0.04) bad.push('petir');
+        if (bad.length > 10) break;
+      }
+      return bad;
     },
     parityInventory() {
       const e = LutioCore, bad = [], J = JSON.stringify, rnd = n => Math.floor(Math.random() * n), F = ['all', 'normal', 'big', 'mut', 'mutbig'];
