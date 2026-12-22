@@ -2,6 +2,30 @@
 (function () {
   const ABI = 4;
   window.LutioCore = null;
+
+  /* Panel FPS (V4): tampil di kedua mode. Ketuk panel untuk mengecilkan/membesarkan. */
+  const stat = { us: 0, n: 0 }, want = /[?&]rust=1/.test(location.search);
+  let modeName = 'JS'; const jsGrowth = typeof updateGrowth === 'function' ? updateGrowth : null;
+  function instrument(fn) { return function (dt) { const t = performance.now(); fn(dt); stat.us += (performance.now() - t) * 1000; stat.n++; }; }
+  function setGrowth(fn, name) { if (typeof updateGrowth !== 'function') return; updateGrowth = instrument(fn); modeName = name; stat.us = 0; stat.n = 0; }
+  try { setGrowth(updateGrowth, 'JS'); } catch (_) { }
+  (function panel() {
+    const el = document.createElement('div'); let small = false, frames = 0, worst = 0, last = performance.now(), t0 = last;
+    el.id = 'fpsPanel';
+    el.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:21;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:8px;white-space:pre;user-select:none;cursor:pointer';
+    el.onclick = () => { small = !small; };
+    document.body.appendChild(el);
+    /* hitung frame dari pemanggilan render (tanpa menambah requestAnimationFrame, agar pengatur resolusi otomatis tidak terganggu) */
+    if (typeof renderer !== 'undefined' && renderer.render) {
+      const _r = renderer.render.bind(renderer);
+      renderer.render = function (sc, cam) { const n = performance.now(); worst = Math.max(worst, n - last); last = n; frames++; _r(sc, cam); };
+    }
+    setInterval(() => {
+      const now = performance.now(), fps = Math.round(frames * 1000 / (now - t0)), g = stat.n ? (stat.us / stat.n).toFixed(1) : '-';
+      el.textContent = small ? 'FPS ' + fps : 'FPS ' + fps + '  (frame terburuk ' + Math.round(worst) + ' ms)\nPertumbuhan: ' + modeName + (want && modeName === 'JS' ? ' (Rust gagal)' : '') + '  ' + g + ' \u00b5s/frame';
+      frames = 0; worst = 0; t0 = now;
+    }, 500);
+  })();
   if (!window.WebAssembly) return;
   fetch('./wasm/lutio_core.wasm')
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
@@ -13,13 +37,14 @@
       window.LutioCore.mem = instance.exports.memory;
       console.info('[LutioCore] Rust aktif, ABI ' + v);
       /* V4: pertumbuhan lewat Rust hanya jika URL memakai ?rust=1 (bawaan: JS asli) */
-      if (/[?&]rust=1/.test(location.search) && typeof updateGrowth === 'function') { updateGrowth = window.LutioRust.growth; console.info('[LutioCore] pertumbuhan memakai Rust'); }
+      if (want) { setGrowth(window.LutioRust.growth, 'Rust'); console.info('[LutioCore] pertumbuhan memakai Rust'); }
     })
     .catch(e => console.warn('[LutioCore] tidak aktif:', e.message));
 
   /* Pembungkus string untuk ekspor Rust */
   function outStr(x) { const e = window.LutioCore; return new TextDecoder().decode(new Uint8Array(e.memory.buffer, x, e.core_out_len())); }
   window.LutioRust = {
+    growthJS: jsGrowth,
     config() { return JSON.parse(outStr(LutioCore.core_config_json())); },
     normalizeSave(raw) {
       const e = LutioCore, b = new TextEncoder().encode(raw), p = e.core_alloc(b.length);
@@ -77,7 +102,7 @@
       });
     },
     parityGrowth() {
-      const e = LutioCore, bad = [], J = JSON.stringify, rnd = n => Math.floor(Math.random() * n), orig = updateGrowth, rain0 = env.rain, snap = J(state.plotsByLoc);
+      const e = LutioCore, bad = [], J = JSON.stringify, rnd = n => Math.floor(Math.random() * n), orig = jsGrowth, rain0 = env.rain, snap = J(state.plotsByLoc);
       try {
         for (let t = 0; t < 300; t++) {
           const base = {}; LOCATIONS.forEach(l => { base[l.id] = state.plotsByLoc[l.id].map(() => ({ unlocked: Math.random() < 0.8, cropId: Math.random() < 0.7 ? CROPS[rnd(CROPS.length)].id : null, growth: Math.random() * 100, watered: Math.random() < 0.5, mutation: null, sizeTier: rnd(3) })); });
