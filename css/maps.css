@@ -1,0 +1,23 @@
+/* ============================ UPDATE: gaya map baru + petir Prismatic ============================ */
+/* tombol lokasi: banyak lokasi → 2 kolom (lama | baru) */
+.loc-rail.many { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: 5px; }
+.loc-rail.many .loc-btn { min-width: 84px; }
+@media (max-height: 380px) { .loc-rail.many .loc-btn { min-width: 70px; padding: 4px 8px; } }
+
+/* lapisan suasana per map (statis / hanya transform agar ringan) */
+#mapFx { position: fixed; inset: 0; z-index: 13; pointer-events: none; overflow: hidden; --n: 0; --d: 1; }
+#mapFx.fx-kristal { background: radial-gradient(ellipse at center, transparent 42%, rgba(2, 4, 20, .66) 100%); }
+#mapFx.fx-pantai { background: radial-gradient(circle at 90% 4%, rgba(255, 238, 180, calc(.34 * var(--d))) 0%, transparent 40%); }
+#mapFx.fx-salju { mix-blend-mode: screen; }
+#mapFx.fx-salju::before { content: ''; position: absolute; inset: -6% -30% 52% -30%; opacity: calc(.95 * var(--n)); will-change: transform;
+  background: linear-gradient(100deg, transparent 5%, rgba(70, 255, 170, .42) 22%, rgba(110, 120, 255, .34) 45%, rgba(210, 90, 255, .3) 66%, transparent 90%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .5) 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .5) 55%, transparent 100%);
+  animation: aurMove 16s ease-in-out infinite alternate; }
+@keyframes aurMove { from { transform: translateX(-9%) skewX(-8deg); } to { transform: translateX(9%) skewX(8deg); } }
+
+/* petir Prismatic: vinyet mencekam + kilat pelangi */
+#prDread { position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; --h: 0;
+  background: radial-gradient(ellipse at center, rgba(8, 0, 20, .25) 18%, rgba(10, 0, 30, .82) 88%), radial-gradient(ellipse at center, transparent 55%, hsla(var(--h), 100%, 55%, .35) 100%); }
+#prFlash { position: fixed; inset: 0; z-index: 16; pointer-events: none; opacity: 0; --a: 0deg; mix-blend-mode: screen;
+  background: conic-gradient(from var(--a) at 50% 42%, #ff3b6b, #ffb23a, #f4ff4a, #3bff8a, #3bd8ff, #5a6bff, #d04aff, #ff3b6b);
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 0%, rgba(0, 0, 0, .65) 55%, rgba(0, 0, 0, .35) 100%); mask-image: radial-gradient(circle at 50% 42%, #000 0%, rgba(0, 0, 0, .65) 55%, rgba(0, 0, 0, .35) 100%); }
