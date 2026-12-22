@@ -1,0 +1,28 @@
+/* UPDATE v6: bantalan pekat di semua UI, tanpa efek kaca pada teks */
+html .glass, html .toast, html #banner .bn-in, html .modal, html .modal .mh, html .pickbar {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html .pill.glass, html #tools .btn, html #bgmBtn, html .loc-btn:not(.active), html #hint.glass {
+  background: #fffaf0; border: 1.5px solid #8d7a55; color: #1f1912; opacity: 1; text-shadow: none; box-shadow: 0 3px 10px rgba(20, 15, 5, .3); }
+html .dock.glass { background: #efe5cc; border: 1.5px solid #8d7a55; }
+html .dock .dbtn:not(.primary):not(.amber) { background: #fffaf0; border-color: #bba980; color: #1f1912; }
+html .dock .dbtn span, html .pill, html .loc-btn { font-weight: 800; }
+html .dock .dbtn > span:not(.ic) { font-size: max(11.5px, 1em); }
+html .dock .dbtn.primary, html .dock .dbtn.amber { text-shadow: 0 1px 2px rgba(0, 0, 0, .55); color: #fff; }
+html .loc-btn small { font-size: 11px; color: inherit; }
+html .loc-btn.active { text-shadow: 0 1px 2px rgba(60, 30, 0, .7); }
+html .toast, html #banner .bn-in { background: #1f3529; border: 1.5px solid #cfe3c8; color: #fff; text-shadow: none; }
+html .modal { background: #fbf6e9; border: 2px solid #8d7a55; }
+html .modal .mh h3, html .sumbar span { color: #1f1912; }
+html .sumbar span, html .chip, html .bd > span { background: #f1e9d4; border-radius: 8px; padding: 3px 7px; }
+html .ico { opacity: 1; }
+
+/* v6.1: petunjuk "Tahan & seret" harus bisa hilang lagi (aturan opacity di atas sempat menimpanya) */
+html #hint.glass.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility 0s linear .4s; }
+
+/* v7.1: notifikasi kembali kaca; warna kaca gelap supaya tulisan putih tetap jelas di latar terang */
+html .toast, html #banner .bn-in {
+  background: linear-gradient(135deg, rgba(34, 62, 48, .74), rgba(12, 28, 20, .66));
+  border: 1px solid rgba(255, 255, 255, .65); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  box-shadow: 0 8px 24px rgba(8, 20, 12, .35), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 14px rgba(255, 255, 255, .12);
+  backdrop-filter: blur(14px) saturate(1.5) !important; -webkit-backdrop-filter: blur(14px) saturate(1.5) !important; }
+html .toast { font-size: max(13px, 1em); }

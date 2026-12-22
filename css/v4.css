@@ -1,0 +1,24 @@
+/* UPDATE v4: teks & ikon jelas di semua menu dan HUD, peta bisa disembunyikan */
+:root { --ink: #1f1912; --ink-soft: #3f3528; }
+
+/* semua menu (Shop, Misi, Pajangan, Benih, Bobi, Tas, Pameran): latar pekat */
+html .modal, html .modal .mh { background: #fbf6e9; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html .modal, html .modal * { text-shadow: none; }
+html .modal :is(.seed-card, .bag-row:not(.t8), .pillar-card, .pick, .odds, .show-card:not(.t8), .shop-card:not(.g-dewa), .food-card, .mis-row, .dstat:not(.on)) { background: #fff; border-color: #cfc2a6; }
+html .modal :is(small, .note, .shop-note, .empty) { color: var(--ink-soft); opacity: 1; font-size: max(12px, 1em); }
+html .modal .btn small { color: inherit; font-size: 11px; }
+html .modal :is(b, .mis-bd small) { font-size: max(12.5px, 1em); }
+html .modal :is(.mis-row.claimed, .shop-card.lockedm, .seed-card.locked) { opacity: 1; background: #ece6d8; }
+html .modal .btn:disabled { opacity: 1; background: #d9d3c5; color: #4a4236; border-color: #bdb29a; }
+html .modal .btn-primary:not(:disabled) { color: #fff; }
+html .modal .ico { opacity: 1; filter: drop-shadow(0 1px 1px rgba(30, 20, 5, .5)); }
+html .modal .mis-bar span { font-size: 11px; color: #111; text-shadow: 0 0 3px #fff; }
+
+/* HUD di atas game: hampir pekat */
+html .glass, html .loc-btn:not(.active), html .btn:not([class*="btn-"]) { background: rgba(255, 251, 240, .9); color: var(--ink); text-shadow: none; }
+html .loc-btn small, html .loc-btn.locked { opacity: 1; }
+
+/* tombol sembunyikan peta */
+#mapToggle { position: fixed; z-index: 21; left: calc(var(--sal) + 8px); top: calc(var(--sat) + 52px); min-height: 40px; min-width: 92px; }
+#locRail { margin-top: 46px; }
+#locRail.hide { display: none; }

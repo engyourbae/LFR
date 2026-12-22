@@ -1,0 +1,22 @@
+/* UPDATE: Shop benih, stok benih, notifikasi tunggal. File tambahan: style.css lama tidak diubah. */
+
+/* notifikasi tunggal: yang lama naik pergi, yang baru turun ke tempatnya (animasi masuk lama gIn tetap dipakai) */
+#toastBox .toast.leaving { position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 100%; opacity: 0; transform: translateY(-24px) scale(.96); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+
+/* stok benih */
+.stk { position: absolute; top: 6px; left: 6px; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 8px; background: #2b241d; color: #fff; }
+.stk.zero { background: #d9534f; }
+#btnSeed.empty small { color: #fff; text-shadow: 0 0 6px #d9534f; }
+.dbtn.pulse { animation: shopPulse .55s ease-in-out 4; }
+@keyframes shopPulse { 0%, 100% { transform: none; box-shadow: none; } 50% { transform: scale(1.12); box-shadow: 0 0 0 3px #ffd24a, 0 0 14px #ffd24a; } }
+
+/* Shop */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+.shop-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 9px; border-radius: 18px; background: linear-gradient(180deg, #fffdf7, #f3ead2); border: 1.5px solid var(--gc, rgba(90, 74, 52, .18)); text-align: center; }
+.shop-card[class*="g-"] { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gc) 40%, transparent), 0 0 12px -4px var(--gc); }
+.shop-card.g-dewa { background: linear-gradient(180deg, #fffef5, #fff0b8 60%, #ffe3f1); }
+.shop-card.lockedm { border-style: dashed; opacity: .85; }
+.shop-card b { font-size: 12.5px; } .shop-card small.mono { font-size: 10px; }
+.shop-buy { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.shop-buy .btn small { color: inherit; opacity: .85; font-size: 10px; }
+.shop-note { font-size: 10px; color: var(--ink-soft); }

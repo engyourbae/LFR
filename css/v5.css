@@ -1,0 +1,10 @@
+/* UPDATE v5: tombol alat & popup grafik, gayanya sama dengan menu lain */
+#tools { position: fixed; z-index: 22; left: calc(var(--sal) + 8px); top: calc(var(--sat) + 52px); display: flex; gap: 6px; }
+html #tools #mapToggle { position: static; min-width: 0; }
+#tools .btn { min-height: 40px; }
+#gfxBox { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(20, 30, 22, .35); }
+#gfxBox[hidden] { display: none; }
+#gfxBox .modal { width: min(380px, 100%); display: flex; flex-direction: column; gap: 8px; }
+#gfxBox [data-m] { min-height: 52px; text-align: left; padding: 9px 14px; border-radius: 14px; border: 1.5px solid #cfc2a6; background: #fff; font-family: inherit; font-weight: 800; font-size: 14px; color: #1f1912; cursor: pointer; }
+#gfxBox [data-m] small { display: block; font-weight: 600; font-size: 12px; color: #3f3528; }
+#gfxBox [data-m].on { border-color: #2f9e62; background: #e4f5e8; box-shadow: 0 0 0 1px #2f9e62; }

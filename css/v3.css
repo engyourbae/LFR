@@ -1,0 +1,39 @@
+/* UPDATE v3: blur lebih kuat, kaca lebih bening, love & pilih banyak */
+body.menu-open #gameCanvas { filter: blur(18px) saturate(1.25); transform: scale(1.09); }
+html .modal-backdrop { background: rgba(255, 255, 255, .08); }
+html .modal { background: linear-gradient(150deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .34) 55%, rgba(255, 255, 255, .46));
+  border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 20px 55px rgba(10, 20, 10, .3), inset 0 1px 0 #fff, inset 0 0 24px rgba(255, 255, 255, .25); }
+html .modal .mh { background: rgba(255, 255, 255, .45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); margin: 0 -16px 2px; padding-left: 16px; padding-right: 16px; }
+html .modal :is(.seed-card, .bag-row:not(.t8), .pillar-card, .pick, .odds, .show-card:not(.t8), .shop-card:not(.g-dewa), .food-card, .dstat) {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .48), rgba(255, 255, 255, .22)); }
+html .glass, html .loc-btn:not(.on):not(.active), html .btn:not([class*="btn-"]) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .24)); border-color: rgba(255, 255, 255, .85); text-shadow: 0 0 6px rgba(255, 255, 255, .9); }
+html .toast, html #banner .bn-in { background: linear-gradient(135deg, rgba(30, 56, 44, .4), rgba(10, 26, 20, .28)); backdrop-filter: blur(18px) saturate(1.6) !important; -webkit-backdrop-filter: blur(18px) saturate(1.6) !important; }
+
+/* tombol love: hati dari CSS */
+.love { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 50%; border: 1px solid #fff; background: rgba(255, 255, 255, .55); display: grid; place-items: center; cursor: pointer; }
+.love i { position: relative; width: 24px; height: 22px; }
+.love i::before, .love i::after { content: ""; position: absolute; left: 12px; top: 0; width: 12px; height: 20px; border-radius: 12px 12px 0 0; background: #b9b2aa; transform: rotate(-45deg); transform-origin: 0 100%; }
+.love i::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+.bag-row.fav .love i::before, .bag-row.fav .love i::after { background: linear-gradient(#ff6b92, #e8285a); }
+.bagtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pickbar { display: none; position: sticky; bottom: 0; z-index: 4; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, .7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #fff; }
+.pickbar b { margin-right: auto; }
+.picking .pickbar { display: flex; }
+.picking .bagtools, .picking .ba button { display: none; }
+.picking .bag-row { cursor: pointer; }
+.bag-row.sel { outline: 3px solid #2f9e62; outline-offset: -3px; }
+.onlyfav .bag-row:not(.fav) { display: none; }
+@media (pointer: coarse) {
+  .love { width: 56px; height: 56px; } .love i { transform: scale(1.2); }
+  .bagtools .btn, .pickbar .btn, .ba .btn { min-height: 46px; font-size: 13px; }
+  .bagtools .btn { flex: 1 1 30%; }
+}
+
+/* v3.1: isi menu dibuat pekat agar teks & detail terbaca (kaca tinggal di tepi) */
+html .modal { background: linear-gradient(160deg, rgba(255, 253, 247, .95), rgba(250, 245, 231, .92)); }
+html .modal .mh { background: rgba(255, 253, 247, .97); }
+html .modal :is(.seed-card, .bag-row:not(.t8), .pillar-card, .pick, .odds, .show-card:not(.t8), .shop-card:not(.g-dewa), .food-card, .dstat) {
+  background: #fffdf7; border-color: rgba(90, 74, 52, .22); }
+html .modal :is(.btn:not([class*="btn-"]), .tab:not(.on), .love) { background: #fff; border-color: rgba(90, 74, 52, .25); text-shadow: none; }
+html .pickbar { background: rgba(255, 253, 247, .97); }

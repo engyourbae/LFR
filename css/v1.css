@@ -1,0 +1,62 @@
+/* ============================ UPDATE v1: RINGAN ============================
+   File tambahan (dimuat paling akhir). CSS lama tidak diubah.
+   1. Tas / Pameran / Pajangan / Shop: gambar statis sesuai efeknya, tanpa animasi bergerak.
+      Animasi bergerak hanya ada di altar 4 pilar (3D) seperti sebelumnya.
+   2. Blur kaca (backdrop-filter) dimatikan: blur di atas canvas 3D yang terus bergerak sangat berat di HP.
+      Gantinya latar sedikit lebih pekat, jadi tampilan hampir sama.
+   3. Daftar panjang memakai content-visibility: baris di luar layar tidak dihitung tata letaknya.
+   4. Layar jeda saat pindah dunia. */
+
+:root { --glass: rgba(255, 252, 245, 0.88); }
+.glass, .toast, #banner .bn-in, #hint.glass, #bootMsg .glass, .modal-backdrop, #banner, .bn-in {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.toast { background: rgba(255, 255, 255, .96); }
+.modal-backdrop { background: rgba(30, 26, 20, .56); }
+
+/* ---------- gambar item: statis ---------- */
+.thumb, .thumb *, .thumb::before, .thumb::after, .bag-row, .show-card, .pick, .pillar-card { animation: none !important; }
+.thumb .halo { transform: none !important; filter: none !important; }
+.thumb .sp { display: none; transform: none !important; }
+.thumb[class*="fx-"] .halo { opacity: .5 !important; }
+.thumb[class*="fx-"] .sp.a, .thumb[class*="fx-"] .sp.d { display: block; opacity: .95 !important; }
+.fx-berlian .sp.b, .fx-emas .sp.c, .fx-prisma .sp.e, .fx-prismatic .sp.b, .fx-prismatic .sp.c { display: block; opacity: .9 !important; }
+.fx-emas .sp { transform: translateY(-4px) scale(.9) !important; }
+.fx-blood .sp.a, .fx-blood .sp.d { transform: translateY(8px) !important; }
+.fx-blood .sp.c { display: block; opacity: .9 !important; transform: translateY(20px) !important; }
+
+/* kilau perak / besi: garis kilap diam di pojok kiri atas */
+.fx-perak::after, .fx-besi::after { transform: translateX(-38%) !important; opacity: .55; }
+
+/* cahaya tiap mutasi: dibuat dari drop-shadow statis (dihitung sekali, bukan tiap frame) */
+.fx-neon img { filter: drop-shadow(0 0 6px #39ffa0) brightness(1.08) !important; }
+.fx-berlian img { filter: drop-shadow(0 0 6px #8fe9ff) brightness(1.1) saturate(1.2) !important; }
+.fx-blood img { filter: drop-shadow(0 0 6px #ff1a35) drop-shadow(0 3px 4px rgba(0,0,0,.25)) !important; }
+.fx-emas img { filter: drop-shadow(0 0 5px #ffd35a) drop-shadow(0 3px 4px rgba(0,0,0,.2)) !important; }
+.fx-prisma img { filter: drop-shadow(0 0 7px #fff) !important; }
+.fx-prisma .halo, .fx-prismatic .halo { opacity: .6 !important; }
+.fx-prisma { box-shadow: 0 0 16px 0 #c04dff !important; }
+.fx-prismatic { box-shadow: 0 0 18px 1px #b9a6ff, 0 0 0 2px #fff inset !important; }
+.fx-prismatic img { filter: drop-shadow(0 0 8px #fff) saturate(1.5) !important; }
+
+/* latar kartu mutasi tertinggi: gradasi diam */
+.bag-row.t8, .show-card.t8 { background: linear-gradient(120deg, #fff, #f1e9ff 30%, #e6fbff 55%, #fff4d9 80%, #fff) !important; background-size: 100% 100% !important; }
+
+/* ---------- daftar panjang: hanya yang terlihat yang dihitung ---------- */
+.bag-list > .bag-row { content-visibility: auto; contain-intrinsic-size: auto 92px; }
+.show-grid > .show-card { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+.pick-grid > .pick { content-visibility: auto; contain-intrinsic-size: auto 126px; }
+.thumb img { decoding: async; }
+
+/* ---------- layar jeda pindah dunia ---------- */
+#worldFade { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+  background: radial-gradient(ellipse at center, #25452c 0%, #10261a 75%); color: #f4f0dc; opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity .26s ease, visibility 0s linear .26s; }
+#worldFade.on { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .26s ease, visibility 0s; }
+#worldFade.out { transition: opacity .34s ease, visibility 0s linear .34s; }
+#worldFade .wf-spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .18); border-top-color: #f0c94a; animation: spin .8s linear infinite; }
+#worldFade .wf-name { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 19px; letter-spacing: .3px; }
+#worldFade .wf-sub { font-size: 11.5px; opacity: .65; }
+
+/* pastikan semua animasi efek (termasuk yang memakai !important di CSS lama) mati di gambar item */
+.thumb[class] .halo[class], .thumb[class] .sp[class], .thumb[class] img[data-c], .thumb[class*="fx-"] .halo, .thumb[class*="fx-"] .sp, .thumb[class*="fx-"] img { animation: none !important; animation-name: none !important; }

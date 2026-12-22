@@ -1,0 +1,75 @@
+/* ============================================================
+   UPDATE: misi, pencapaian Bobi, grade benih, mutasi Prismatic.
+   File tambahan: style.css lama tidak diubah.
+   ============================================================ */
+
+/* ---------- label umum ---------- */
+.rw { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: #fff3d6; border: 1px solid rgba(212, 139, 40, .35); font-size: 10.5px; font-weight: 800; color: #6b4300; }
+.rw.seed { background: color-mix(in srgb, var(--gc, #2fc9b8) 18%, #fff); border-color: var(--gc, #2fc9b8); color: #1f4f49; }
+.rw.lack { background: #ffe5e2; border-color: rgba(217, 83, 79, .5); color: #a12b25; }
+.rw .ico { filter: none; }
+
+/* ---------- misi ---------- */
+.mis-list { display: flex; flex-direction: column; gap: 8px; }
+.mis-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 16px; background: #fffdf7; border: 1.5px solid var(--glass-border); }
+.mis-row.ready { background: linear-gradient(90deg, #fffdf2, #eaf7d8); border-color: rgba(79, 131, 78, .6); box-shadow: 0 0 0 2px rgba(79, 131, 78, .18); }
+.mis-row.claimed { opacity: .6; }
+.mis-ic { width: 44px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #eef5e2; border: 1.5px solid rgba(90, 74, 52, .15); }
+.mis-bd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mis-bd b { font-size: 13.5px; } .mis-bd small { font-size: 11.5px; }
+.mis-bar { position: relative; height: 14px; border-radius: 8px; background: rgba(60, 50, 30, .14); overflow: hidden; }
+.mis-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #7ccf6b, #f0c94a); border-radius: 8px; transition: width .3s; }
+.mis-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #2b241d; }
+.mis-rw { display: flex; gap: 5px; flex-wrap: wrap; }
+.mis-act { flex: 0 0 auto; }
+
+/* ---------- pencapaian Bobi ---------- */
+.dup-title { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: 15px; }
+.dup-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding: 7px 12px; border-radius: 14px; background: #fff1cf; border: 1.5px solid rgba(212, 139, 40, .4); font-size: 12px; font-weight: 700; }
+.dup-head span { display: inline-flex; align-items: center; gap: 5px; }
+.dup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.dup-card { display: flex; flex-direction: column; gap: 5px; padding: 10px 11px; border-radius: 18px; background: linear-gradient(180deg, #fffdf6, #f3ead2); border: 1.5px solid var(--glass-border); }
+.dup-card.max { background: linear-gradient(180deg, #fffbe6, #ffeaa8); border-color: #d9a300; box-shadow: 0 0 14px -2px #ffd24a; }
+.dup-t { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.dup-t em { margin-left: auto; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+.pips { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.pips i { height: 8px; border-radius: 4px; background: rgba(60, 50, 30, .16); }
+.pips i.on { background: linear-gradient(180deg, #ffd96a, #e8a21c); box-shadow: 0 0 4px rgba(232, 162, 28, .6); }
+.dup-fx { margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.35; }
+.dup-nx { margin: 0; font-size: 11px; color: var(--ink-soft); line-height: 1.35; }
+.dup-cost { display: flex; gap: 5px; flex-wrap: wrap; }
+.dup-max { color: #8a6500; font-weight: 800; }
+.dup-card .btn { align-self: flex-start; }
+
+/* ---------- grade benih ---------- */
+.seed-card[class*="g-"] { border-color: var(--gc); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gc) 45%, transparent), 0 0 12px -3px var(--gc); }
+.seed-card.g-legend, .seed-card.g-mythic { background: linear-gradient(180deg, #fffdf7, color-mix(in srgb, var(--gc) 16%, #fffdf7)); }
+.seed-card.g-mythic { animation: gPulse 2.4s ease-in-out infinite; }
+.seed-card.g-dewa { background: linear-gradient(180deg, #fffef5, #fff0b8 60%, #ffe3f1); border-color: #e6b800; animation: gDewa 4s linear infinite; }
+.seed-card.g-misi.locked { border-style: dashed; }
+@keyframes gPulse { 0%, 100% { box-shadow: 0 0 0 1.5px #ff4d6d66, 0 0 8px -2px #ff4d6d; } 50% { box-shadow: 0 0 0 1.5px #ff4d6d, 0 0 18px -1px #ff4d6d; } }
+@keyframes gDewa { 0% { box-shadow: 0 0 0 2px #ffd24a, 0 0 16px 0 #ff9fd0; } 33% { box-shadow: 0 0 0 2px #ffe9a0, 0 0 16px 0 #9fe3ff; } 66% { box-shadow: 0 0 0 2px #ffd24a, 0 0 16px 0 #b9ff9f; } 100% { box-shadow: 0 0 0 2px #ffd24a, 0 0 16px 0 #ff9fd0; } }
+.seedcol .cc small { color: inherit; opacity: .75; font-size: 9.5px; }
+
+/* ---------- mutasi Prismatic (T8): berganti rupa melewati semua mutasi ---------- */
+.fx-prismatic { border-color: #fff !important; animation: priBox 10.5s linear infinite; }
+.fx-prismatic .halo { background: conic-gradient(from 0deg, #d5dde4, #8fa3b5, #f5be3d, #39ffa0, #aef0ff, #c1081f, #ff6bd6, #d5dde4) !important; animation: spin 3.5s linear infinite !important; filter: blur(7px); }
+.fx-prismatic img { animation: priImg 10.5s linear infinite; }
+.fx-prismatic .sp { background: #fff !important; }
+@keyframes priImg {
+  0%, 8% { filter: grayscale(1) brightness(1.4) drop-shadow(0 0 7px #fff); }
+  14%, 22% { filter: grayscale(.45) hue-rotate(-100deg) brightness(1.05) drop-shadow(0 0 7px #fff); }
+  28%, 36% { filter: hue-rotate(95deg) saturate(1.5) brightness(1.15) drop-shadow(0 0 8px #fff); }
+  43%, 50% { filter: hue-rotate(-160deg) saturate(2) brightness(1.2) drop-shadow(0 0 9px #fff); }
+  57%, 64% { filter: hue-rotate(-120deg) saturate(.8) brightness(1.4) drop-shadow(0 0 9px #fff); }
+  71%, 78% { filter: hue-rotate(40deg) saturate(2) brightness(.85) drop-shadow(0 0 8px #fff); }
+  85%, 92% { filter: hue-rotate(0deg) saturate(1.8) drop-shadow(0 0 9px #fff); }
+  100% { filter: grayscale(1) brightness(1.4) drop-shadow(0 0 7px #fff); }
+}
+@keyframes priBox {
+  0%, 8% { box-shadow: 0 0 16px 0 #d5dde4; } 14%, 22% { box-shadow: 0 0 16px 0 #8fa3b5; } 28%, 36% { box-shadow: 0 0 16px 0 #f5be3d; }
+  43%, 50% { box-shadow: 0 0 16px 0 #39ffa0; } 57%, 64% { box-shadow: 0 0 16px 0 #aef0ff; } 71%, 78% { box-shadow: 0 0 16px 0 #c1081f; }
+  85%, 92% { box-shadow: 0 0 16px 0 #ff6bd6; } 100% { box-shadow: 0 0 16px 0 #d5dde4; }
+}
+.bag-row.t8, .show-card.t8 { background: linear-gradient(120deg, #fff, #f1e9ff 30%, #e6fbff 55%, #fff4d9 80%, #fff); background-size: 300% 300%; animation: priBg 8s ease-in-out infinite; }
+@keyframes priBg { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
