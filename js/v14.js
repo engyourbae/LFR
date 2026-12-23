@@ -7,7 +7,7 @@
   if (!on || /[?&]nocache/.test(location.search) || !renderer.capabilities.isWebGL2) return;
 
   const size = new T.Vector2();
-  const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType) });
+  const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 2, depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType) });
   const paste = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture } }, depthFunc: T.AlwaysDepth,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -27,12 +27,13 @@
     const busy = (window.LF1 && LF1.busy) || document.querySelector('.modal-backdrop.open');
     c.updateMatrixWorld();
     const cam = c.matrixWorld.elements.join() + c.projectionMatrix.elements.join(), moved = cam !== lastCam; lastCam = cam;
-    if (s !== scene || flash || busy || moved || fails > 2 || window.__noCache) { key = ''; draw.call(this, s, c); return; }
+    if (s !== scene || flash || busy || moved || fails > 2 || window.__noCache) { if (moved || busy) key = ''; draw.call(this, s, c); return; }
 
     const stat = [], dyn = [];
     scene.traverseVisible(o => { if (o === paste) return; if (still(o)) stat.push(o); else if (o.isMesh || o.isSprite || o.isPoints || o.isLine) dyn.push(o); });
     renderer.getDrawingBufferSize(size);
-    const k = [size.x, size.y, state.locId, stat.length, Math.floor(performance.now() / 500)].join();   // warna langit disegarkan 2x per detik
+    const k = [size.x, size.y, state.locId, stat.length, (sun.intensity * 8) | 0, (sun.color.r * 24) | 0, (sun.color.g * 24) | 0, (sun.color.b * 24) | 0, (hemi.intensity * 16) | 0, (LAMP_GLOW.value.r * 12) | 0,
+      (scene.background.r * 20) | 0, (scene.background.b * 20) | 0, (env.wet * 4) | 0, Math.floor(performance.now() / 15000)].join();   // digambar ulang hanya saat cahaya berubah
     if (k !== key) {
       if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
       dyn.forEach(o => { o.visible = false; });

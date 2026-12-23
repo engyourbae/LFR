@@ -17,9 +17,10 @@
 
   /* air: satu gambar diam bergaris gelombang, tanpa hitungan cahaya */
   const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'); g.fillStyle = '#3292c4'; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = 'rgba(225,245,255,.55)'; g.lineWidth = 3; g.lineCap = 'round';
-  for (let i = 0; i < 22; i++) { const x = (i * 97) % 220 + 8, y = (i * 53) % 236 + 10; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y - 6, x + 16, y); g.quadraticCurveTo(x + 24, y + 6, x + 32, y); g.stroke(); }
+  const g = c.getContext('2d'), grad = g.createLinearGradient(0, 0, 256, 256); grad.addColorStop(0, '#2f9fc9'); grad.addColorStop(1, '#2179ab');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(220,245,255,.38)'; g.lineWidth = 1.5; g.lineCap = 'round';
+  [[40, 70, 100], [110, 128, 110], [60, 190, 90]].forEach(([x, y, l]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 7, x + l, y); g.stroke(); });
   const water = new T.MeshBasicMaterial({ map: canvasTexture(c) });
   function canvasTexture(cv) { const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
   scene.traverse(o => { if (o.material === waterMat) o.material = water; });

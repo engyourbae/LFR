@@ -53,6 +53,7 @@
   slots.forEach(s => { if (s.plant) { s.g.remove(s.plant.g); s.plant = null; } s.key = ''; });
 
   const sinar = document.createElement('div'); sinar.id = 'sinar'; document.body.appendChild(sinar);
+  const gold = new T.Color('#ffd08a'), cream = new T.Color('#fff0d2'), moss = new T.Color('#5f7a35');
   let shown = null, last = '';
   const ud = updateDay;
   updateDay = function (dt) {
@@ -60,9 +61,12 @@
     const a = LFMaps.active(), G = a ? a.G : null, night = DAYSTATE.night;
     if (G !== shown) { shown = G; if (G && !G.userData.glow) collect(G); LAMP_GLOW.bake(G ? G.userData.glow : LAMP_GLOW.base); }
     decor.visible = !a;
-    sun.intensity *= 1.15;
+    const terang = Math.max(0, 1 - night * 1.4) * (1 - env.storm);
+    sun.color.lerp(gold, 0.4 * terang); hemi.color.lerp(cream, 0.55 * terang); hemi.groundColor.lerp(moss, 0.5 * terang);
+    renderer.toneMappingExposure = 1 - 0.14 * terang;
+    sun.intensity *= 1 + 0.3 * terang;
     hemi.intensity = Math.max(hemi.intensity, 0.55 + 0.5 * night);   // malam tidak gelap gulita
-    const v = (Math.max(0, 1 - night * 1.4) * (1 - env.storm * 0.8)).toFixed(1);
+    const v = (Math.max(0, 1 - night * 1.4) * (1 - env.storm * 0.8)).toFixed(1);   // lapisan sinar + tepi teduh
     if (v !== last) { last = v; sinar.style.opacity = v; }
   };
 })();

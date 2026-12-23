@@ -33,7 +33,7 @@
       const curve = new T.CatmullRomCurve3([[-14, -2.6], [-9.5, -4.4], [-4.5, -6.4], [0, -7.0], [4.5, -6.2], [9.5, -7.2], [14, -6.0]].map(p => new T.Vector3(p[0], 0.07, p[1])));
       const riverTex = H.tex(256, 64, (x, w, h) => {
         const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0d5f8a'); g.addColorStop(0.5, '#27d3ff'); g.addColorStop(1, '#0d5f8a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-        x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; for (let i = 0; i < 16; i++) { const px = Math.random() * w, py = rand(8, h - 8); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 14, py - 4, px + 30, py); x.stroke(); }
+        x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1; for (let i = 0; i < 3; i++) { const px = Math.random() * w, py = rand(8, h - 8); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 14, py - 4, px + 30, py); x.stroke(); }
       }, 6); riverTex.repeat.set(10, 1);
       const strip = (hw, mat, y) => {
         const N = 60, pos = [], uv = [], idx = [];

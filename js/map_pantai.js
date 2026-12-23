@@ -24,7 +24,7 @@
       sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, -4.2 - 16); sea.receiveShadow = true; G.add(sea);
       const ripTex = H.tex(256, 128, (x, w, h) => {
         x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3; x.lineCap = 'round';
-        for (let i = 0; i < 16; i++) { const px = Math.random() * w, py = Math.random() * h, l = rand(14, 34); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py - rand(2, 6), px + l, py); x.stroke(); }
+        for (let i = 0; i < 3; i++) { const px = Math.random() * w, py = Math.random() * h, l = rand(70, 120); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py - rand(2, 6), px + l, py); x.stroke(); }
       }, 10); ripTex.repeat.set(12, 3);
       const rip = new T.Mesh(new T.PlaneGeometry(130, 32), new T.MeshBasicMaterial({ map: ripTex, transparent: true, opacity: 0.35, depthWrite: false, fog: false }));
       rip.rotation.x = -Math.PI / 2; rip.position.set(0, 0.07, -20.2); G.add(rip);
