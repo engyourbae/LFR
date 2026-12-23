@@ -264,3 +264,4 @@ html.fl #toastBox { max-width: min(calc(var(--FW) * .88), 520px); }
   .glass { background: rgba(255, 252, 243, .93); }
   .glass, .toast, .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+.tidur *, .tidur *::before, .tidur *::after { animation-play-state: paused !important; }
