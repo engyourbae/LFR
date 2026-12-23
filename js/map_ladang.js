@@ -45,7 +45,7 @@
       obs.push([-7.6, -4.9, 2.0]);
       const barnLamp = H.glow('#ffc27a', 2.4, 0); barnLamp.position.set(-6.0, 1.7, -3.4); G.add(barnLamp);
       const barnLight = new T.PointLight('#ffc27a', 0, 12, 1.7); barnLight.position.set(-6.0, 2.0, -3.2); G.add(barnLight);
-      NL.add({ halo: barnLamp, light: barnLight, base: 24, fl: 1 });
+      NL.add({ halo: barnLamp, light: barnLight, base: 48, fl: 1 });
 
       /* kincir angin */
       const mill = new T.Group(); mill.position.set(7.7, 0, -4.1); G.add(mill);

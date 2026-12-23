@@ -5,7 +5,7 @@ const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference:
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
 canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); window.__ctxLost = true; if (window.bootFail) bootFail('Grafik terputus (memori perangkat penuh). Halaman akan dimuat ulang otomatis.'); });
 canvas.addEventListener('webglcontextrestored', () => location.reload());
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = coarse ? T.PCFShadowMap : T.PCFSoftShadowMap;
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new T.Scene();

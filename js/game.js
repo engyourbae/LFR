@@ -124,7 +124,7 @@ function updateDay(dt) {
   sun.intensity = 2.5 * smooth(-0.06, 0.32, h) * env.dim;
   moon.position.set(Math.cos(a + Math.PI) * 20, mh * 18 + 3, -9); moon.target.position.set(0, 0, 0);
   moon.intensity = 0.7 * smooth(-0.04, 0.4, mh) * (1 - env.storm * 0.5);
-  hemi.intensity = lerp(0.52, 1.05, day) * (0.55 + env.dim * 0.45);
+  hemi.intensity = lerp(0.8, 1.05, day) * (0.55 + env.dim * 0.45);
   hemi.color.copy(CL.hemiDay).lerp(CL.hemiWarm, warm * 0.35).lerp(CL.hemiNight, night).lerp(CL.hemiStorm, env.storm * 0.7 * day);
   hemi.groundColor.copy(CL.gDay).lerp(CL.gNight, night);
   CL.tmp.copy(CL.skyM).lerp(CL.skyE, eve);

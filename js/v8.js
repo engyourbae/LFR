@@ -47,6 +47,8 @@
       const api = build.call(this, G, H);
       const ls = []; G.traverse(o => { if (o.isPointLight) ls.push(o); });
       ls.slice(1).forEach(l => l.parent.remove(l));   // cahaya halo tetap menyala
+      /* lampu yang tersisa ditaruh di atas tengah kebun (dulu tertinggal di lumbung / kabin di belakang) */
+      if (ls[0] && id !== 'kristal') { G.add(ls[0]); ls[0].position.set(0, 4.6, 0.4); ls[0].distance = 18; ls[0].decay = 1.4; }
       trim(G); return api;
     };
   });
