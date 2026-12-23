@@ -47,3 +47,17 @@ Cek sintaks, jalan di Chromium headless tanpa error halaman, dan susulan 100 det
 - sw.js: cache v9.
 
 Terukur di Chromium headless (draw call): puncak petir prismatic 546 -> 392. Saat hujan badai: utama 252->236, ladang 351->338, pantai 324->284, salju 306->261, kristal 189->143 (satu sampel per map). Lampu Ladang 5->2. FPS di HP belum diukur.
+
+## Tambahan (tahap 3): lampu malam & draw call tanaman
+- js/v8.js: lampu map (kecuali Kristal) dipindah ke tengah kebun. Sebelumnya Ladang dan Salju menyisakan lampu di belakang.
+- js/map_ladang.js: lampu kebun 24 -> 48. js/game.js: cahaya langit malam 0.52 -> 0.8.
+- js/v9.js (baru): bagian tanaman digabung dan dipakai bersama.
+- index.html, sw.js: memuat v9.js; cache v10.
+- Draw call (Chromium headless, petak penuh cabai, malam): Ladang 1685 -> 529, Salju 625 -> 274, Pantai 665 -> 314, Kristal 544 -> 195. FPS di HP belum diukur.
+- Rust tidak diubah: beban utamanya di rendering (GPU/draw call), bukan hitungan game.
+
+## Tambahan (tahap 3b): FPS siang
+- js/v9.js: petak tanah dan ikon centang/tetes digambar sekaligus; buah tidak lagi membuat bayangan.
+- js/engine.js: HP memakai filter bayangan yang lebih ringan (PCF).
+- sw.js: cache v11.
+- Draw call Ladang siang (Chromium headless, 40 petak): awal 1588, tahap 3 ±515, sekarang ±395. FPS di HP belum diukur.
