@@ -2,7 +2,7 @@
 const canvas = document.getElementById('gameCanvas');
 const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 2));
 canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); window.__ctxLost = true; if (window.bootFail) bootFail('Grafik terputus (memori perangkat penuh). Halaman akan dimuat ulang otomatis.'); });
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = coarse ? T.PCFShadowMap : T.PCFSoftShadowMap;
