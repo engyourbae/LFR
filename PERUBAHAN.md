@@ -71,3 +71,13 @@ Terukur di Chromium headless (draw call): puncak petir prismatic 546 -> 392. Saa
 - Hujan 3D dikurangi jadi rintik (js/game.js). Siram otomatis tidak berubah.
 - js/v10.js, css/v10.css: tetes air meleleh di layar (hujan/badai), daun terbang (berangin), sinar lembut (cerah), cuaca baru Berkabut.
 - sw.js: cache v13.
+
+## Tambahan (tahap 6): hujan badai malam dan panas
+Penyebab: (1) bayangan matahari tetap dihitung saat malam; (2) 6 lampu jalan dihitung di setiap piksel; (3) sejak batas bawaan 30 FPS (tahap 4), resolusi otomatis tidak pernah turun.
+- js/v11.js (baru): bayangan matahari mati saat malam/badai lebat.
+- js/world.js: 6 PointLight diganti peta cahaya (1x baca tekstur per piksel).
+- js/v1.js, js/perf.js: resolusi otomatis aktif lagi di 30 FPS (HP paling rendah 1.0, naik lagi setelah badai).
+- css/style.css: blur tombol/panel dimatikan di HP.
+- index.html, sw.js: memuat v11.js; cache v14.
+
+Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar per frame, 2 kali ukur): malam cerah 264-400 ms -> 133-162 ms; malam badai 482-563 ms -> 239-401 ms; siang tidak berubah berarti. Angka ini dari render software, bukan GPU HP. FPS dan suhu di HP belum diukur.
