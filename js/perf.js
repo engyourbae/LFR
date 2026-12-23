@@ -26,7 +26,7 @@
   /* 2. bayangan tidak dihitung ulang tiap frame */
   renderer.shadowMap.autoUpdate = false;
   const _render = renderer.render.bind(renderer);
-  renderer.render = function (s, c) { if (fc++ % P.shadowN === 0) renderer.shadowMap.needsUpdate = true; _render(s, c); };
+  renderer.render = function (s, c) { if (fc++ % (P.shadowN * (typeof env !== 'undefined' && env.storm > 0.4 ? 3 : 1)) === 0) renderer.shadowMap.needsUpdate = true; _render(s, c); };
 
   /* 3. resolusi adaptif, dievaluasi tiap 1 detik */
   setInterval(() => {

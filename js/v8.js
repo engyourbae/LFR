@@ -34,3 +34,38 @@
     scene.add(r, p); renderer.compile(scene, camera); scene.remove(r, p); window.__keepFx = [r, p];
   } catch (e) { console.warn('prewarm', e); }
 })();
+/* map lain: 1 lampu titik per map, benda kecil tanpa bayangan; awan digabung jadi 1 benda */
+(function () {
+  const trim = root => root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.castShadow) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    if (g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.3) o.castShadow = false;
+  });
+  Object.keys(LFMaps.MAPS).forEach(id => {
+    const d = LFMaps.MAPS[id], build = d.build;
+    d.build = function (G, H) {
+      const api = build.call(this, G, H);
+      const ls = []; G.traverse(o => { if (o.isPointLight) ls.push(o); });
+      ls.slice(1).forEach(l => l.parent.remove(l));   // cahaya halo tetap menyala
+      trim(G); return api;
+    };
+  });
+  const al = applyLocation;
+  applyLocation = function () { al.apply(this, arguments); setTimeout(() => slots.forEach(s => trim(s.g)), 600); };
+  slots.forEach(s => trim(s.g));
+
+  const puffs = MC.g.children.slice(), P = [], N = [], C = [];
+  puffs.forEach(m => {
+    m.updateMatrix(); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix);
+    const n = g.attributes.position.count, c = g.attributes.color;
+    for (let i = 0; i < n; i++) {
+      P.push(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i));
+      N.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i));
+      C.push(c ? c.getX(i) : 1, c ? c.getY(i) : 1, c ? c.getZ(i) : 1);
+    }
+    g.dispose(); MC.g.remove(m);
+  });
+  const geo = new T.BufferGeometry();
+  [['position', P], ['normal', N], ['color', C]].forEach(([k, a]) => geo.setAttribute(k, new T.Float32BufferAttribute(a, 3)));
+  MC.g.add(new T.Mesh(geo, MC.mat));
+})();

@@ -23,6 +23,19 @@
     const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     m.renderOrder = 8; if (hue != null) m.userData.hue = hue; grp.add(m);
   }
+  /* gabungkan batang dengan kecerahan + kelompok warna sama: ratusan draw call jadi belasan */
+  function pack(grp) {
+    const set = new Map();
+    grp.children.slice().forEach(m => { const h = m.userData.hue, k = m.geometry.parameters.radius + '|' + m.material.opacity + '|' + (h == null ? m.material.color.getHex() : Math.floor(h * 6)); (set.get(k) || set.set(k, []).get(k)).push(m); });
+    set.forEach(list => {
+      if (list.length < 2) return;
+      const radius = list[0].geometry.parameters.radius, parts = list.map(m => m.geometry.toNonIndexed()), pos = new Float32Array(parts.reduce((n, g) => n + g.attributes.position.array.length, 0));
+      let o = 0; parts.forEach(g => { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; g.dispose(); });
+      list.forEach((m, i) => { m.geometry.dispose(); if (i) { m.material.dispose(); grp.remove(m); } });
+      list[0].geometry = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(pos, 3)); list[0].geometry.parameters = { radius };
+    });
+    return grp;
+  }
   function mainPath(from, to, seg, amp) {
     const pts = [from.clone()];
     for (let i = 1; i < seg; i++) { const t = i / seg, p = from.clone().lerp(to, t), j = Math.pow(1 - t, 1.2) * amp + 0.05; p.x += rand(-j, j) * 0.8; p.z += rand(-j, j) * 0.8; pts.push(p); }
@@ -51,7 +64,7 @@
       };
       grow(st, new V3(rand(-1, 1), -rand(0.35, 0.9), rand(-1, 1)), 4 + Math.floor(Math.random() * 3), 0);
     }
-    return grp;
+    return pack(grp);
   }
   function groundArcs(x, z, I) {                          // petir merayap di tanah ke segala arah
     const grp = new T.Group(), n = Math.round(6 + 4 * I);
@@ -60,7 +73,7 @@
       for (let k = 1; k <= 8; k++) { const d = len * k / 8; arr.push(new V3(x + Math.cos(ang) * d + rand(-0.22, 0.22), 0.08 + rand(0, 0.08), z + Math.sin(ang) * d + rand(-0.22, 0.22))); }
       tube(grp, arr, 0.035, '#ffffff', 0.95); tube(grp, arr, 0.14, hexHue(a / n), 0.55, a / n);
     }
-    return grp;
+    return pack(grp);
   }
   const _makeBolt = makeBolt;
   makeBolt = function (from, to, pal) { if (pal && pal.rainbow && PR.main) { const g = PR.main; PR.main = null; return g; } return pal && pal.rainbow ? makePrismBolt(from, to, pal.tier >= 8 ? 1 : 0.72) : _makeBolt(from, to, pal); };
@@ -125,7 +138,7 @@
     const grp = PR.extra.pop() || makePrismBolt(from, to, I, true); scene.add(grp); bolts.push({ grp, t: 0, life: 0.5, rainbow: true });
     ring(tg.x, tg.z, Math.random(), true, I); PR.shake = Math.max(PR.shake, 0.14 * I);
     if (tg.slot != null && slots[tg.slot]) slots[tg.slot].zap = 1;
-    rainbowBurst(tg.x, tg.z, 3);
+    rainbowBurst(tg.x, tg.z, 1);
   }
 
   /* ---------- alur kejadian ---------- */
@@ -169,7 +182,7 @@
     LIGHT.t = 0; LIGHT.hold = 1.45;
     const arcs = PR.arcs || groundArcs(tg.x, tg.z, I); PR.arcs = null; scene.add(arcs); bolts.push({ grp: arcs, t: 0, life: 1.2, rainbow: true });
     ring(tg.x, tg.z, 0, true, I); ring(tg.x, tg.z, 0.33, true, I * 0.75); ring(tg.x, tg.z, 0.66, true, I * 0.5); pillar(tg.x, tg.z, I);
-    rainbowBurst(tg.x, tg.z, 7); PR.shake = 0.26 * I; sfxBoom(I);
+    rainbowBurst(tg.x, tg.z, 4); PR.shake = 0.26 * I; sfxBoom(I);
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 70, 40, 220]); } catch (_) {}
     PR.fired = true; PR.t = PR.D; PR.pal = pal;
   }
@@ -182,7 +195,7 @@
         prebuild();
         const k = clamp(PR.t / PR.D, 0, 1);
         PR.dim = smooth(0, 0.35, k) * 0.62 * I; PR.shake = Math.max(PR.shake * 0.9, 0.012 * k * k * (0.5 + I * 0.5));
-        dread.style.opacity = (k * 0.95).toFixed(3); dread.style.setProperty('--h', ((time * 90) % 360).toFixed(0));
+        dread.style.opacity = (k * 0.95).toFixed(3); dread.style.setProperty('--h', (Math.floor(time * 6) * 15 % 360).toFixed(0));
         if (PR.t >= PR.nextRing) { PR.nextRing = PR.t + 0.38; ring(tg.x, tg.z, Math.random(), false, I); }
         if (PR.t >= PR.nextSpark) { PR.nextSpark = PR.t + 0.1; burst(new V3(tg.x + rand(-0.8, 0.8), 0.3, tg.z + rand(-0.8, 0.8)), hexHue(Math.random()), 2, 2.4, 0.4, -2); }
         if (PR.t >= PR.D) fire();
@@ -196,7 +209,7 @@
     } else PR.shake *= Math.exp(-dt * 10);
     /* kilat pelangi layar */
     const prism = LIGHT.pal && LIGHT.pal.rainbow, f = prism ? LIGHT.f : 0;
-    if (f > 0.01 || flashP.style.opacity !== '0') { flashP.style.opacity = (f * 0.6).toFixed(3); flashP.style.setProperty('--a', ((time * 260) % 360).toFixed(0) + 'deg'); }
+    if (f > 0.01 || flashP.style.opacity !== '0') { flashP.style.opacity = (f * 0.6).toFixed(3); flashP.style.setProperty('--a', (Math.floor(time * 8) * 32 % 360).toFixed(0) + 'deg'); }
     /* guncangan kamera */
     if (PR.shake > 0.0008) {
       const a = PR.shake, xa = new V3(1, 0, 0).applyQuaternion(camera.quaternion), ya = new V3(0, 1, 0).applyQuaternion(camera.quaternion);

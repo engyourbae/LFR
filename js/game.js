@@ -348,13 +348,19 @@ function updateDog(dt, t) {
   dogM.head.rotation.y = a < 0.5 ? 0.55 : 0;
   dogM.ears.forEach((e, i) => e.rotation.z = Math.sin(d.phase + i) * 0.2 * walk);
   dogM.tail.rotation.y = Math.sin(t * (a > 0.5 ? 14 : 1.5)) * (a > 0.5 ? 0.6 : 0.12);
-  dogM.tail.rotation.z = lerp(0.5, 1.0, a);
+  dogM.tail.rotation.z = lerp(0.1, -0.9, a);
   const asleep = d.awake < 0.2;
   zz.visible = asleep; if (asleep) { const k = (t * 0.5) % 1; zz.position.set(d.x, 1.0 + k * 0.9, d.z); zz.material.opacity = 1 - k; zz.scale.setScalar(0.5 + k * 0.5); }
 }
+let pestWait = 5;
 function updatePests(dt, t) {
-  if (state.pests.length < 3 && Math.random() < dt * 0.2) spawnPest();
-  state.pests.forEach(p => {
+  const storm = env.storm > 0.4;   // saat badai tidak ada hama baru dan yang ada pulang
+  pestWait -= dt;
+  if (pestWait <= 0 && !storm && state.pests.length < 2) { spawnPest(); pestWait = rand(12, 25); }
+  state.pests.slice().forEach(p => {
+    p.age += dt;
+    if (!p.leaving && (storm || p.age > 30)) { p.leaving = true; const a = Math.atan2(p.g.position.z, p.g.position.x); p.tx = Math.cos(a) * 18; p.tz = Math.sin(a) * 18; }
+    if (p.leaving && Math.hypot(p.g.position.x, p.g.position.z) > 14) { removePest(p); return; }
     const g = p.g, pos = g.position; p.ph += dt;
     let dx = p.tx - pos.x, dz = p.tz - pos.z; const dist = Math.hypot(dx, dz);
     if (p.kind === 'belalang') {

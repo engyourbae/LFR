@@ -19,8 +19,8 @@ function buildDog() {
     piv.add(cyl(0.065, 0.055, 0.34, i < 2 ? white : brown, 0, -0.17, 0, 8), ell(0.09, 0.05, 0.075, i < 2 ? white : brown, 0.025, -0.34, 0));
     legs.push({ piv, ph, front: i < 2 });
   });
-  const tail = new T.Group(); tail.position.set(-0.5, 0.08, 0); body.add(tail);
-  tail.add(ell(0.2, 0.05, 0.06, brown, -0.14, 0.06, 0)); tail.rotation.z = 0.9;
+  const tail = new T.Group(); tail.position.set(-0.45, 0.05, 0); body.add(tail);
+  tail.add(ell(0.2, 0.05, 0.06, brown, -0.15, 0, 0)); tail.rotation.z = -0.8;
   g.scale.setScalar(1.6);
   return { g, body, head, ears, legs, tail };
 }
@@ -64,18 +64,20 @@ function buildHopper() {
   for (let k = 0; k < 4; k++) { const s = k % 2 ? 1 : -1, l = cyl(0.01, 0.008, 0.13, gd, s * 0.07, 0.03, 0.08 - (k >> 1) * 0.1, 4); l.rotation.z = s * 0.6; g.add(l); }
   g.scale.setScalar(2.2); return { g, legs, kind: 'belalang' };
 }
+const pestPool = [];   // model hama dipakai ulang: tidak membuat geometri baru tiap muncul
 function spawnPest() {
-  const kinds = [buildBeetle, buildButterfly, buildHopper], b = kinds[Math.floor(Math.random() * 3)]();
+  const kinds = [buildBeetle, buildButterfly, buildHopper], b = pestPool.pop() || kinds[Math.floor(Math.random() * 3)]();
   const a = rand(0, 6.28), R = 15;
-  const hitm = new T.Mesh(new T.SphereGeometry(0.55, 6, 5), new T.MeshBasicMaterial({ visible: false })); hitm.userData.pest = true; hitm.position.y = 0.2; b.g.add(hitm);
+  const hitm = b.hit || new T.Mesh(new T.SphereGeometry(0.55, 6, 5), new T.MeshBasicMaterial({ visible: false })); hitm.userData.pest = true; hitm.position.y = 0.2; b.g.add(hitm);
+  b.g.traverse(o => { o.castShadow = false; }); b.g.rotation.set(0, 0, 0);
   b.g.position.set(Math.cos(a) * R, 1.5, Math.sin(a) * R); scene.add(b.g);
   const n = getLoc().plots, targets = plotsOfLoc().map((p, i) => i).filter(i => i < n && plotsOfLoc()[i].unlocked);
   const ti = targets.length ? targets[Math.floor(Math.random() * targets.length)] : 0, tp = plotPos(ti, n);
-  const pest = Object.assign(b, { tx: tp.x, tz: tp.z, hover: 0, ph: rand(0, 6), hit: hitm, jump: 0, jv: 0, state: 'come', id: Math.random() });
+  const pest = Object.assign(b, { tx: tp.x, tz: tp.z, hover: 0, ph: rand(0, 6), hit: hitm, jump: 0, jv: 0, state: 'come', id: Math.random(), age: 0, leaving: false });
   hitm.userData.ref = pest; state.pests.push(pest);
 }
 function removePest(pest) {
-  const i = state.pests.indexOf(pest); if (i >= 0) state.pests.splice(i, 1); scene.remove(pest.g);
+  const i = state.pests.indexOf(pest); if (i >= 0) { state.pests.splice(i, 1); scene.remove(pest.g); if (pestPool.length < 3) pestPool.push({ g: pest.g, wings: pest.wings, legs: pest.legs, kind: pest.kind, hit: pest.hit }); }
 }
 function catchPest(pest, byDog) {
   const p = pest.g.position.clone(); p.y = Math.max(p.y, 0.5);
