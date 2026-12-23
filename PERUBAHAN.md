@@ -103,3 +103,10 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - js/v15.js (baru): ikan kolam disembunyikan; awan 2 dan lebih kecil/terang; hujan separuh; lampu map dipanggang ke peta cahaya; malam tidak gelap gulita; sinar matahari; rumput berbunga lukisan diam; bayangan bulat tanaman; efek mutasi 5 partikel + cahaya.
 - js/world.js: peta cahaya berwarna; genangan cahaya lampu dinaikkan agar tidak bergaris. js/crops.js, js/v13.js, css/v10.css: penyesuaian.
 - Diperiksa lewat screenshot Chromium headless (Utama, Salju, Ladang, Pantai, Kristal). Belum diukur di HP.
+
+## Tambahan (tahap 11)
+- js/v14.js: latar digambar ulang hanya saat cahaya berubah (terukur: 40x -> 2x dalam 20 detik); sampel penghalus tepi 4 -> 2.
+- js/v1.js: FPS saat tidak disentuh 24.
+- js/v15.js, css/v10.css: siang lebih hangat dengan tepi teduh; animasi kabut berhenti.
+- js/v13.js, map_pantai.js, map_kristal.js: air bening dengan sedikit garis tipis panjang.
+- sw.js, js/v16.js (baru): service worker kini didaftarkan; cache dulu, cek versi tiap 5 menit dan saat kembali, cache lama dihapus. Diuji lokal (termasuk buka tanpa internet). Deteksi deploy baru di GitHub Pages belum diuji.
