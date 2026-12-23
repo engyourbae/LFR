@@ -41,8 +41,8 @@
 
   /* gerakan hiasan berhenti; lampu & warna malam tetap mengikuti waktu */
   updateWorld = function () {
-    const away = window.LFMaps && LFMaps.active(), dark = clamp(DAYSTATE.night + env.storm * 0.5 + env.rain * 0.1, 0, 1);
-    updateLamps(0, away ? 0 : dark);
+    const dark = clamp(DAYSTATE.night + env.storm * 0.5 + env.rain * 0.1, 0, 1);
+    updateLamps(0, dark);
     water.color.setScalar(1 - dark * 0.7);
     fireflies.visible = false;
   };

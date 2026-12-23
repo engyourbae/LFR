@@ -174,24 +174,27 @@ const LAMPS = [];
     const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: LAMP_COL, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
     halo.scale.set(2.6, 2.6, 1); halo.position.y = 3.2; g.add(halo);
     const pool = new T.Mesh(new T.PlaneGeometry(7, 7), new T.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
-    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.025; pool.renderOrder = 2; g.add(pool);
+    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.1; pool.renderOrder = 2; g.add(pool);
     LAMPS.push({ g, x, z, glass, halo, pool, light, ph: i * 1.7 });
   });
 }
 /* PETA CAHAYA: sinar 6 lampu dihitung sekali ke tekstur, lalu tiap piksel cukup 1x baca (bukan 6 PointLight) */
 const LAMP_GLOW = { value: new T.Color(0, 0, 0) };
 {
-  const N = 128, SPAN = 40, E = new Float32Array(N * N), data = new Uint8Array(N * N * 4);
-  let max = 0;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + 0.5) / N * SPAN - SPAN / 2, z = (j + 0.5) / N * SPAN - SPAN / 2;
-    let e = 0;
-    LAMP_POS.forEach(([lx, lz]) => { const h = 2.4, d = Math.hypot(x - lx, z - lz, h), w = Math.max(0, 1 - Math.pow(d / 11, 4)); e += 26 * Math.pow(d, -1.7) * w * w * h / d; });
-    E[j * N + i] = e; max = Math.max(max, e);
-  }
-  E.forEach((e, k) => { data[k * 4] = Math.round(e / max * 255); data[k * 4 + 3] = 255; });
-  const tex = new T.DataTexture(data, N, N); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
-  LAMP_GLOW.max = max;
+  const N = 128, SPAN = 40, data = new Uint8Array(N * N * 4);
+  const tex = new T.DataTexture(data, N, N); tex.magFilter = tex.minFilter = T.LinearFilter;
+  LAMP_GLOW.bake = list => {   // list: {x, z, color, power}
+    const E = new Float32Array(N * N * 3); let max = 0.001;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = (i + 0.5) / N * SPAN - SPAN / 2, z = (j + 0.5) / N * SPAN - SPAN / 2, o = (j * N + i) * 3;
+      list.forEach(l => { const h = 2.4, d = Math.hypot(x - l.x, z - l.z, h), w = Math.max(0, 1 - Math.pow(d / 11, 4)), e = l.power * Math.pow(d, -1.7) * w * w * h / d; E[o] += e * l.color.r; E[o + 1] += e * l.color.g; E[o + 2] += e * l.color.b; });
+      max = Math.max(max, E[o], E[o + 1], E[o + 2]);
+    }
+    for (let k = 0; k < N * N; k++) { for (let c = 0; c < 3; c++) data[k * 4 + c] = Math.round(E[k * 3 + c] / max * 255); data[k * 4 + 3] = 255; }
+    tex.needsUpdate = true; LAMP_GLOW.max = max;
+  };
+  LAMP_GLOW.base = LAMP_POS.map(([x, z]) => ({ x, z, color: new T.Color(LAMP_COL), power: 26 }));
+  LAMP_GLOW.bake(LAMP_GLOW.base);
   T.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) {
     sh.uniforms.uLampMap = { value: tex }; sh.uniforms.uLampCol = LAMP_GLOW;
     sh.vertexShader = 'varying vec2 vLampUv;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -201,12 +204,11 @@ const LAMP_GLOW = { value: new T.Color(0, 0, 0) };
       #endif
       vLampUv = (modelMatrix * lampW).xz / ${SPAN.toFixed(1)} + 0.5;`);
     sh.fragmentShader = 'uniform sampler2D uLampMap;\nuniform vec3 uLampCol;\nvarying vec2 vLampUv;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      reflectedLight.directDiffuse += uLampCol * texture2D(uLampMap, vLampUv).r * (0.6 + 0.4 * max(0.0, inverseTransformDirection(normal, viewMatrix).y)) * material.diffuseColor * 0.3183;`);
+      reflectedLight.directDiffuse += uLampCol * texture2D(uLampMap, vLampUv).rgb * (0.6 + 0.4 * max(0.0, inverseTransformDirection(normal, viewMatrix).y)) * material.diffuseColor * 0.3183;`);
   };
 }
 function updateLamps(t, dark) {
-  const away = window.LFMaps && LFMaps.active();   // map lain tidak punya lampu jalan ini
-  LAMP_GLOW.value.set(LAMP_COL).multiplyScalar(away ? 0 : smooth(0.25, 0.65, dark) * LAMP_GLOW.max);
+  LAMP_GLOW.value.setScalar(smooth(0.25, 0.65, dark) * LAMP_GLOW.max);
   LAMPS.forEach((l, i) => {
     const on = smooth(0.2 + i * 0.045, 0.5 + i * 0.045, dark), fl = 1 + Math.sin(t * 9 + l.ph) * 0.015 + Math.sin(t * 23 + l.ph * 2) * 0.01;
     l.light.intensity = on * 26 * fl; l.glass.emissiveIntensity = on * 2.4 * fl;

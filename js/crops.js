@@ -228,7 +228,7 @@ const starTex = canvasTex(64, 64, (x) => {
   x.moveTo(32, 2); x.lineTo(36, 28); x.lineTo(62, 32); x.lineTo(36, 36); x.lineTo(32, 62); x.lineTo(28, 36); x.lineTo(2, 32); x.lineTo(28, 28); x.closePath(); x.fill();
 });
 function createAura(mut, cy) {
-  const N = mut.fx === 'orbit' ? 20 : mut.fx === 'sparkle' ? 18 : 14;
+  const N = window.LFR_RINGAN ? 5 : mut.fx === 'orbit' ? 20 : mut.fx === 'sparkle' ? 18 : 14;
   const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
   const mat = new T.PointsMaterial({ size: mut.fx === 'sparkle' ? 15 : 11, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: starTex });
