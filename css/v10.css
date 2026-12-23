@@ -41,4 +41,5 @@
 /* v15: tetes air di layar lebih jelas (hanya saat mode ringan), tanpa blur/blend */
 .ringan #wx .drop { width: 15px; height: 20px; box-shadow: 0 3px 4px rgba(0,20,40,.35), inset 0 -3px 4px rgba(255,255,255,.7); }
 .ringan #wx .drop::before { height: 74px; width: 36%; background: linear-gradient(transparent, rgba(225,240,255,.7)); }
-#sinar { position: fixed; inset: 0; pointer-events: none; z-index: 11; opacity: 0; background: radial-gradient(ellipse 80% 90% at 92% -8%, rgba(255,226,140,.5), rgba(255,226,140,.12) 45%, transparent 70%); }
+#sinar { position: fixed; inset: 0; pointer-events: none; z-index: 11; opacity: 0; background: radial-gradient(ellipse 80% 90% at 92% -8%, rgba(255,205,105,.45), rgba(255,205,105,.12) 45%, transparent 70%), radial-gradient(ellipse 95% 90% at 50% 46%, transparent 55%, rgba(60,45,10,.34)); }
+.ringan #wx .mist { animation: none; }
