@@ -61,3 +61,13 @@ Terukur di Chromium headless (draw call): puncak petir prismatic 546 -> 392. Saa
 - js/engine.js: HP memakai filter bayangan yang lebih ringan (PCF).
 - sw.js: cache v11.
 - Draw call Ladang siang (Chromium headless, 40 petak): awal 1588, tahap 3 ±515, sekarang ±395. FPS di HP belum diukur.
+
+## Tambahan (tahap 4): hujan dan panas
+- js/v9.js: tiap awan digabung jadi 1 benda; lapisan tint dilepas saat kosong; hitung matriks ganda dari tahap 3b dibuang.
+- js/v5.js: HP memakai batas 30 FPS sebagai bawaan (pilihan tersimpan tetap dipakai); tombol Batas FPS: 30/60/120.
+- sw.js: cache v12.
+
+## Tambahan (tahap 5): cuaca ringan
+- Hujan 3D dikurangi jadi rintik (js/game.js). Siram otomatis tidak berubah.
+- js/v10.js, css/v10.css: tetes air meleleh di layar (hujan/badai), daun terbang (berangin), sinar lembut (cerah), cuaca baru Berkabut.
+- sw.js: cache v13.
