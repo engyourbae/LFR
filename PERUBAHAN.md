@@ -98,3 +98,8 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - index.html, sw.js: memuat v14.js; cache v17.
 - Beda piksel dengan gambar penuh (Utama): siang 1.66%, malam 5.10% piksel; pada siang, perbedaan hanya di tepi garis.
 - Waktu gambar per frame (Chromium headless, 2 kali ukur): Utama siang 132-135 -> 78-101 ms; Utama malam 140-185 -> 80-143 ms; Ladang 139-145 -> 106-145 ms; Kristal tidak berubah (104-120 -> 105-121 ms). Belum diukur di HP.
+
+## Tambahan (tahap 10, Mode Ringan)
+- js/v15.js (baru): ikan kolam disembunyikan; awan 2 dan lebih kecil/terang; hujan separuh; lampu map dipanggang ke peta cahaya; malam tidak gelap gulita; sinar matahari; rumput berbunga lukisan diam; bayangan bulat tanaman; efek mutasi 5 partikel + cahaya.
+- js/world.js: peta cahaya berwarna; genangan cahaya lampu dinaikkan agar tidak bergaris. js/crops.js, js/v13.js, css/v10.css: penyesuaian.
+- Diperiksa lewat screenshot Chromium headless (Utama, Salju, Ladang, Pantai, Kristal). Belum diukur di HP.
