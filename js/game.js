@@ -188,7 +188,7 @@ function processStrikes(dt) {
 }
 function updateRain(dt) {
   const q = window.LFPerf ? LFPerf.shadowN : 2;   // 2 Tinggi, 3 Sedang, 4 Rendah
-  const vis = Math.floor(RAIN_N * env.rain * (q >= 4 ? 0.5 : q === 3 ? 0.75 : 1)); rainGeo.setDrawRange(0, vis * 2);
+  const vis = Math.floor(RAIN_N * env.rain * 0.16 * (q >= 4 ? 0.5 : q === 3 ? 0.75 : 1)); rainGeo.setDrawRange(0, vis * 2);
   rain.material.opacity = 0.25 + env.rain * 0.25;
   const base = !(window.LFMaps && LFMaps.active());
   pudMesh.visible = base && env.wet > 0.03; pudMesh.material.opacity = env.wet * 0.3;

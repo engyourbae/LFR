@@ -103,14 +103,13 @@
 
   updatePlots = function (dt, t) {
     up(dt, t);
-    scene.updateMatrixWorld();
     let n = 0; const used = [0, 0];
     for (let i = 0; i < slots.length && i < MAX; i++) {
       const s = slots[i];
       if (!s.g.parent || !s.g.visible) continue;
       /* update lama menyalakan lagi mesh asli tiap frame; di sini dimatikan dan diganti instance */
       if (s.soil.visible) {
-        s.rim.updateWorldMatrix(true, false); s.soil.updateWorldMatrix(true, false);
+        s.rim.updateWorldMatrix(true, false); s.soil.updateWorldMatrix(false, false);
         rims.setMatrixAt(n, s.rim.matrixWorld); soils.setMatrixAt(n, s.soil.matrixWorld); soils.setColorAt(n, s.soil.material.color); n++;
         s.soil.visible = false; s.rim.visible = false;
       }
@@ -126,5 +125,35 @@
     /* ukuran titik dalam piksel CSS, setara sprite 0,5 satuan pada kamera ortografis */
     const px = 0.5 * viewSize().H / (camera.top - camera.bottom);
     icons.forEach(([, p], k) => { p.material.size = px; p.geometry.setDrawRange(0, used[k]); p.geometry.attributes.position.needsUpdate = true; });
+  };
+})();
+
+/* v9c: tiap awan (8-11 bola) digabung jadi 1 benda, bentuk dan bahannya sama. Paling terasa saat hujan & badai. */
+(function () {
+  'use strict';
+  if (/[?&]nomerge/.test(location.search)) return;
+  clouds.forEach(cloud => {
+    const P = [], N = [], C = [];
+    cloud.children.slice().forEach(m => {
+      m.updateMatrix();
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix);
+      ['position', 'normal', 'color'].forEach((k, j) => { const a = g.attributes[k].array, out = [P, N, C][j]; for (let i = 0; i < a.length; i++) out.push(a[i]); });
+      g.dispose(); cloud.remove(m);
+    });
+    const geo = new T.BufferGeometry();
+    [['position', P], ['normal', N], ['color', C]].forEach(([k, a]) => geo.setAttribute(k, new T.Float32BufferAttribute(a, 3)));
+    cloud.add(new T.Mesh(geo, cloudMat));
+  });
+})();
+
+/* v9d: lapisan warna layar (soft-light) dilepas saat warnanya kosong (siang), supaya HP tidak mencampurnya sia-sia */
+(function () {
+  'use strict';
+  const el = document.getElementById('tint'), up = updateTint;
+  updateTint = function (dt) {
+    up(dt);
+    const alpha = parseFloat((el.style.getPropertyValue('--tc').split(',')[3]) || '0'), va = parseFloat(el.style.getPropertyValue('--va') || '0');
+    const d = alpha > 0.002 || va > 0.002 ? '' : 'none';
+    if (el.style.display !== d) el.style.display = d;
   };
 })();
