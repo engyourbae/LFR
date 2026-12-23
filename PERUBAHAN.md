@@ -81,3 +81,20 @@ Penyebab: (1) bayangan matahari tetap dihitung saat malam; (2) 6 lampu jalan dih
 - index.html, sw.js: memuat v11.js; cache v14.
 
 Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar per frame, 2 kali ukur): malam cerah 264-400 ms -> 133-162 ms; malam badai 482-563 ms -> 239-401 ms; siang tidak berubah berarti. Angka ini dari render software, bukan GPU HP. FPS dan suhu di HP belum diukur.
+
+## Tambahan (tahap 7): latar belakang dan panas
+- js/v12.js (baru): suara dan animasi CSS berhenti saat game ditinggal; di map lain logika kolam/goyangan dunia utama tidak dihitung; di HP hiasan itu 20x/detik; batas FPS HP dikembalikan ke 30 satu kali.
+- js/v1.js: FPS saat tidak disentuh 20. js/engine.js: resolusi maksimum HP 1.5 -> 1.25. js/perf.js: bayangan HP diperbarui separuh lebih jarang.
+- Diuji di Chromium headless: suara berstatus suspended saat disembunyikan; koi tidak dihitung di Kristal dan Ladang; dunia utama tidak ada di scene map lain.
+- Belum diukur di HP: FPS, suhu, baterai.
+
+## Tambahan (tahap 8): Mode Ringan
+- js/v13.js (baru), bawaan aktif di HP, bisa dimatikan di "Atur grafik": air diam bergaris gelombang; hiasan kecil disembunyikan; gerakan hiasan dunia dan map berhenti; bayangan matahari diganti bayangan bulat di bawah Bobi.
+- index.html, sw.js: memuat v13.js; cache v16.
+- Terukur di Chromium headless (resolusi 1.25, waktu gambar per frame, 1 sampel): Utama siang 200 -> 172 ms; Kristal malam 117 -> 92 ms. FPS, suhu, dan baterai di HP belum diukur.
+
+## Tambahan (tahap 9): latar disimpan
+- js/v14.js (baru, hanya saat Mode Ringan): benda diam digambar ke tekstur warna+kedalaman, disegarkan 2x/detik, ditempel tiap frame. Gambar penuh tetap dipakai saat kilat, menu terbuka, dan kamera bergerak. Matikan untuk debug: ?nocache
+- index.html, sw.js: memuat v14.js; cache v17.
+- Beda piksel dengan gambar penuh (Utama): siang 1.66%, malam 5.10% piksel; pada siang, perbedaan hanya di tepi garis.
+- Waktu gambar per frame (Chromium headless, 2 kali ukur): Utama siang 132-135 -> 78-101 ms; Utama malam 140-185 -> 80-143 ms; Ladang 139-145 -> 106-145 ms; Kristal tidak berubah (104-120 -> 105-121 ms). Belum diukur di HP.
