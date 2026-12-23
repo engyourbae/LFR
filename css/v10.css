@@ -1,0 +1,39 @@
+/* Efek cuaca di layar: hanya transform & opacity, tanpa blur / blend, supaya ringan */
+#wx, #wx > div { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#wx { z-index: 14; }
+#wx > div { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 1.5s; }
+#wx > div.on { opacity: 1; visibility: visible; }
+#wx i { position: absolute; display: block; }
+
+/* tetes air di kaca yang meleleh turun */
+#wx .drop { top: 0; width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95) 0 14%, rgba(210,232,255,.3) 40%, rgba(70,105,140,.28) 75%, rgba(255,255,255,.55) 100%);
+  animation: wxDrip linear infinite both; }
+#wx .drop::before { content: ''; position: absolute; left: 35%; width: 30%; bottom: 80%; height: 46px; border-radius: 3px;
+  background: linear-gradient(transparent, rgba(225,240,255,.45)); }
+@keyframes wxDrip {
+  0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+  8% { transform: translate3d(0, 2vh, 0); opacity: 1; }
+  30% { transform: translate3d(0, 9vh, 0); }        /* sempat tertahan, lalu meluncur */
+  46% { transform: translate3d(0, 11vh, 0); }
+  100% { transform: translate3d(0, 72vh, 0); opacity: 0; }
+}
+
+/* kabut lembut di tepi layar */
+#wx .mist i { inset: -10%; background:
+  radial-gradient(ellipse 45% 30% at 8% 12%, rgba(236,242,246,.75), transparent 70%),
+  radial-gradient(ellipse 40% 34% at 96% 72%, rgba(236,242,246,.65), transparent 70%),
+  radial-gradient(ellipse 65% 26% at 40% 102%, rgba(236,242,246,.75), transparent 70%);
+  animation: wxMist 18s ease-in-out infinite alternate; }
+@keyframes wxMist { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, -1.5%, 0); } }
+
+/* daun tertiup angin */
+#wx .leaf { left: 0; width: 11px; height: 7px; background: #8fbf4a; border-radius: 100% 0 100% 0; animation: wxLeaf linear infinite both; }
+@keyframes wxLeaf {
+  from { transform: translate3d(-5vw, 0, 0) rotate(0); }
+  50% { transform: translate3d(50vw, 7vh, 0) rotate(420deg); }
+  to { transform: translate3d(106vw, 3vh, 0) rotate(840deg); }
+}
+
+/* sinar matahari lembut */
+#wx .sun { background: radial-gradient(circle at 92% 0, rgba(255,232,150,.34), transparent 42%); }
