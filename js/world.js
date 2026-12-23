@@ -170,7 +170,7 @@ const LAMPS = [];
     const lant = new T.Mesh(new T.CylinderGeometry(0.2, 0.14, 0.42, 8), glass); lant.position.y = 3.18; g.add(lant);
     const roof = new T.Mesh(new T.ConeGeometry(0.3, 0.26, 8), iron); roof.position.y = 3.52; roof.castShadow = true; g.add(roof);
     g.add(ell(0.045, 0.045, 0.045, iron, 0, 3.69, 0));
-    const light = new T.PointLight(LAMP_COL, 0, 11, 1.7); light.position.set(0, 3.2, 0); g.add(light);
+    const light = new T.PointLight(LAMP_COL, 0, 11, 1.7); light.position.set(0, 3.2, 0);   // tidak dipasang ke scene: 6 lampu titik dihitung di SETIAP piksel
     const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: LAMP_COL, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
     halo.scale.set(2.6, 2.6, 1); halo.position.y = 3.2; g.add(halo);
     const pool = new T.Mesh(new T.PlaneGeometry(7, 7), new T.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
@@ -178,11 +178,39 @@ const LAMPS = [];
     LAMPS.push({ g, x, z, glass, halo, pool, light, ph: i * 1.7 });
   });
 }
+/* PETA CAHAYA: sinar 6 lampu dihitung sekali ke tekstur, lalu tiap piksel cukup 1x baca (bukan 6 PointLight) */
+const LAMP_GLOW = { value: new T.Color(0, 0, 0) };
+{
+  const N = 128, SPAN = 40, E = new Float32Array(N * N), data = new Uint8Array(N * N * 4);
+  let max = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * SPAN - SPAN / 2, z = (j + 0.5) / N * SPAN - SPAN / 2;
+    let e = 0;
+    LAMP_POS.forEach(([lx, lz]) => { const h = 2.4, d = Math.hypot(x - lx, z - lz, h), w = Math.max(0, 1 - Math.pow(d / 11, 4)); e += 26 * Math.pow(d, -1.7) * w * w * h / d; });
+    E[j * N + i] = e; max = Math.max(max, e);
+  }
+  E.forEach((e, k) => { data[k * 4] = Math.round(e / max * 255); data[k * 4 + 3] = 255; });
+  const tex = new T.DataTexture(data, N, N); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+  LAMP_GLOW.max = max;
+  T.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) {
+    sh.uniforms.uLampMap = { value: tex }; sh.uniforms.uLampCol = LAMP_GLOW;
+    sh.vertexShader = 'varying vec2 vLampUv;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 lampW = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        lampW = instanceMatrix * lampW;
+      #endif
+      vLampUv = (modelMatrix * lampW).xz / ${SPAN.toFixed(1)} + 0.5;`);
+    sh.fragmentShader = 'uniform sampler2D uLampMap;\nuniform vec3 uLampCol;\nvarying vec2 vLampUv;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.directDiffuse += uLampCol * texture2D(uLampMap, vLampUv).r * (0.6 + 0.4 * max(0.0, inverseTransformDirection(normal, viewMatrix).y)) * material.diffuseColor * 0.3183;`);
+  };
+}
 function updateLamps(t, dark) {
+  const away = window.LFMaps && LFMaps.active();   // map lain tidak punya lampu jalan ini
+  LAMP_GLOW.value.set(LAMP_COL).multiplyScalar(away ? 0 : smooth(0.25, 0.65, dark) * LAMP_GLOW.max);
   LAMPS.forEach((l, i) => {
     const on = smooth(0.2 + i * 0.045, 0.5 + i * 0.045, dark), fl = 1 + Math.sin(t * 9 + l.ph) * 0.015 + Math.sin(t * 23 + l.ph * 2) * 0.01;
     l.light.intensity = on * 26 * fl; l.glass.emissiveIntensity = on * 2.4 * fl;
-    l.halo.material.opacity = on * 0.85; l.pool.material.opacity = on * 0.9;
+    l.halo.material.opacity = on * 0.85; l.pool.material.opacity = on;
   });
 }
 

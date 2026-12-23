@@ -35,9 +35,11 @@
     if (!frames) return;
     const ms = acc / frames; P.fps = frames / dtS; acc = 0; frames = 0;
     if (cool > 0) cool--;
-    if (ms > 24 && cool === 0 && P.ratio > P.minRatio) {            // di bawah ±42 FPS: turunkan satu langkah
+    const step = 1000 / P.cap, slow = P.cap >= 60 ? 24 : step * 1.2, fast = P.cap >= 60 ? 18.5 : step * 1.05;
+    const stormy = typeof env !== 'undefined' && env.storm > 0.4;   // jangan naikkan lagi selagi badai (mencegah naik-turun)
+    if (ms > slow && cool === 0 && P.ratio > P.minRatio) {            // di bawah ±42 FPS: turunkan satu langkah
       P.ratio = Math.max(P.minRatio, P.ratio - 0.25); renderer.setPixelRatio(P.ratio); resize(); P.shadowN = 3; cool = 4; goodSecs = 0;
-    } else if (ms < 18.5) {
+    } else if (ms < fast && !stormy) {
       if (++goodSecs >= 8 && cool === 0 && P.ratio < P.base) {       // lega 8 detik: naikkan lagi
         P.ratio = Math.min(P.base, P.ratio + 0.25); renderer.setPixelRatio(P.ratio); resize(); cool = 6; goodSecs = 0;
         if (P.ratio >= P.base) P.shadowN = 2;
