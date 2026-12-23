@@ -38,3 +38,12 @@ Cek sintaks, jalan di Chromium headless tanpa error halaman, dan susulan 100 det
 - js/v8.js: shader cincin dan pilar dipanaskan saat memuat.
 - Terukur di Chromium headless (2 sambaran): waktu JS petir terburuk 36/24 ms -> 19/17 ms; kompilasi shader 4/3 -> 0/0; draw call puncak 567/558 -> 500/527. FPS di HP belum diukur.
 - sw.js: cache v8.
+
+## Tambahan (tahap 2)
+- js/v8.js: map lain cuma 1 lampu titik (cahaya halo tetap); benda kecil tanpa bayangan; awan 11 bagian digabung jadi 1.
+- js/perf.js: bayangan diperbarui 3x lebih jarang saat badai.
+- js/prismatic.js: batang petir digabung; percikan dikurangi; latar kilat dilukis lebih jarang.
+- js/creatures.js, js/game.js: ekor Bobi menyatu; hama maksimal 2, datang tiap 12-25 detik, pergi sendiri setelah 30 detik atau saat badai, modelnya dipakai ulang.
+- sw.js: cache v9.
+
+Terukur di Chromium headless (draw call): puncak petir prismatic 546 -> 392. Saat hujan badai: utama 252->236, ladang 351->338, pantai 324->284, salju 306->261, kristal 189->143 (satu sampel per map). Lampu Ladang 5->2. FPS di HP belum diukur.
