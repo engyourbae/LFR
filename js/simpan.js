@@ -24,7 +24,7 @@
       if (h.ok) tag = (h.headers.get('etag') || h.headers.get('last-modified') || '').replace('W/', '') || null;
     } catch (_) { }   // offline: pakai data yang sudah ada
     clearTimeout(batas);
-    const lamaTag = localStorage.getItem('lfr_tag'), baru = !!(tag && lamaTag && tag !== lamaTag);
+    const lamaTag = localStorage.getItem('lfr_tag'), baru = !!(tag && tag !== lamaTag && (lamaTag || (await caches.keys()).length));
     let nama = self.LF_CACHE, daftar = self.LF_ASSETS;
     if (baru) {
       const t = await (await fetch('./js/aset.js', { cache: 'no-store' })).text();
@@ -53,7 +53,7 @@
       }
     }
   } catch (e) { console.warn('Unduh offline tidak tersedia:', e); }
-  maju(0.72, 'Menyiapkan kebun…');
+  maju(0.72, 'Menyiapkan kebun… (' + String(self.LF_CACHE).replace('lutio-rust-', '') + ')');
   try {
     const SQL = await initSqlJs({ locateFile: f => './vendor/' + f });
     const lama = await new Promise(async ok => { try { const q = (await idb()).transaction('f').objectStore('f').get('db'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (_) { ok(null); } });

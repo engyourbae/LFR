@@ -45,7 +45,7 @@
   const layar = document.getElementById('loading');
   if (!layar) return;
   (async () => {
-    const teks = document.getElementById('muatTeks'); if (teks) teks.textContent = 'Menyiapkan gambar 3D…';
+    const teks = document.getElementById('muatTeks'); if (teks) teks.textContent = 'Menyiapkan gambar 3D… (' + String(self.LF_CACHE).replace('lutio-rust-', '') + ')';
     try { if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise(ok => setTimeout(ok, 6000))]); } catch (_) { }
     let lancar = 0, lalu = performance.now(); const mulai = lalu;
     (function tunggu(now) {
