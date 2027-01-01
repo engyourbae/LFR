@@ -328,3 +328,9 @@ pub extern "C" fn core_air_y(p: f64) -> f64 {
     let w = core::f64::consts::TAU * 3.0;
     p - (p * w).sin() * 0.8 / w
 }
+
+/// Peluang (persen) satu mutasi dari sekali tanam: peluang mutasi x porsi bobotnya.
+#[no_mangle]
+pub extern "C" fn core_peluang(bobot: f64, total: f64, peluang_mutasi: f64) -> f64 {
+    if total <= 0.0 { 0.0 } else { 100.0 * peluang_mutasi * bobot / total }
+}
