@@ -1,0 +1,33 @@
+/* tombol hanya ikon; nama muncul saat diketuk */
+#tools>.btn,#rapiBtn.btn{font-size:0;width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center}
+#tools>.btn::after,#rapiBtn::after{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#tools{flex-wrap:wrap;max-width:calc(100vw - 70px)}
+.dock .dbtn>span:not(.ic),.dock .seedbtn .sl{display:none}
+.dock .dbtn{min-width:0}
+#mapToggle{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'/%3E%3C/svg%3E")}
+#gfxBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E")}
+#pupukBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9h10l2 12H5zM9 9V5h6v4M12 18v-5M12 15l-3-2M12 14l3-2'/%3E%3C/svg%3E")}
+#waktuBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l3 2M9 2h6'/%3E%3C/svg%3E")}
+#suaraBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v18M12 3v18M19 3v18M3 8h4M10 15h4M17 7h4'/%3E%3C/svg%3E")}
+#rapiBtn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+#tip,#balon{position:fixed;z-index:60;pointer-events:none;display:none;white-space:nowrap;font:700 12px 'Plus Jakarta Sans',sans-serif;border-radius:10px;padding:4px 9px}
+#tip{background:#16301f;color:#fff}
+#balon{background:#fff;color:#23402c;transform:translate(-50%,-100%);z-index:13;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#tip.on,#balon.on{display:block}
+body.rapi>#balon{display:none}
+#waktuModal .isi,#suaraModal .isi{max-height:62vh;overflow-y:auto}
+.wrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.wrow small{grid-column:1/-1;opacity:.7}
+.wrow i{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(0,0,0,.1)}
+.wrow u{display:block;height:100%;border-radius:3px;background:#5a9a4e}
+.vrow{display:grid;grid-template-columns:92px 1fr 42px 30px;align-items:center;gap:8px;padding:3px 0;font-size:12px}
+.vrow input{width:100%;accent-color:#4f834e}
+.vrow button{border:0;border-radius:8px;height:28px;cursor:pointer}
+
+/* tetes hujan meliuk di kaca */
+#wx .drop{animation-name:wxLiuk}
+#wx .drop:nth-child(even){animation-name:wxLiuk2}
+#wx .drop::before{left:-40%;width:180%;height:54px;bottom:75%;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 54'%3E%3Cpath d='M8 0C2 10 14 17 8 27S3 44 8 54' fill='none' stroke='%23e1f0ff' stroke-opacity='.5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+@keyframes wxLiuk{0%{transform:translate3d(0,-20px,0);opacity:0}8%{transform:translate3d(0,2vh,0);opacity:1}22%{transform:translate3d(9px,10vh,0) rotate(-8deg)}34%{transform:translate3d(8px,13vh,0)}50%{transform:translate3d(-7px,28vh,0) rotate(9deg)}66%{transform:translate3d(6px,42vh,0) rotate(-8deg)}82%{transform:translate3d(-8px,57vh,0) rotate(8deg)}100%{transform:translate3d(3px,74vh,0);opacity:0}}
+@keyframes wxLiuk2{0%{transform:translate3d(0,-20px,0);opacity:0}8%{transform:translate3d(0,3vh,0);opacity:1}26%{transform:translate3d(-8px,14vh,0) rotate(8deg)}44%{transform:translate3d(7px,22vh,0) rotate(-9deg)}52%{transform:translate3d(6px,25vh,0)}74%{transform:translate3d(-6px,50vh,0) rotate(8deg)}100%{transform:translate3d(6px,76vh,0) rotate(-6deg);opacity:0}}
+#fpsPanel{top:calc(env(safe-area-inset-top,0px) + 100px);bottom:auto!important}
