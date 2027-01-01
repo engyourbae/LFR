@@ -263,10 +263,25 @@ $('btnWaterAll').onclick = () => {
   });
   if (n) { sfxWater(); showToast(`Menyiram ${n} tanaman!`); save(); }
 };
+let antrePanen = false;
 $('btnHarvestAll').onclick = () => {
-  ensureAudio(); let n = 0;
-  plotsOfLoc().forEach((p, idx) => { if (p.unlocked && p.cropId && p.growth >= getCrop(p.cropId).dur) { harvestPlot(p, idx); n++; } });
-  if (n) showToast(`Panen massal ${n} petak selesai!`);
+  ensureAudio(); if (antrePanen) return;
+  const loc = state.locId, matang = p => p.unlocked && p.cropId && p.growth >= getCrop(p.cropId).dur;
+  const q = []; plotsOfLoc().forEach((p, i) => { if (matang(p)) q.push(i); });
+  if (!q.length) return;
+  antrePanen = true; let n = 0; const lv = state.level;
+  (function langkah() {
+    if (state.locId === loc) {
+      // simpan, HUD, dan notifikasi ditahan selama satu gelombang, lalu dijalankan sekali
+      const s = save, h = updateHud, t = showToast; save = updateHud = showToast = () => {};
+      try { for (let k = LutioCore.core_panen_batch(q.length); k > 0 && q.length; k--) { const i = q.shift(), p = plotsOfLoc()[i]; if (matang(p)) { harvestPlot(p, i); n++; } } }
+      finally { save = s; updateHud = h; showToast = t; }
+      updateHud();
+      if (q.length) return setTimeout(langkah, 70);
+    }
+    antrePanen = false; save(); updateHud();
+    showToast(`Panen ${n} petak selesai!${state.level > lv ? ` Naik ke Level ${state.level}, +${state.level - lv} Berlian` : ''}`);
+  })();
 };
 $('bgmBtn').onclick = () => { ensureAudio(); state.bgmOn = !state.bgmOn; setMaster(); updateHud(); };
 setTimeout(() => { const h = $('hint'); if (h) h.classList.add('gone'); }, 12000);

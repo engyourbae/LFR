@@ -281,9 +281,10 @@ function groundY(x, z) {
   return 0;
 }
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return d; };
+const incar = p => !p.leaving && LutioCore.core_bobi_incar(p.lama || 0) === 1;
 function updateDog(dt, t) {
   const d = state.dog, g = dogM.g;
-  if (d.patrol < 2 && state.pests.some(p => !p.leaving)) d.patrol = 3;   // ada hama: Bobi bangun dan mengejar
+  if (d.patrol < 2 && state.pests.some(incar)) d.patrol = 3;   // ada hama: Bobi bangun dan mengejar
   if (d.tidur === state.locId && d.patrol <= 0) return;   // Bobi pulas: tidak ada animasi yang dihitung
   d.tidur = null;
   const nsig = state.locId + plotsOfLoc().map(p => p.unlocked ? (p.cropId ? 2 : 1) : 0).join('');
@@ -294,8 +295,9 @@ function updateDog(dt, t) {
   d.awake = lerp(d.awake, (d.patrol > 0 || toRest > 0.5) ? 1 : 0, 1 - Math.exp(-dt * 3.5));
   let speed = 0, goal = null, tgt = null, attack = false;
   if (d.patrol > 0) {
-    if (state.pests.length) {
-      let best = 1e9; state.pests.forEach(p => { const dd = Math.hypot(p.g.position.x - d.x, p.g.position.z - d.z); if (dd < best) { best = dd; tgt = p; } });
+    const buruan = state.pests.filter(incar);
+    if (buruan.length) {
+      let best = 1e9; buruan.forEach(p => { const dd = Math.hypot(p.g.position.x - d.x, p.g.position.z - d.z); if (dd < best) { best = dd; tgt = p; } });
       goal = { x: tgt.g.position.x, z: tgt.g.position.z, chase: true };
     } else if ((d.wait || 0) > 0) { d.wait -= dt; }
     else {
@@ -307,14 +309,17 @@ function updateDog(dt, t) {
   // serang hama bila sudah cukup dekat (melompat), bukan menabrak
   if (tgt && d.awake > 0.7) {
     const px = tgt.g.position.x - d.x, pz = tgt.g.position.z - d.z, pd = Math.hypot(px, pz);
-    if (pd < 2.3) {
+    if (pd >= 2.3) {   // langsung kejar: melompati tanaman, tidak tertahan jalur
+      const want = Math.atan2(-pz, px); d.heading += angDiff(want, d.heading) * (1 - Math.exp(-dt * 10));
+      speed = 3.4; const ls = Math.min(speed * dt, pd) / pd; d.x += px * ls; d.z += pz * ls;
+    } else {
       attack = true; const want = Math.atan2(-pz, px); d.heading += angDiff(want, d.heading) * (1 - Math.exp(-dt * 10));
       if (d.jump <= 0) d.jump = 0.5;
       if (d.jump > 0 && d.jump < 0.28 && state.pests.includes(tgt)) { catchPest(tgt, true); sfxBark(); }
       if (d.jump > 0 && pd > 1.0) { const ls = 2.2 * dt / pd; d.x += px * ls; d.z += pz * ls; }
     }
   }
-  if (goal && !attack) {
+  if (goal && !attack && !tgt) {
     d.rp = (d.rp || 0) - dt;
     const changed = !d.pg || Math.hypot(goal.x - d.pg.x, goal.z - d.pg.z) > (goal.chase ? 0.9 : 0.3);
     if (changed || d.rp <= 0 || !d.path) { d.path = navPath(d.x, d.z, goal.x, goal.z); d.pg = { x: goal.x, z: goal.z }; d.rp = 0.7; }
@@ -332,9 +337,9 @@ function updateDog(dt, t) {
     // macet? cari jalur baru
     d.sx = d.sx == null ? d.x : d.sx; d.sz = d.sz == null ? d.z : d.sz; d.st = (d.st || 0) + dt;
     if (d.st > 1.2) { if (Math.hypot(d.x - d.sx, d.z - d.sz) < 0.25) { d.path = null; d.rp = 0; d.heading += rand(-0.6, 0.6); } d.sx = d.x; d.sz = d.z; d.st = 0; }
-  } else if (!goal && !attack) d.path = null;
+  } else d.path = null;
   // keamanan terakhir: tidak pernah boleh berada di dalam rintangan
-  const pp = { x: d.x, z: d.z }; navPush(pp);
+  const pp = { x: d.x, z: d.z }; if (!tgt) navPush(pp);
   { const ex = pp.x - d.x, ez = pp.z - d.z, ed = Math.hypot(ex, ez); if (ed > 0) { const mv = ed > 1.4 ? ed : Math.min(ed, Math.max(5 * dt, 0.03)); d.x += ex / ed * mv; d.z += ez / ed * mv; } } // didorong halus, tidak melompat
   d.phase += dt * (speed * 3.4); if (d.jump > 0) d.jump -= dt;
   const a = d.awake, walk = Math.min(1, speed / 2.5);
@@ -363,6 +368,8 @@ function updatePests(dt, t) {
   if (pestWait <= 0 && !storm && state.pests.length < 2) { spawnPest(); pestWait = rand(12, 25); }
   state.pests.slice().forEach(p => {
     p.age += dt;
+    // hama dibiarkan sampai di kebun dan hinggap sebentar sebelum diburu Bobi
+    if (!p.leaving && Math.hypot(p.g.position.x - p.tx, p.g.position.z - p.tz) < 2) p.lama = (p.lama || 0) + dt;
     if (!p.leaving && (storm || p.age > 30)) { p.leaving = true; const a = Math.atan2(p.g.position.z, p.g.position.x); p.tx = Math.cos(a) * 18; p.tz = Math.sin(a) * 18; }
     if (p.leaving && Math.hypot(p.g.position.x, p.g.position.z) > 14) { removePest(p); return; }
     const g = p.g, pos = g.position; p.ph += dt;

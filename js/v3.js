@@ -6,6 +6,7 @@
   let mode = null, onlyFav = false, armed = false;
   const item = id => state.bag.find(x => x.id === id);
   const price = it => { const m = getMut(it.mut); return Math.max(1, Math.round(getCrop(it.crop).coin * (m ? m.mult : 1) * SIZES[it.sz || 0].coin * RATE)); };
+  const berlian = it => { const m = getMut(it.mut); return m ? LutioCore.core_berlian(m.tier) : 0; };
   const sellable = it => it && !it.fav && pillarOf(it.id) < 0;
   const rowId = r => +r.dataset.id;
 
@@ -13,7 +14,8 @@
     const list = ids.map(item).filter(sellable); if (!list.length) return;
     const total = list.reduce((a, it) => a + price(it), 0), gone = new Set(list);
     state.bag = state.bag.filter(it => !gone.has(it)); state.coins += total;
-    sfxCoin(); save(); updateHud(); showToast(`${list.length} item terjual, +${fmtCoin(total)} koin`, 'coin');
+    const dia = list.reduce((a, it) => a + berlian(it), 0); state.diamonds += dia;
+    sfxCoin(); save(); updateHud(); showToast(`${list.length} item terjual, +${fmtCoin(total)} koin${dia ? `, +${dia} berlian` : ''}`, 'coin');
   }
   dropItem = id => { sell([id]); renderBag(); };
 
@@ -36,7 +38,7 @@
     list.querySelectorAll('.bag-row').forEach(row => {
       const [show, del] = row.querySelectorAll('.ba button'); if (!show) return;
       const id = +show.getAttribute('onclick').match(/\d+/)[0], it = item(id); row.dataset.id = id;
-      del.textContent = `Jual +${fmtCoin(price(it))}`; del.disabled = !sellable(it);
+      del.textContent = `Jual +${fmtCoin(price(it))}${berlian(it) ? ` +${berlian(it)}💎` : ''}`; del.disabled = !sellable(it);
       row.querySelector('.ba').insertAdjacentHTML('afterbegin', '<button class="love" aria-label="Favorit"><i></i></button>');
       row.classList.toggle('fav', !!it.fav);
     });

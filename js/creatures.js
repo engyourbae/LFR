@@ -73,7 +73,7 @@ function spawnPest() {
   b.g.position.set(Math.cos(a) * R, 1.5, Math.sin(a) * R); scene.add(b.g);
   const n = getLoc().plots, targets = plotsOfLoc().map((p, i) => i).filter(i => i < n && plotsOfLoc()[i].unlocked);
   const ti = targets.length ? targets[Math.floor(Math.random() * targets.length)] : 0, tp = plotPos(ti, n);
-  const pest = Object.assign(b, { tx: tp.x, tz: tp.z, hover: 0, ph: rand(0, 6), hit: hitm, jump: 0, jv: 0, state: 'come', id: Math.random(), age: 0, leaving: false });
+  const pest = Object.assign(b, { tx: tp.x, tz: tp.z, hover: 0, ph: rand(0, 6), hit: hitm, jump: 0, jv: 0, lama: 0, state: 'come', id: Math.random(), age: 0, leaving: false });
   hitm.userData.ref = pest; state.pests.push(pest);
 }
 function removePest(pest) {
