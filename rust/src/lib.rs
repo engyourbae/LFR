@@ -201,7 +201,7 @@ pub fn inventory_op(op: u32, input: &str, arg: f64) -> Option<String> {
 pub fn watered_after(watered: bool, rainy: bool) -> bool { watered || rainy }
 /// Tambahan pertumbuhan satu langkah. Sama persis dengan versi JS: dt sudah dibatasi 0.1 oleh loop render (belum diubah).
 pub fn growth_step(growth: f64, dt: f64, speed_mult: f64, watered: bool) -> f64 {
-    growth + dt * speed_mult * (if watered { 1.65 } else { 1.0 })
+    growth + dt * speed_mult * (if watered { 2.0 } else { 1.0 })
 }
 pub fn growth_pct(growth: f64, dur: f64) -> f64 { clamp(growth / dur, 0.0, 1.0) }
 fn smooth(a: f64, b: f64, x: f64) -> f64 { let t = clamp((x - a) / (b - a), 0.0, 1.0); t * t * (3.0 - 2.0 * t) }
@@ -257,7 +257,7 @@ mod tests {
     }
     #[test] fn pertumbuhan() {
         assert_eq!(growth_step(0.0, 0.1, 3.0, false), 0.30000000000000004);
-        assert_eq!(growth_step(1.0, 0.1, 1.0, true), 1.0 + 0.1 * 1.0 * 1.65);
+        assert_eq!(growth_step(1.0, 0.1, 1.0, true), 1.0 + 0.1 * 1.0 * 2.0);
         assert!(watered_after(false, true) && !watered_after(false, false));
         assert_eq!(growth_pct(30.0, 20.0), 1.0);
         assert!(leaf_scale(0.0, 0) > 0.21 && fruit_scale(0.0, 0) == 0.01);
