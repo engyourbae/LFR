@@ -9,5 +9,5 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.cache === 'reload' || req.cache === 'no-store') return;   // cek versi & unduhan: langsung ke server
   event.respondWith(caches.open(CACHE_NAME).then((c) => c.match(req, { ignoreSearch: true }))
-    .then((hit) => hit || caches.match(req, { ignoreSearch: true })).then((hit) => hit || fetch(req)));
+    .then((hit) => hit || fetch(req).catch(() => caches.match(req, { ignoreSearch: true }))));   // cache lama hanya saat offline
 });

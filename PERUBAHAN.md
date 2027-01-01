@@ -120,3 +120,27 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 ## Tahap 5: satu mode (Rust) dan Three.js r187
 - Mode JS/?rust=1 dihapus. Pertumbuhan, peluang & ukuran mutasi, nilai tas, dan resolusi adaptif selalu dari Rust (js/inti.js memuat WASM).
 - vendor/three.min.js: Three.js 0.187.0 dibundel dengan esbuild. Butuh WebGL 2. Bayangan memakai PCFShadowMap. cache v21.
+
+## Tahap 6
+- Offline penuh: semua aset + font lokal. Simpanan SQLite (sql.js) dengan cermin localStorage.
+- Durasi tanam 1 menit - 2 hari; air bertahan lalu habis; pupuk; berlian dari panen; peluang benih & mutasi naik.
+- Tombol sembunyikan menu. cache v22.
+
+## Tahap 7
+- Tetes hujan meliuk; map Kilat 6x; goyangan tanaman hanya saat berangin; Bobi tidur tidak dianimasikan.
+- Tombol ikon (nama muncul saat diketuk), popup waktu panen, volume per suara, balon kabar Bobi. cache v23.
+
+## Tahap 8
+- Ikon berwarna dan berada di tengah kotak; Shop punya ikon toko. Air hujan di kaca digambar ulang (canvas). cache v24.
+
+## Tahap 9
+- Perbaikan: petak map tambahan tidak lagi tertimpa kosong. Semua data diunduh di layar loading baru (js/unduh.js dihapus). cache v25.
+
+## Tahap 10
+- Panel FPS pindah ke kiri bawah. Pembaruan diunduh di layar loading, bukan saat bermain. cache v26.
+
+## Tahap 11
+- Air di kaca diganti (jalur dari Rust, animasi Web Animations); js/v19.js dihapus. Tombol "Update tersedia". Loading menunggu game siap. cache v27.
+
+## Tahap 12
+- sw.js: file yang belum ada di cache diambil dari server dulu (cache lama hanya saat offline). Nomor versi tampil di loading. cache v28.
