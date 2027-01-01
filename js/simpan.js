@@ -16,17 +16,42 @@
   const TIPS = ['Siram lagi saat air habis: tumbuhnya 2x lebih cepat.', 'Pupuk memotong 35% sisa waktu.', 'Map Kilat paling cepat untuk grinding.', 'Tanaman berumur panjang memberi berlian.', 'Bobi menjaga kebun dari hama.'];
   let n = Math.floor(Math.random() * TIPS.length);
   const ganti = () => { if (tips) tips.textContent = TIPS[n++ % TIPS.length]; }; ganti(); setInterval(ganti, 2500);
-  try {   // unduh semua data di awal agar bisa dimainkan offline
-    const cache = await caches.open(self.LF_CACHE);
-    const ada = await Promise.all(self.LF_ASSETS.map(a => cache.match(a)));
-    const kurang = self.LF_ASSETS.filter((_, i) => !ada[i]);
+  try {   // unduh data (pertama kali atau ada pembaruan) di sini, sebelum game dimulai
+    const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 4000);
+    let tag = null;
+    try {
+      const h = await fetch('./index.html', { method: 'HEAD', cache: 'no-store', signal: henti.signal });
+      if (h.ok) tag = (h.headers.get('etag') || h.headers.get('last-modified') || '').replace('W/', '') || null;
+    } catch (_) { }   // offline: pakai data yang sudah ada
+    clearTimeout(batas);
+    const lamaTag = localStorage.getItem('lfr_tag'), baru = !!(tag && lamaTag && tag !== lamaTag);
+    let nama = self.LF_CACHE, daftar = self.LF_ASSETS;
+    if (baru) {
+      const t = await (await fetch('./js/aset.js', { cache: 'no-store' })).text();
+      nama = t.match(/LF_CACHE = '([^']+)'/)[1];
+      daftar = t.slice(t.indexOf('LF_ASSETS')).match(/'[^']+'/g).map(x => x.slice(1, -1));
+    }
+    const cache = await caches.open(nama);
+    const ada = baru ? [] : await Promise.all(daftar.map(a => cache.match(a)));
+    const kurang = daftar.filter((_, i) => !ada[i]), hasil = [];
     let i = 0, selesai = 0, gagal = 0;
     const pekerja = async () => { while (i < kurang.length) { const a = kurang[i++];
-      try { const r = await fetch(a, { cache: 'reload' }); if (!r.ok) throw 0; await cache.put(a, r); } catch (_) { gagal++; }
-      maju(++selesai / kurang.length * 0.7, 'Mengunduh data kebun ' + Math.round(selesai / kurang.length * 100) + '%'); } };
+      try { const r = await fetch(a, { cache: 'reload' }); if (!r.ok) throw 0; hasil.push([a, new Response(await r.blob(), { headers: r.headers })]); } catch (_) { gagal++; }
+      maju(++selesai / kurang.length * 0.7, (baru ? 'Memasang pembaruan ' : 'Mengunduh data kebun ') + Math.round(selesai / kurang.length * 100) + '%'); } };
     await Promise.all([pekerja(), pekerja(), pekerja(), pekerja()]);
-    if (gagal) console.warn(gagal + ' file belum terunduh, dicoba lagi saat dibuka berikutnya');
-    else if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    if (gagal && baru) console.warn('Pembaruan belum lengkap, memakai versi lama dulu');
+    else {
+      for (const [a, r] of hasil) {
+        if (nama !== self.LF_CACHE) await (await caches.open(self.LF_CACHE)).put(a, r.clone());
+        await cache.put(a, r);
+      }
+      if (!gagal) {
+        if (tag) localStorage.setItem('lfr_tag', tag);
+        for (const k of await caches.keys()) if (k !== nama && k !== self.LF_CACHE) await caches.delete(k);
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+        if (baru) { location.reload(); return; }
+      }
+    }
   } catch (e) { console.warn('Unduh offline tidak tersedia:', e); }
   maju(0.72, 'Menyiapkan kebun…');
   try {
