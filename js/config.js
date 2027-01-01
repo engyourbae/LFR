@@ -8,28 +8,31 @@ const LOCATIONS = [
   { id: 'bukit', name: 'Bukit', sub: 'Buah', unlockCost: 4800, speedMult: 1.2, coinMult: 1.8, plots: 12, tint: '#d6f5a8' }
 ];
 /* kg = berat dasar (kg), cname = nama warna normal, secret = tanaman rahasia (ditemukan lewat RNG saat panen) */
+const DUR_LAMA = {sawi:12,lobak:16,terong:20,wortel:26,tomat:34,jagung:45,labu:60,semangka:75,nanas:90,stroberi:40,mentari:55,cabai:48,brokoli:70,anggur:80,durian:110,melon:100,naga:130,delima:140,persik:170,lotus:200};
+const lamaAir = c => clamp(c.dur / 4, 60, 21600);   // air bertahan 1 menit sampai 6 jam
+const fmtT = d => { d = Math.ceil(d); return d >= 86400 ? +(d / 86400).toFixed(1) + ' hari' : d >= 3600 ? +(d / 3600).toFixed(1) + ' jam' : d >= 60 ? Math.ceil(d / 60) + ' mnt' : d + ' dtk'; };
 const CROPS = [
-  { id: 'sawi', name: 'Sawi Putih', dur: 12, coin: 22, exp: 8, color: '#8ac964', cname: 'Hijau pucat', kg: 0.7 },
-  { id: 'lobak', name: 'Lobak', dur: 16, coin: 32, exp: 11, color: '#e65b73', cname: 'Merah & putih', kg: 0.35 },
-  { id: 'terong', name: 'Terong', dur: 20, coin: 44, exp: 14, color: '#7b49b5', cname: 'Ungu tua', kg: 0.45 },
-  { id: 'wortel', name: 'Wortel', dur: 26, coin: 62, exp: 18, color: '#f08232', cname: 'Oranye', kg: 0.3 },
-  { id: 'tomat', name: 'Tomat', dur: 34, coin: 90, exp: 24, color: '#e04238', cname: 'Merah', kg: 0.22 },
-  { id: 'jagung', name: 'Jagung', dur: 45, coin: 135, exp: 32, color: '#f1c232', cname: 'Kuning', kg: 0.5 },
-  { id: 'labu', name: 'Labu Raja', dur: 60, coin: 210, exp: 45, color: '#e67c22', cname: 'Oranye tua', kg: 4.2 },
-  { id: 'semangka', name: 'Semangka Bulan', dur: 75, coin: 330, exp: 60, color: '#3f9a4a', cname: 'Hijau belang', kg: 6.5, secret: true },
-  { id: 'nanas', name: 'Nanas Surya', dur: 90, coin: 480, exp: 80, color: '#e8b52e', cname: 'Kuning keemasan', kg: 1.6, secret: true },
+  { id: 'sawi', name: 'Sawi Putih', dur: 60, coin: 40, exp: 10, color: '#8ac964', cname: 'Hijau pucat', kg: 0.7 },
+  { id: 'lobak', name: 'Lobak', dur: 120, coin: 75, exp: 16, color: '#e65b73', cname: 'Merah & putih', kg: 0.35 },
+  { id: 'terong', name: 'Terong', dur: 180, coin: 110, exp: 22, color: '#7b49b5', cname: 'Ungu tua', kg: 0.45 },
+  { id: 'wortel', name: 'Wortel', dur: 300, coin: 180, exp: 31, color: '#f08232', cname: 'Oranye', kg: 0.3 },
+  { id: 'tomat', name: 'Tomat', dur: 600, coin: 340, exp: 50, color: '#e04238', cname: 'Merah', kg: 0.22 },
+  { id: 'jagung', name: 'Jagung', dur: 1200, coin: 650, exp: 81, color: '#f1c232', cname: 'Kuning', kg: 0.5 },
+  { id: 'labu', name: 'Labu Raja', dur: 2700, coin: 1380, exp: 144, color: '#e67c22', cname: 'Oranye tua', kg: 4.2 },
+  { id: 'semangka', name: 'Semangka Bulan', dur: 3600, coin: 1800, exp: 176, color: '#3f9a4a', cname: 'Hijau belang', kg: 6.5, secret: true },
+  { id: 'nanas', name: 'Nanas Surya', dur: 7200, coin: 3435, exp: 285, color: '#e8b52e', cname: 'Kuning keemasan', kg: 1.6, secret: true },
   /* ===== UPDATE: benih bertingkat. grade: misi (hadiah misi) | rahasia | legend | mythic | dewa. Semua secret:true agar terkunci sampai ditemukan ===== */
-  { id: 'stroberi', name: 'Stroberi Manis', dur: 40, coin: 150, exp: 30, color: '#e2335a', cname: 'Merah muda cerah', kg: 0.06, secret: true, grade: 'misi' },
-  { id: 'mentari', name: 'Bunga Mentari', dur: 55, coin: 220, exp: 42, color: '#f5c518', cname: 'Kuning cerah', kg: 0.35, secret: true, grade: 'misi' },
-  { id: 'cabai', name: 'Cabai Api', dur: 48, coin: 190, exp: 36, color: '#d92b1f', cname: 'Merah menyala', kg: 0.04, secret: true, grade: 'misi' },
-  { id: 'brokoli', name: 'Brokoli Zamrud', dur: 70, coin: 420, exp: 70, color: '#3f8f3a', cname: 'Hijau zamrud', kg: 0.6, secret: true, grade: 'rahasia' },
-  { id: 'anggur', name: 'Anggur Senja', dur: 80, coin: 520, exp: 85, color: '#6a2c8f', cname: 'Ungu senja', kg: 0.5, secret: true, grade: 'rahasia' },
-  { id: 'durian', name: 'Durian Raja', dur: 110, coin: 900, exp: 130, color: '#b3b73c', cname: 'Hijau kekuningan', kg: 2.2, secret: true, grade: 'legend' },
-  { id: 'melon', name: 'Melon Jingga', dur: 100, coin: 820, exp: 120, color: '#d9a441', cname: 'Jingga bersulur', kg: 1.8, secret: true, grade: 'legend' },
-  { id: 'naga', name: 'Buah Naga Api', dur: 130, coin: 1700, exp: 200, color: '#e0227a', cname: 'Magenta bersisik hijau', kg: 0.7, secret: true, grade: 'mythic' },
-  { id: 'delima', name: 'Delima Surya', dur: 140, coin: 1900, exp: 220, color: '#c1121f', cname: 'Merah delima', kg: 0.4, secret: true, grade: 'mythic' },
-  { id: 'persik', name: 'Persik Dewa', dur: 170, coin: 4200, exp: 450, color: '#ff9ab0', cname: 'Merah muda keemasan', kg: 0.3, secret: true, grade: 'dewa' },
-  { id: 'lotus', name: 'Teratai Langit', dur: 200, coin: 6000, exp: 600, color: '#ff8fc8', cname: 'Putih bersemu merah muda', kg: 0.2, secret: true, grade: 'dewa' }
+  { id: 'stroberi', name: 'Stroberi Manis', dur: 1800, coin: 945, exp: 108, color: '#e2335a', cname: 'Merah muda cerah', kg: 0.06, secret: true, grade: 'misi' },
+  { id: 'mentari', name: 'Bunga Mentari', dur: 3600, coin: 1800, exp: 176, color: '#f5c518', cname: 'Kuning cerah', kg: 0.35, secret: true, grade: 'misi' },
+  { id: 'cabai', name: 'Cabai Api', dur: 2700, coin: 1380, exp: 144, color: '#d92b1f', cname: 'Merah menyala', kg: 0.04, secret: true, grade: 'misi' },
+  { id: 'brokoli', name: 'Brokoli Zamrud', dur: 10800, coin: 5005, exp: 379, color: '#3f8f3a', cname: 'Hijau zamrud', kg: 0.6, secret: true, grade: 'rahasia' },
+  { id: 'anggur', name: 'Anggur Senja', dur: 14400, coin: 6540, exp: 464, color: '#6a2c8f', cname: 'Ungu senja', kg: 0.5, secret: true, grade: 'rahasia' },
+  { id: 'durian', name: 'Durian Raja', dur: 28800, coin: 12465, exp: 753, color: '#b3b73c', cname: 'Hijau kekuningan', kg: 2.2, secret: true, grade: 'legend' },
+  { id: 'melon', name: 'Melon Jingga', dur: 21600, coin: 9535, exp: 616, color: '#d9a441', cname: 'Jingga bersulur', kg: 1.8, secret: true, grade: 'legend' },
+  { id: 'naga', name: 'Buah Naga Api', dur: 43200, coin: 18170, exp: 1000, color: '#e0227a', cname: 'Magenta bersisik hijau', kg: 0.7, secret: true, grade: 'mythic' },
+  { id: 'delima', name: 'Delima Surya', dur: 64800, coin: 26495, exp: 1329, color: '#c1121f', cname: 'Merah delima', kg: 0.4, secret: true, grade: 'mythic' },
+  { id: 'persik', name: 'Persik Dewa', dur: 86400, coin: 34620, exp: 1625, color: '#ff9ab0', cname: 'Merah muda keemasan', kg: 0.3, secret: true, grade: 'dewa' },
+  { id: 'lotus', name: 'Teratai Langit', dur: 172800, coin: 65960, exp: 2640, color: '#ff8fc8', cname: 'Putih bersemu merah muda', kg: 0.2, secret: true, grade: 'dewa' }
 ];
 /* tier 1 (paling umum) → 7 (paling langka). w = bobot RNG dasar. Bukan 0: semua tier tetap bisa muncul. */
 const MUTATIONS = [
@@ -68,7 +71,7 @@ LOCATIONS.forEach(l => {
   }));
 });
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({
+  try { Simpan.setItem(STORAGE_KEY, JSON.stringify({
     v: 2, coins: state.coins, diamonds: state.diamonds, essence: state.essence,
     level: state.level, exp: state.exp, selectedCrop: state.selectedCrop,
     unlockedLocs: state.unlockedLocs, plotsByLoc: state.plotsByLoc, bag: state.bag, nextItem: state.nextItem,
@@ -88,7 +91,7 @@ function migrateBag(old) {
 }
 function load() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+    const raw = Simpan.getItem(STORAGE_KEY); if (!raw) return;
     const d = JSON.parse(raw);
     if (typeof d.coins === 'number') state.coins = d.coins;
     if (typeof d.diamonds === 'number') state.diamonds = d.diamonds;

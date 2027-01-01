@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   let on = coarse;
-  try { const v = localStorage.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
+  try { const v = Simpan.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
 
   const box = document.getElementById('gfxBox'), btn = document.querySelector('[data-fps]');
   if (btn && box) {
     btn.insertAdjacentHTML('afterend', `<button class="btn" data-ringan style="width:100%;margin-top:8px">Mode ringan: ${on ? 'AKTIF' : 'mati'} (ketuk, game dimuat ulang)</button>`);
     box.addEventListener('click', e => {
       if (!e.target.closest('[data-ringan]')) return;
-      try { localStorage.setItem('lfr_ringan', on ? '0' : '1'); } catch (_) { }
+      try { Simpan.setItem('lfr_ringan', on ? '0' : '1'); } catch (_) { }
       save(); location.reload();
     }, true);
   }

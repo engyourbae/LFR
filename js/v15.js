@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   let on = coarse;
-  try { const v = localStorage.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
+  try { const v = Simpan.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
   if (!on) return;
   window.LFR_RINGAN = true; document.documentElement.classList.add('ringan');
   const white = new T.Color('#ffffff');

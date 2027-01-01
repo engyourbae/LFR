@@ -9,7 +9,7 @@
 
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#16301f;color:#fff;font:600 15px system-ui,sans-serif;text-align:center';
-  el.innerHTML = '<h2 style="margin:0">Unduh data game</h2><div>Sekali saja, sekitar 2 MB. Setelah itu bisa dimainkan offline.</div><progress max="' + kurang.length + '" value="0" style="width:min(320px,80vw);height:16px"></progress><div></div><button class="btn btn-primary">Unduh sekarang</button><button class="btn">Lewati</button>';
+  el.innerHTML = '<h2 style="margin:0">Unduh data game</h2><div>Sekali saja, sekitar 5 MB. Setelah itu bisa dimainkan offline.</div><progress max="' + kurang.length + '" value="0" style="width:min(320px,80vw);height:16px"></progress><div></div><button class="btn btn-primary">Unduh sekarang</button><button class="btn">Lewati</button>';
   const bar = el.querySelector('progress'), info = bar.nextElementSibling, [ya, lewati] = el.querySelectorAll('button');
   lewati.onclick = () => el.remove();
   ya.onclick = async () => {

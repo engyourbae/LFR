@@ -2,7 +2,7 @@
 (function () {
   const h = document.getElementById('hint'); if (!h) return;
   let seen = false;
-  try { seen = localStorage.getItem('lfr_hint') === '1'; localStorage.setItem('lfr_hint', '1'); } catch (_) { }
+  try { seen = Simpan.getItem('lfr_hint') === '1'; Simpan.setItem('lfr_hint', '1'); } catch (_) { }
   if (seen) return h.remove();
   setTimeout(() => h.remove(), 6000);   // dihapus total, tidak bergantung CSS
 })();

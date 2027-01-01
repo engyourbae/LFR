@@ -291,7 +291,7 @@
   Object.assign(GRADES.rahasia, { chance: 0.04 }); Object.assign(GRADES.legend, { chance: 0.015 });
   Object.assign(GRADES.mythic, { chance: 0.005 }); Object.assign(GRADES.dewa, { chance: 0.0015 });
   (function () {
-    let raw = null; try { raw = JSON.parse(localStorage.getItem(EXT_KEY) || 'null'); } catch (_) { }
+    let raw = null; try { raw = JSON.parse(Simpan.getItem(EXT_KEY) || 'null'); } catch (_) { }
     state.ext.pity = raw && typeof raw.pity === 'number' ? raw.pity : 0;
     const _rs = rollSecret;
     rollSecret = function (L) {

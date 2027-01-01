@@ -81,7 +81,7 @@ function renderSeedGrid() {
     const open = isCropOpen(c), sel = state.selectedCrop === c.id;
     return `<button class="seed-card${sel ? ' selected' : ''}${open ? '' : ' locked'}" data-id="${c.id}">` +
       thumbHTML({ crop: c.id, mut: null, sz: 0 }, 'plant', 'seed' + (open ? '' : ' silhouette')) +
-      `<b>${open ? c.name : 'Benih Rahasia'}</b><small class="mono">${open ? `${c.dur} dtk • +${c.coin}` : 'temukan lewat panen'}</small>` +
+      `<b>${open ? c.name : 'Benih Rahasia'}</b><small class="mono">${open ? `${fmtT(c.dur)} • +${c.coin}` : 'temukan lewat panen'}</small>` +
       (open ? `<span class="cdot">${dot(c.color)}${c.cname}</span>` : '') + (c.secret && open ? '<em class="tag">Rahasia</em>' : '') + `</button>`;
   }).join('');
   grid.querySelectorAll('.seed-card').forEach(b => b.onclick = () => {

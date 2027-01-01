@@ -28,7 +28,7 @@ function plotAt() {
 function plantAt(i, p, sp) {
   const crop = getCrop(state.selectedCrop), L = pillarLuck();
   if (!isCropOpen(crop)) { state.selectedCrop = 'terong'; updateHud(); return; }
-  p.cropId = crop.id; p.growth = 0; p.watered = false;
+  p.cropId = crop.id; p.growth = 0; p.watered = false; p.wet = 0; p.pupuk = false;
   p.sizeTier = rollSize(L); p.mutation = rollMutation(state.locId, state.weather, L);
   sfxPlant(); burst(new T.Vector3(sp.x, 0.3, sp.z), '#7a5232', 8, 1.6, 0.8, 7);
   if (p.mutation || p.sizeTier) {
@@ -383,17 +383,18 @@ function updatePests(dt, t) {
     }
   });
 }
+function tumbuh(p, speed, sec, hujan) {
+  const e = LutioCore, air = lamaAir(getCrop(p.cropId));
+  if (hujan) { p.watered = true; p.wet = air; }
+  if (!p.watered) p.wet = 0; else if (!(p.wet > 0)) p.wet = air;   // baru disiram
+  const basah = Math.min(sec, p.wet);
+  p.growth = e.core_growth(e.core_growth(p.growth, basah, speed, 1), sec - basah, speed, 0);
+  p.wet -= basah; if (p.wet <= 0) p.watered = false;
+}
 function updateGrowth(dt) {
-  const e = LutioCore;
   LOCATIONS.forEach(loc => {
-    const rainy = loc.id !== 'kaca' && env.rain > 0.45 ? 1 : 0;
-    state.plotsByLoc[loc.id].forEach(p => {
-      if (p.unlocked && p.cropId) {
-        const w = e.core_watered_after(p.watered ? 1 : 0, rainy);
-        if (rainy) p.watered = true;
-        p.growth = e.core_growth(p.growth, dt, loc.speedMult, w);
-      }
-    });
+    const hujan = loc.id !== 'kaca' && env.rain > 0.45;
+    state.plotsByLoc[loc.id].forEach(p => { if (p.unlocked && p.cropId) tumbuh(p, loc.speedMult, dt, hujan); });
   });
 }
 

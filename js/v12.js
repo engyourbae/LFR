@@ -21,8 +21,8 @@
 
   /* 3. sekali saja: kembalikan batas FPS HP ke 30 (tetap bisa diubah lagi di Atur grafik) */
   try {
-    if (coarse && !localStorage.getItem('lfr_adem')) {
-      localStorage.setItem('lfr_adem', '1'); localStorage.setItem('lfr_fps', '30'); LFPerf.max = 30;
+    if (coarse && !Simpan.getItem('lfr_adem')) {
+      Simpan.setItem('lfr_adem', '1'); Simpan.setItem('lfr_fps', '30'); LFPerf.max = 30;
       const b = document.querySelector('[data-fps]'); if (b) b.textContent = 'Batas FPS: 30 (ketuk untuk 60)';
     }
   } catch (_) { }

@@ -56,7 +56,7 @@ const unDot = s => parseInt(String(s).replace(/\./g, ''), 10);
 
 /* ---------- stok benih ---------- */
 (function () {
-  let raw = null; try { raw = JSON.parse(localStorage.getItem(EXT_KEY) || 'null'); } catch (_) {}
+  let raw = null; try { raw = JSON.parse(Simpan.getItem(EXT_KEY) || 'null'); } catch (_) {}
   const e = state.ext; e.seeds = {}; e.seedGift = {};
   if (raw && raw.seeds && typeof raw.seeds === 'object') Object.keys(raw.seeds).forEach(k => { const v = raw.seeds[k]; if (typeof v === 'number' && v >= 0) e.seeds[k] = Math.min(999, Math.floor(v)); });
   else CROPS.filter(c => !c.secret).forEach(c => { e.seeds[c.id] = 10; });                 // bekal awal benih dasar
@@ -129,7 +129,7 @@ function renderShop() {
     h += `<div class="shop-card${gr ? ' g-' + g : ''}${lockedMisi ? ' lockedm' : ''}" style="--gc:${gr ? gr.color : '#c9bfa8'}">` +
       (gr ? `<em class="tag" style="background:${gr.color};color:${g === 'dewa' ? '#6b4a00' : '#fff'}">${gr.name}</em>` : '') +
       thumbHTML({ crop: c.id, mut: null, sz: 0 }, 'plant', 'seed' + (lockedMisi ? ' silhouette' : '')) +
-      `<b>${lockedMisi ? 'Benih Misi' : c.name}</b><small class="mono">${lockedMisi ? (m ? 'misi: ' + m.name : 'hadiah misi') : `${c.dur} dtk • +${fmtCoin(c.coin)} • punya ×${n}`}</small>` +
+      `<b>${lockedMisi ? 'Benih Misi' : c.name}</b><small class="mono">${lockedMisi ? (m ? 'misi: ' + m.name : 'hadiah misi') : `${fmtT(c.dur)} • +${fmtCoin(c.coin)} • punya ×${n}`}</small>` +
       `<div class="shop-buy">${lockedMisi ? '' : packs.map(k => { const cost = price * k, ok = dia ? state.diamonds >= cost : state.coins >= cost;
         return `<button class="btn mini ${dia ? 'btn-primary' : 'btn-amber'}" ${ok ? '' : 'disabled'} onclick="buySeed('${c.id}',${k})">${ic(dia ? 'gem' : 'coin', 13)}${dia ? cost : fmtCoin(cost)} <small>×${k}</small></button>`; }).join('')}</div>` +
       (!open && dia ? '<small class="shop-note">Belum ditemukan: beli untuk membuka</small>' : '') + '</div>';

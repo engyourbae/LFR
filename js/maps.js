@@ -234,10 +234,10 @@ window.LFMaps = (function () {
     LOCATIONS.push({ id: def.id, name: def.name, sub: def.sub, unlockCost: def.unlockCost, speedMult: def.speedMult, coinMult: def.coinMult, plots: def.plots, tint: '#ffffff' });
     state.plotsByLoc[def.id] = Array.from({ length: def.plots }, (_, i) => ({ unlocked: def.allOpen ? true : i < 4, cropId: null, growth: 0, watered: false, mutation: null, sizeTier: 0 }));
     try {   // pulihkan simpanan petak map ini (kode lama hanya memulihkan map yang sudah ada saat load)
-      const raw = localStorage.getItem(STORAGE_KEY), d = raw && JSON.parse(raw), sv = d && d.plotsByLoc && d.plotsByLoc[def.id];
+      const raw = Simpan.getItem(STORAGE_KEY), d = raw && JSON.parse(raw), sv = d && d.plotsByLoc && d.plotsByLoc[def.id];
       if (Array.isArray(sv) && sv.length === def.plots) {
         state.plotsByLoc[def.id] = sv.map(p => ({
-          unlocked: !!p.unlocked || !!def.allOpen, cropId: CROPS.some(c => c.id === p.cropId) ? p.cropId : null, growth: +p.growth || 0, watered: !!p.watered,
+          unlocked: !!p.unlocked || !!def.allOpen, cropId: CROPS.some(c => c.id === p.cropId) ? p.cropId : null, growth: +p.growth || 0, watered: !!p.watered, wet: +p.wet || 0, pupuk: !!p.pupuk,
           mutation: MUTATIONS.some(m => m.id === p.mutation) ? p.mutation : null, sizeTier: clamp(Math.floor(+p.sizeTier || 0), 0, 2)
         }));
       }

@@ -4,15 +4,15 @@
   const KEY = STORAGE_KEY + '_at';
   let away = false;
   function catchUp() {
-    let at = 0; try { at = +localStorage.getItem(KEY) || 0; } catch (_) { }
+    let at = 0; try { at = +Simpan.getItem(KEY) || 0; } catch (_) { }
     const sec = at ? Math.max(0, (Date.now() - at) / 1000) : 0;
     if (!sec) return;
     LOCATIONS.forEach(loc => state.plotsByLoc[loc.id].forEach(p => {
-      if (p.unlocked && p.cropId) p.growth += sec * loc.speedMult * (p.watered ? 1.65 : 1);
+      if (p.unlocked && p.cropId) tumbuh(p, loc.speedMult, sec, false);
     }));
   }
   const _save = save;
-  save = function () { if (away) return; _save(); try { localStorage.setItem(KEY, Date.now()); } catch (_) { } };
+  save = function () { if (away) return; _save(); try { Simpan.setItem(KEY, Date.now()); } catch (_) { } };
   function leave() { if (!away) { save(); away = true; } }
   function back() { if (away) { away = false; catchUp(); save(); } }
   document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());

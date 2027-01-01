@@ -4,7 +4,7 @@ const EXT_KEY = 'lutio_rust_ext_v1';
 state.ext = { stats: {}, claimed: {}, notified: {}, dog: { eye: 0, spd: 0, ref: 0, alr: 0 } };
 (function () {
   try {
-    const raw = localStorage.getItem(EXT_KEY); if (!raw) return;
+    const raw = Simpan.getItem(EXT_KEY); if (!raw) return;
     const d = JSON.parse(raw);
     if (d.stats && typeof d.stats === 'object') state.ext.stats = d.stats;
     if (d.claimed && typeof d.claimed === 'object') state.ext.claimed = d.claimed;
@@ -12,7 +12,7 @@ state.ext = { stats: {}, claimed: {}, notified: {}, dog: { eye: 0, spd: 0, ref: 
     if (d.dog && typeof d.dog === 'object') ['eye', 'spd', 'ref', 'alr'].forEach(k => { const v = d.dog[k]; if (typeof v === 'number') state.ext.dog[k] = clamp(Math.floor(v), 0, 10); });
   } catch (_) {}
 })();
-function saveExt() { try { localStorage.setItem(EXT_KEY, JSON.stringify(state.ext)); } catch (_) {} }
+function saveExt() { try { Simpan.setItem(EXT_KEY, JSON.stringify(state.ext)); } catch (_) {} }
 function bump(key, n) { const s = state.ext.stats; s[key] = (s[key] || 0) + (n == null ? 1 : n); }
 const stat = key => state.ext.stats[key] || 0;
 

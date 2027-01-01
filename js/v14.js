@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   let on = coarse;
-  try { const v = localStorage.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
+  try { const v = Simpan.getItem('lfr_ringan'); if (v !== null) on = v === '1'; } catch (_) { }
   if (!on || /[?&]nocache/.test(location.search) || !renderer.capabilities.isWebGL2) return;
 
   const size = new T.Vector2();
