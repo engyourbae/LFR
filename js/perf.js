@@ -34,7 +34,14 @@
     const now = performance.now(), dtS = (now - tmark) / 1000; tmark = now;
     if (!frames) return;
     const ms = acc / frames; P.fps = frames / dtS; acc = 0; frames = 0;
-    if (cool > 0) cool--;
+    const badai = typeof env !== 'undefined' && env.storm > 0.4;
+    const inti = window.LutioCore;
+    if (inti && inti.core_governor) {                       // keputusan dari Rust
+      const r = inti.core_governor(ms, P.cap, badai ? 1 : 0, P.ratio, P.base, P.minRatio);
+      if (r !== P.ratio) { P.shadowN = r < P.ratio ? 3 : (r >= P.base ? 2 : P.shadowN); P.ratio = r; renderer.setPixelRatio(r); resize(); }
+      return;
+    }
+    if (cool > 0) cool--;                                   // cadangan JS bila WASM gagal
     const step = 1000 / P.cap, slow = P.cap >= 60 ? 24 : step * 1.2, fast = P.cap >= 60 ? 18.5 : step * 1.05;
     const stormy = typeof env !== 'undefined' && env.storm > 0.4;   // jangan naikkan lagi selagi badai (mencegah naik-turun)
     if (ms > slow && cool === 0 && P.ratio > P.minRatio) {            // di bawah ±42 FPS: turunkan satu langkah
