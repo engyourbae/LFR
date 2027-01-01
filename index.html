@@ -112,6 +112,8 @@
   <link rel="stylesheet" href="./css/v6.css" />
   <link rel="stylesheet" href="./css/v17.css" />
   <link rel="stylesheet" href="./css/v18.css" />
+  <link rel="stylesheet" href="./css/v19.css" />
+  <link rel="stylesheet" href="./css/muat.css" />
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -212,7 +214,13 @@
     </div>
   </div>
 
-  <div id="loading"><div class="spin"></div><div>Memuat kebun…</div></div>
+  <div id="loading">
+    <div class="pemandangan" aria-hidden="true"><i class="surya"></i><i class="tetes"></i><i class="tetes t2"></i>
+      <div class="tunas"><b></b><em></em><em class="kanan"></em><u></u></div><div class="pot"></div></div>
+    <div class="jalur"><span id="muatIsi"></span></div>
+    <div id="muatTeks" role="status">Menyiapkan kebun…</div>
+    <div id="muatTips"></div>
+  </div>
   <div id="bootMsg"><div class="glass" style="padding:22px;border-radius:20px;">
     <h2 class="display" style="margin:0;">Ups, game belum bisa jalan</h2><p></p>
     <button class="btn btn-primary" onclick="location.reload()">Muat Ulang</button>
@@ -221,8 +229,7 @@
   <script src="./vendor/three.min.js"></script>
   <script src="./js/boot.js"></script>
   <script src="./vendor/sql-wasm.js"></script>
-  <script src="./js/simpan.js"></script>
   <script src="./js/aset.js"></script>
-  <script src="./js/unduh.js"></script>
+  <script src="./js/simpan.js"></script>
 </body>
 </html>
