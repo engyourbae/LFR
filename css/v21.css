@@ -1,0 +1,45 @@
+.sorot{display:flex;align-items:center;justify-content:center;gap:10px}
+.sorot>div{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(260px,60vw);padding:14px;border-radius:18px;border:2px solid var(--mc);box-shadow:0 0 18px -4px var(--mc);cursor:pointer}
+.sorot>button{width:40px;height:40px;border-radius:50%;border:0;font-size:24px;cursor:pointer}
+#labModal details{font-size:12px;margin-top:6px}
+#kartuModal.modal-backdrop{z-index:80;background:rgba(8,14,22,.9);display:none;align-items:center;justify-content:center}
+#kartuModal.modal-backdrop.open{display:flex}
+#kartuModal .kartu{width:min(520px,92vw);height:min(360px,94vh);display:flex;flex-direction:column;border-radius:22px;border:3px solid var(--mc);background:radial-gradient(circle at 50% 45%,#34506a,#101b27 70%);color:#fff;box-shadow:0 0 30px -6px var(--mc),0 18px 30px #000c,inset 0 0 0 2px #fff2;animation:kartu .6s cubic-bezier(.2,1.3,.4,1) both}
+#kartuModal header,#kartuModal footer{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;font:700 13px 'Plus Jakarta Sans',sans-serif}
+#kartuModal header b{font:700 18px Fredoka,sans-serif}
+#kartuModal header span{color:#111;background:var(--mc);border-radius:99px;padding:2px 10px;font-size:11px}
+#kartuModal footer{justify-content:center;opacity:.8;font-size:11px}
+#kartuModal .panggung{flex:1;position:relative;min-height:0}
+#kartuModal canvas,#kartuModal svg{position:absolute;inset:0;width:100%;height:100%}
+#kartuModal svg{fill:none;stroke:var(--mc);stroke-width:1.5;animation:none}
+#kartuModal svg path{vector-effect:non-scaling-stroke}
+#kartuModal dl{position:absolute;width:26%;margin:0;font:11px 'Plus Jakarta Sans',sans-serif}
+#kartuModal dt{opacity:.65}#kartuModal dd{margin:0;font-weight:800;font-size:14px}
+#kartuModal .s1{left:3%;top:10%}#kartuModal .s2{right:3%;top:10%;text-align:right}#kartuModal .s3{left:3%;bottom:8%}#kartuModal .s4{right:3%;bottom:8%;text-align:right}
+#kartuModal .x{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:10px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#111;font-size:16px}
+body.kartu-buka #toastBox,body.kartu-buka #updatePop,body.kartu-buka #banner,body.kartu-buka #balon,body.kartu-buka #air{display:none!important}
+#updatePop{display:none;position:fixed;inset:0;z-index:70;align-items:center;justify-content:center;background:#0008;font-family:'Plus Jakarta Sans',sans-serif}
+#updatePop.on{display:flex}
+#updatePop>div{background:#fbf6e9;color:#23402c;border-radius:20px;padding:18px 24px;text-align:center;width:min(300px,86vw);box-shadow:0 12px 30px #0008}
+#updatePop h3{margin:0 0 4px;font-family:Fredoka,sans-serif}#updatePop p{margin:0 0 12px;font-size:13px}
+#updatePop button{border:0;border-radius:99px;padding:9px 16px;margin:0 4px;font-weight:700;background:#e4dcc5}
+#updatePop .ya{background:#2f7d32;color:#fff}
+body{overscroll-behavior:none;touch-action:none}
+.modal,.loc-rail{touch-action:pan-y}
+@keyframes kartu{from{transform:perspective(900px) rotateY(100deg) scale(.5);opacity:0}}
+@keyframes garisk{from{opacity:0}}
+#pasangBtn{display:none;position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:24;border:2px solid #fff;border-radius:99px;padding:7px 13px;background:#2f6db0;color:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif}
+#pasangBtn.on{display:block}
+body.rapi #pasangBtn,body.kartu-buka #pasangBtn{display:none}
+#tutor{display:none;position:fixed;inset:0;z-index:65;pointer-events:none;font-family:'Plus Jakarta Sans',sans-serif}
+#tutor.on{display:block}
+#tutor i{display:none;position:absolute;border-radius:16px;border:3px solid #ffd54a;box-shadow:0 0 0 200vmax rgba(0,0,0,.35)}
+#tutor>div{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);bottom:22%;width:min(340px,80vw);background:#fbf6e9;color:#23402c;border-radius:18px;padding:12px 16px;text-align:right;box-shadow:0 8px 24px #0007}
+#tutor.atas>div{bottom:auto;top:24%}
+#tutor p{margin:0 0 8px;text-align:left;font-size:13px;font-weight:600}
+#tutor small{float:left;opacity:.6;padding-top:7px}
+#tutor button{border:0;border-radius:99px;padding:7px 14px;margin-left:6px;font-weight:700;background:#e4dcc5}
+#tutor .lanjut{background:#2f7d32;color:#fff}
+#kartuModal .s1,#kartuModal .s2{top:13%}
+#labModal .note:not([style]),#labModal .modal>p{display:none}
+body:has(.modal-backdrop.open) #tutor,body:has(.modal-backdrop.open) #pasangBtn{display:none}

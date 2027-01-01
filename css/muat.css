@@ -19,3 +19,19 @@ html #loading{background:linear-gradient(#bfe6f7,#eaf7d8 70%,#7fb35a 70%,#5d9140
 @keyframes daun{to{transform:rotate(8deg)}}
 @keyframes napas{to{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){#loading *{animation:none!important}}
+
+/* tampilan loading v21: langit senja, awan, bukit */
+html #loading{overflow:hidden;background:linear-gradient(#274b7a,#5b8fc4 34%,#f6c98a 66%,#f8e3b0);color:#fff;gap:7px}
+#loading>*{position:relative;z-index:1}
+#loading .judul{margin:0;font:700 clamp(20px,6vh,30px) Fredoka,sans-serif;text-shadow:0 3px 0 #23402c88;letter-spacing:.5px}
+#loading #muatVer{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 14px);font:700 12px 'JetBrains Mono',monospace;background:#0004;border-radius:99px;padding:3px 10px}
+#loading .bukit{position:absolute;z-index:0;left:-20%;bottom:-38vh;width:90%;height:68vh;border-radius:50%;background:#4f8f46}
+#loading .bukit.b2{left:35%;width:95%;bottom:-44vh;background:#3d7439}
+#loading .awan{position:absolute;z-index:0;top:16%;left:-140px;width:120px;height:28px;border-radius:40px;background:#fff9;animation:lewat 18s linear infinite}
+#loading .awan::after{content:'';position:absolute;left:28px;top:-16px;width:52px;height:38px;border-radius:50%;background:inherit}
+#loading .awan.a2{top:34%;transform:scale(.7);animation-duration:26s;animation-delay:-12s}
+#loading .pemandangan{transform:scale(.8);margin:-16px 0}
+#muatPersen{font:700 18px 'JetBrains Mono',monospace}
+#loading .jalur{background:#0004;border-color:#fff}
+#muatTeks,#muatTips{text-shadow:0 1px 3px #000a}
+@keyframes lewat{to{left:110%}}
