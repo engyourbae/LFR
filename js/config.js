@@ -1,4 +1,5 @@
 const T = THREE;
+const mutIdx = id => MUTATIONS.findIndex(m => m.id === id);   // -1 = tanpa mutasi
 const STORAGE_KEY = 'lutio_rust_save_v1';
 const LOCATIONS = [
   { id: 'utama', name: 'Utama', sub: '12 Petak', unlockCost: 0, speedMult: 1, coinMult: 1, plots: 12, tint: '#ffffff' },
@@ -124,17 +125,16 @@ function itemName(it) {
   return `${getCrop(it.crop).name}${m ? ' ' + m.name : ''}${it.sz ? ' ' + SIZES[it.sz].name : ''}`;
 }
 function itemKind(it) { return it.mut ? (it.sz ? 'Mutasi Besar' : 'Mutasi') : (it.sz ? 'Besar' : 'Normal'); }
-function itemRank(it) { const m = getMut(it.mut); return (m ? m.tier * 10 : 0) + it.sz * 3 + (it.kg || 0) * 0.01; }
-function itemLuck(it) { if (!it) return 0; const m = getMut(it.mut); return 0.05 + it.sz * 0.12 + (m ? m.tier * 0.13 : 0) + (m && it.sz ? 0.1 : 0); }
-function itemBuff(it) { if (!it) return 0; const m = getMut(it.mut); return 0.02 + (m ? m.mult * 0.01 : 0) + it.sz * 0.03; }
+function itemRank(it) { return LutioCore.core_item_rank(mutIdx(it.mut), it.sz, it.kg || 0); }
+function itemLuck(it) { return it ? LutioCore.core_item_luck(mutIdx(it.mut), it.sz) : 0; }
+function itemBuff(it) { return it ? LutioCore.core_item_buff(mutIdx(it.mut), it.sz) : 0; }
 /* luck total dari 4 pilar: makin tinggi tier barang yang dipajang, makin besar peluang tier tinggi */
 function pillarLuck() { return state.display.reduce((a, id) => a + itemLuck(id != null ? itemOf(id) : null), 0); }
 function stageBuff() { return state.display.reduce((a, id) => a + itemBuff(id != null ? itemOf(id) : null), 0); }
 
 /* ---------- RNG mutasi / ukuran / rahasia ---------- */
 function mutChance(locId, weather, L) {
-  const mm = (locId === 'kaca' ? 1.6 : 1) * (weather === 'Badai Petir' ? 1.8 : 1);
-  return clamp(0.10 * mm * (1 + L * 0.22), 0, 0.7);
+  return LutioCore.core_mut_chance(locId === 'kaca' ? 1 : 0, weather === 'Badai Petir' ? 1 : 0, L);
 }
 function tierWeights(L) { return MUTATIONS.map(m => m.w * (1 + L * 0.32 * (m.tier - 1))); }
 /* peluang akhir tiap mutasi per tanaman (untuk ditampilkan) */
@@ -143,15 +143,11 @@ function mutOdds(locId, weather, L) {
   return MUTATIONS.map((m, i) => ({ m, p: pm * ws[i] / tot }));
 }
 function rollMutation(locId, weather, L) {
-  if (Math.random() >= mutChance(locId, weather, L)) return null;
-  const ws = tierWeights(L), tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot;
-  for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return MUTATIONS[i].id; }
-  return MUTATIONS[0].id;
+  if (Math.random() >= mutChance(locId, weather, L)) return null;   // mutChance bisa ditambah bonus map
+  const i = LutioCore.core_roll_mutation(0, Math.random(), 0, 0, L);  // 0 = sudah lolos peluang; Rust memilih tier
+  return i < 0 ? null : MUTATIONS[i].id;
 }
-function rollSize(L) {
-  const r = Math.random();
-  return r < 0.04 * (1 + L * 0.18) ? 2 : r < 0.04 * (1 + L * 0.18) + 0.16 * (1 + L * 0.15) ? 1 : 0;
-}
+function rollSize(L) { return LutioCore.core_roll_size(Math.random(), L); }
 function rollSecret(L) {
   const left = CROPS.filter(c => c.secret && !state.secrets.includes(c.id));
   if (!left.length || Math.random() >= 0.015 * (1 + L * 0.25)) return null;

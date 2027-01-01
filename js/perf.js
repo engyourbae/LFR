@@ -8,7 +8,7 @@
    (WebGL/Three.js sudah memakai GPU; GPUI adalah framework Rust desktop sehingga tidak bisa dipakai di browser.) */
 (function () {
   const P = { cap: 60, fps: 60, ratio: renderer.getPixelRatio(), base: renderer.getPixelRatio(), minRatio: 0.75, shadowN: 2, hidden: document.hidden };
-  let due = 0, lastRun = 0, acc = 0, frames = 0, tmark = performance.now(), goodSecs = 0, cool = 0, fc = 0;
+  let due = 0, lastRun = 0, acc = 0, frames = 0, tmark = performance.now(), fc = 0;
 
   /* 1. batas FPS + berhenti saat tersembunyi */
   const _raf = window.requestAnimationFrame.bind(window);
@@ -35,23 +35,8 @@
     if (!frames) return;
     const ms = acc / frames; P.fps = frames / dtS; acc = 0; frames = 0;
     const badai = typeof env !== 'undefined' && env.storm > 0.4;
-    const inti = window.LutioCore;
-    if (inti && inti.core_governor) {                       // keputusan dari Rust
-      const r = inti.core_governor(ms, P.cap, badai ? 1 : 0, P.ratio, P.base, P.minRatio);
-      if (r !== P.ratio) { P.shadowN = r < P.ratio ? 3 : (r >= P.base ? 2 : P.shadowN); P.ratio = r; renderer.setPixelRatio(r); resize(); }
-      return;
-    }
-    if (cool > 0) cool--;                                   // cadangan JS bila WASM gagal
-    const step = 1000 / P.cap, slow = P.cap >= 60 ? 24 : step * 1.2, fast = P.cap >= 60 ? 18.5 : step * 1.05;
-    const stormy = typeof env !== 'undefined' && env.storm > 0.4;   // jangan naikkan lagi selagi badai (mencegah naik-turun)
-    if (ms > slow && cool === 0 && P.ratio > P.minRatio) {            // di bawah ±42 FPS: turunkan satu langkah
-      P.ratio = Math.max(P.minRatio, P.ratio - 0.25); renderer.setPixelRatio(P.ratio); resize(); P.shadowN = 3; cool = 4; goodSecs = 0;
-    } else if (ms < fast && !stormy) {
-      if (++goodSecs >= 8 && cool === 0 && P.ratio < P.base) {       // lega 8 detik: naikkan lagi
-        P.ratio = Math.min(P.base, P.ratio + 0.25); renderer.setPixelRatio(P.ratio); resize(); cool = 6; goodSecs = 0;
-        if (P.ratio >= P.base) P.shadowN = 2;
-      }
-    } else goodSecs = 0;
+    const r = LutioCore.core_governor(ms, P.cap, badai ? 1 : 0, P.ratio, P.base, P.minRatio);   // keputusan dari Rust
+    if (r !== P.ratio) { P.shadowN = r < P.ratio ? 3 : (r >= P.base ? 2 : P.shadowN); P.ratio = r; renderer.setPixelRatio(r); resize(); }
   }, 1000);
   window.LFPerf = P;
 })();

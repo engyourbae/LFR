@@ -19,6 +19,6 @@
   if (!window.THREE) return bootFail('Three.js gagal dimuat. Pastikan file vendor/three.min.js ada di repo, atau cek koneksi internet.');
   try {
     var c = document.createElement('canvas');
-    if (!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'))) bootFail('Perangkat/browser ini tidak mendukung WebGL. Coba Chrome terbaru atau aktifkan akselerasi hardware.');
+    if (!c.getContext('webgl2')) bootFail('Perangkat/browser ini tidak mendukung WebGL 2. Coba Chrome terbaru atau aktifkan akselerasi hardware.');
   } catch (e) { bootFail('WebGL tidak tersedia di perangkat ini.'); }
 })();

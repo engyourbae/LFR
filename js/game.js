@@ -384,13 +384,14 @@ function updatePests(dt, t) {
   });
 }
 function updateGrowth(dt) {
+  const e = LutioCore;
   LOCATIONS.forEach(loc => {
-    const plots = state.plotsByLoc[loc.id], rainy = loc.id !== 'kaca' && env.rain > 0.45;
-    plots.forEach(p => {
+    const rainy = loc.id !== 'kaca' && env.rain > 0.45 ? 1 : 0;
+    state.plotsByLoc[loc.id].forEach(p => {
       if (p.unlocked && p.cropId) {
-        if (rainy && !p.watered && p.growth > 0.3) p.watered = true;
-        if (rainy && !p.watered) p.watered = true;
-        p.growth += dt * loc.speedMult * (p.watered ? 1.65 : 1.0);
+        const w = e.core_watered_after(p.watered ? 1 : 0, rainy);
+        if (rainy) p.watered = true;
+        p.growth = e.core_growth(p.growth, dt, loc.speedMult, w);
       }
     });
   });
