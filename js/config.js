@@ -70,11 +70,12 @@ LOCATIONS.forEach(l => {
     unlocked: i < 4, cropId: null, growth: 0, watered: false, mutation: null, sizeTier: 0
   }));
 });
+let petakSimpan = {};   // petak semua map dari simpanan, termasuk map yang belum terdaftar
 function save() {
   try { Simpan.setItem(STORAGE_KEY, JSON.stringify({
     v: 2, coins: state.coins, diamonds: state.diamonds, essence: state.essence,
     level: state.level, exp: state.exp, selectedCrop: state.selectedCrop,
-    unlockedLocs: state.unlockedLocs, plotsByLoc: state.plotsByLoc, bag: state.bag, nextItem: state.nextItem,
+    unlockedLocs: state.unlockedLocs, plotsByLoc: Object.assign({}, petakSimpan, state.plotsByLoc), bag: state.bag, nextItem: state.nextItem,
     display: state.display, secrets: state.secrets, seen: state.seen, dayT: state.dayT
   })); } catch (_) {}
 }
@@ -100,6 +101,7 @@ function load() {
     if (typeof d.exp === 'number') state.exp = d.exp;
     if (d.selectedCrop && CROPS.some(c => c.id === d.selectedCrop)) state.selectedCrop = d.selectedCrop;
     if (Array.isArray(d.unlockedLocs)) state.unlockedLocs = d.unlockedLocs;
+    petakSimpan = d.plotsByLoc || {};
     if (d.plotsByLoc) Object.keys(d.plotsByLoc).forEach(k => { if (state.plotsByLoc[k]) state.plotsByLoc[k] = d.plotsByLoc[k]; });
     LOCATIONS.forEach(l => state.plotsByLoc[l.id].forEach(p => { if (p.mutation && !MUTATIONS.some(m => m.id === p.mutation)) p.mutation = OLD_MUT[p.mutation] || null; if (typeof p.sizeTier !== 'number') p.sizeTier = 0; }));
     if (Array.isArray(d.bag)) { state.bag = d.bag.filter(it => it && CROPS.some(c => c.id === it.crop)); state.nextItem = d.nextItem || (state.bag.reduce((a, b) => Math.max(a, b.id), 0) + 1); }
