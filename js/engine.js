@@ -15,7 +15,10 @@ const CAM_DIR = new T.Vector3(1, 0.95, 1).normalize();
 camera.position.copy(CAM_DIR.clone().multiplyScalar(48)); camera.lookAt(0, 0.4, 0);
 /* mode landscape paksa: di HP yang masih portrait, game diputar 90 derajat lewat CSS (lihat screen.js) */
 function FLmode() { return coarse && window.innerHeight > window.innerWidth; }
-function viewSize() { return FLmode() ? { W: window.innerHeight, H: window.innerWidth, fl: true } : { W: window.innerWidth, H: window.innerHeight, fl: false }; }
+let tinggiTetap = 0, lebarTetap = 0;
+// bar sistem muncul sebentar: jangan ubah ukuran gambar (lebar sama, tinggi menyusut sedikit)
+function tinggiLayar() { const w = window.innerWidth, h = window.innerHeight; if (w !== lebarTetap || h > tinggiTetap || h < tinggiTetap * 0.8) { lebarTetap = w; tinggiTetap = h; } return tinggiTetap; }
+function viewSize() { return FLmode() ? { W: window.innerHeight, H: window.innerWidth, fl: true } : { W: window.innerWidth, H: coarse ? tinggiLayar() : window.innerHeight, fl: false }; }
 function resize() {
   const vs = viewSize(), W = vs.W, H = vs.H, asp = W / H;
   renderer.setSize(W, H, false);

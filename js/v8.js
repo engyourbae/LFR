@@ -7,9 +7,9 @@
     let at = 0; try { at = +Simpan.getItem(KEY) || 0; } catch (_) { }
     const sec = at ? Math.max(0, (Date.now() - at) / 1000) : 0;
     if (!sec) return;
-    LOCATIONS.forEach(loc => state.plotsByLoc[loc.id].forEach(p => {
-      if (p.unlocked && p.cropId) tumbuh(p, loc.speedMult, sec, false);
-    }));
+    // simpanan lama belum punya cap waktu per petak: pakai cap waktu umum sekali saja
+    LOCATIONS.forEach(loc => state.plotsByLoc[loc.id].forEach(p => { if (p.cropId && !p.at) p.at = Date.now() - sec * 1000; }));
+    updateGrowth(0);
   }
   const _save = save;
   save = function () { if (away) return; _save(); try { Simpan.setItem(KEY, Date.now()); } catch (_) { } };

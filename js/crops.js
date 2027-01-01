@@ -227,14 +227,17 @@ const starTex = canvasTex(64, 64, (x) => {
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath();
   x.moveTo(32, 2); x.lineTo(36, 28); x.lineTo(62, 32); x.lineTo(36, 36); x.lineTo(32, 62); x.lineTo(28, 36); x.lineTo(2, 32); x.lineTo(28, 28); x.closePath(); x.fill();
 });
+const cincinGeo = new T.RingGeometry(0.46, 0.53, 40);
 function createAura(mut, cy) {
-  const N = window.LFR_RINGAN ? 5 : mut.fx === 'orbit' ? 20 : mut.fx === 'sparkle' ? 18 : 14;
+  const N = window.LFR_RINGAN ? 3 : 4;
   const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-  const mat = new T.PointsMaterial({ size: mut.fx === 'sparkle' ? 15 : 11, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: starTex });
+  const mat = new T.PointsMaterial({ size: 9, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: starTex });
   const pts = new T.Points(geo, mat); pts.frustumCulled = false;
   const sd = Array.from({ length: N }, () => ({ a: rand(0, 6.283), r: rand(0.25, 0.6), p: rand(0, 1), s: rand(0.7, 1.4), h: rand(0, 1), y: rand(-0.3, 0.35) }));
   const base = new T.Color(mut.color), tmp = new T.Color();
+  const cincin = new T.Mesh(cincinGeo, new T.MeshBasicMaterial({ color: mut.color, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+  cincin.rotation.x = -Math.PI / 2; cincin.position.y = 0.16; const grup = new T.Group(); grup.add(cincin, pts);
   function update(t, k) {
     for (let i = 0; i < N; i++) {
       const s = sd[i]; let x = 0, y = cy, z = 0, b = 1;
@@ -248,8 +251,11 @@ function createAura(mut, cy) {
       b *= k; col[i * 3] = tmp.r * b; col[i * 3 + 1] = tmp.g * b; col[i * 3 + 2] = tmp.b * b;
     }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    const n = 0.5 + 0.5 * Math.sin(t * 1.8);   // cincin bernapas pelan
+    cincin.material.opacity = (0.3 + 0.35 * n) * k; cincin.scale.setScalar(0.94 + 0.08 * n);
+    if (mut.anim) cincin.material.color.setHSL((t * 0.12) % 1, 0.9, 0.65);
   }
-  return { obj: pts, update };
+  return { obj: grup, update };
 }
 
 function buildPlant(cropId, mutId, sz, forIcon) {

@@ -28,7 +28,7 @@ function plotAt() {
 function plantAt(i, p, sp) {
   const crop = getCrop(state.selectedCrop), L = pillarLuck();
   if (!isCropOpen(crop)) { state.selectedCrop = 'terong'; updateHud(); return; }
-  p.cropId = crop.id; p.growth = 0; p.watered = false; p.wet = 0; p.pupuk = false;
+  p.cropId = crop.id; p.growth = 0; p.watered = false; p.wet = 0; p.pupuk = false; p.at = Date.now();
   p.sizeTier = rollSize(L); p.mutation = rollMutation(state.locId, state.weather, L);
   sfxPlant(); burst(new T.Vector3(sp.x, 0.3, sp.z), '#7a5232', 8, 1.6, 0.8, 7);
   if (p.mutation || p.sizeTier) {
@@ -283,6 +283,7 @@ function groundY(x, z) {
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return d; };
 function updateDog(dt, t) {
   const d = state.dog, g = dogM.g;
+  if (d.patrol < 2 && state.pests.some(p => !p.leaving)) d.patrol = 3;   // ada hama: Bobi bangun dan mengejar
   if (d.tidur === state.locId && d.patrol <= 0) return;   // Bobi pulas: tidak ada animasi yang dihitung
   d.tidur = null;
   const nsig = state.locId + plotsOfLoc().map(p => p.unlocked ? (p.cropId ? 2 : 1) : 0).join('');
@@ -395,9 +396,15 @@ function tumbuh(p, speed, sec, hujan) {
   p.wet -= basah; if (p.wet <= 0) p.watered = false;
 }
 function updateGrowth(dt) {
+  const kini = Date.now();
   LOCATIONS.forEach(loc => {
     const hujan = loc.id !== 'kaca' && env.rain > 0.45;
-    state.plotsByLoc[loc.id].forEach(p => { if (p.unlocked && p.cropId) tumbuh(p, loc.speedMult, dt, hujan); });
+    state.plotsByLoc[loc.id].forEach(p => {
+      if (!p.unlocked || !p.cropId) { p.at = 0; return; }
+      // cap waktu tersimpan bersama petaknya, jadi waktu yang sama tidak bisa terhitung dua kali
+      const sec = p.at ? clamp((kini - p.at) / 1000, 0, 2592000) : dt; p.at = kini;
+      tumbuh(p, loc.speedMult, sec, hujan);
+    });
   });
 }
 
@@ -417,7 +424,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
   try { step(dt); } catch (err) { if (!frameErr++) console.error(err); }
   try { renderer.render(scene, camera); } catch (err) { if (!frameErr++) console.error(err); }
-  if (firstFrame) { firstFrame = false; const ld = document.getElementById('loading'); }   // layar loading ditutup js/v20.js setelah game siap
+  if (firstFrame) { firstFrame = false; const ld = document.getElementById('loading'); setTimeout(() => ld && ld.remove(), 20000); }   // normalnya ditutup js/v20.js; ini cadangan agar tidak macet
 }
 applyLocation(); renderLocRail(); updateHud();
 requestAnimationFrame(loop);

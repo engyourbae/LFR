@@ -237,7 +237,7 @@ window.LFMaps = (function () {
       const raw = Simpan.getItem(STORAGE_KEY), d = raw && JSON.parse(raw), sv = d && d.plotsByLoc && d.plotsByLoc[def.id];
       if (Array.isArray(sv) && sv.length === def.plots) {
         state.plotsByLoc[def.id] = sv.map(p => ({
-          unlocked: !!p.unlocked || !!def.allOpen, cropId: CROPS.some(c => c.id === p.cropId) ? p.cropId : null, growth: +p.growth || 0, watered: !!p.watered, wet: +p.wet || 0, pupuk: !!p.pupuk,
+          unlocked: !!p.unlocked || !!def.allOpen, cropId: CROPS.some(c => c.id === p.cropId) ? p.cropId : null, growth: +p.growth || 0, watered: !!p.watered, wet: +p.wet || 0, pupuk: !!p.pupuk, at: +p.at || 0,
           mutation: MUTATIONS.some(m => m.id === p.mutation) ? p.mutation : null, sizeTier: clamp(Math.floor(+p.sizeTier || 0), 0, 2)
         }));
       }

@@ -1,7 +1,8 @@
 /* Simpanan SQLite (file database disimpan di IndexedDB), lalu memuat skrip game berurutan.
    localStorage dipakai sebagai cermin cadangan, agar data tidak hilang bila aplikasi ditutup mendadak. */
 (async function () {
-  const GAME = ['config', 'audio', 'icons', 'ui', 'engine', 'crops', 'crops2', 'world', 'plots', 'effects', 'creatures', 'mutcloud', 'screen', 'game', 'ext', 'grades', 'missions', 'bobiup', 'shop', 'maps', 'map_ladang', 'map_pantai', 'map_salju', 'map_kristal', 'prismatic', 'perf', 'v1', 'v2', 'v3', 'v4', 'v5', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'rust_bridge', 'v18', 'v20'];
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.LF_PASANG = e; dispatchEvent(new Event('lf-pasang')); });
+  const GAME = ['config', 'audio', 'icons', 'ui', 'engine', 'crops', 'crops2', 'crops3', 'world', 'plots', 'effects', 'creatures', 'mutcloud', 'screen', 'game', 'ext', 'grades', 'missions', 'bobiup', 'shop', 'maps', 'map_ladang', 'map_pantai', 'map_salju', 'map_kristal', 'prismatic', 'perf', 'v1', 'v2', 'v3', 'v4', 'v5', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'rust_bridge', 'v18', 'v21', 'v22', 'v20'];
   let db = null, jadwal = 0;
   const idb = () => new Promise((ok, no) => { const r = indexedDB.open('lfr', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const tulisDisk = async () => { clearTimeout(jadwal); jadwal = 0; try { (await idb()).transaction('f', 'readwrite').objectStore('f').put(db.export(), 'db'); } catch (e) { console.warn(e); } };
@@ -12,31 +13,27 @@
     removeItem(k) { localStorage.removeItem(k); if (db) { db.run('DELETE FROM kv WHERE k=?', [k]); nanti(); } }
   };
   const layar = document.getElementById('loading'), teks = document.getElementById('muatTeks'), tips = document.getElementById('muatTips');
-  const maju = (p, t) => { if (layar) layar.style.setProperty('--p', p.toFixed(3)); if (teks && t) teks.textContent = t; };
+  const ver = document.getElementById('muatVer'); if (ver) ver.textContent = String(self.LF_CACHE).replace('lutio-rust-', '');
+  const maju = (p, t) => { const persen = document.getElementById('muatPersen'); if (persen) persen.textContent = Math.round(p * 100) + '%'; if (layar) layar.style.setProperty('--p', p.toFixed(3)); if (teks && t) teks.textContent = t; };
   const TIPS = ['Siram lagi saat air habis: tumbuhnya 2x lebih cepat.', 'Pupuk memotong 35% sisa waktu.', 'Map Kilat paling cepat untuk grinding.', 'Tanaman berumur panjang memberi berlian.', 'Bobi menjaga kebun dari hama.'];
   let n = Math.floor(Math.random() * TIPS.length);
   const ganti = () => { if (tips) tips.textContent = TIPS[n++ % TIPS.length]; }; ganti(); setInterval(ganti, 2500);
   try {   // unduh data (pertama kali atau ada pembaruan) di sini, sebelum game dimulai
+    const nomor = n => +(String(n).match(/v(\d+)/) || [0, 0])[1];
     const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 4000);
-    let tag = null;
-    try {
-      const h = await fetch('./index.html', { method: 'HEAD', cache: 'no-store', signal: henti.signal });
-      if (h.ok) tag = (h.headers.get('etag') || h.headers.get('last-modified') || '').replace('W/', '') || null;
+    let nama = self.LF_CACHE, daftar = self.LF_ASSETS, baru = false;
+    try {   // update hanya bila nomor versi di server LEBIH BESAR
+      const t = await (await fetch('./js/aset.js?cek=' + Date.now(), { cache: 'no-store', signal: henti.signal })).text();
+      const jauh = t.match(/LF_CACHE = '([^']+)'/)[1];
+      if (nomor(jauh) > nomor(nama)) { baru = true; nama = jauh; daftar = t.slice(t.indexOf('LF_ASSETS')).match(/'[^']+'/g).map(x => x.slice(1, -1)); }
     } catch (_) { }   // offline: pakai data yang sudah ada
     clearTimeout(batas);
-    const lamaTag = localStorage.getItem('lfr_tag'), baru = !!(tag && tag !== lamaTag && (lamaTag || (await caches.keys()).length));
-    let nama = self.LF_CACHE, daftar = self.LF_ASSETS;
-    if (baru) {
-      const t = await (await fetch('./js/aset.js', { cache: 'no-store' })).text();
-      nama = t.match(/LF_CACHE = '([^']+)'/)[1];
-      daftar = t.slice(t.indexOf('LF_ASSETS')).match(/'[^']+'/g).map(x => x.slice(1, -1));
-    }
     const cache = await caches.open(nama);
     const ada = baru ? [] : await Promise.all(daftar.map(a => cache.match(a)));
     const kurang = daftar.filter((_, i) => !ada[i]), hasil = [];
     let i = 0, selesai = 0, gagal = 0;
     const pekerja = async () => { while (i < kurang.length) { const a = kurang[i++];
-      try { const r = await fetch(a, { cache: 'reload' }); if (!r.ok) throw 0; hasil.push([a, new Response(await r.blob(), { headers: r.headers })]); } catch (_) { gagal++; }
+      try { const r = await fetch(a + '?u=' + nomor(nama), { cache: 'reload' }); if (!r.ok) throw 0; hasil.push([a, new Response(await r.blob(), { headers: r.headers })]); } catch (_) { gagal++; }
       maju(++selesai / kurang.length * 0.7, (baru ? 'Memasang pembaruan ' : 'Mengunduh data kebun ') + Math.round(selesai / kurang.length * 100) + '%'); } };
     await Promise.all([pekerja(), pekerja(), pekerja(), pekerja()]);
     if (gagal && baru) console.warn('Pembaruan belum lengkap, memakai versi lama dulu');
@@ -46,14 +43,13 @@
         await cache.put(a, r);
       }
       if (!gagal) {
-        if (tag) localStorage.setItem('lfr_tag', tag);
         for (const k of await caches.keys()) if (k !== nama && k !== self.LF_CACHE) await caches.delete(k);
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
         if (baru) { location.reload(); return; }
       }
     }
   } catch (e) { console.warn('Unduh offline tidak tersedia:', e); }
-  maju(0.72, 'Menyiapkan kebun… (' + String(self.LF_CACHE).replace('lutio-rust-', '') + ')');
+  maju(0.72, 'Menyiapkan kebun…');
   try {
     const SQL = await initSqlJs({ locateFile: f => './vendor/' + f });
     const lama = await new Promise(async ok => { try { const q = (await idb()).transaction('f').objectStore('f').get('db'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (_) { ok(null); } });

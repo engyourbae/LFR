@@ -22,8 +22,8 @@ function initAudio() {
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   AU.noise = buf;
   AU.rainG = c.createGain(); AU.rainG.gain.value = 0; AU.rainG.connect(AU.master);
-  { const s = loopNoise(), hp = flt('highpass', 900), lp = flt('lowpass', 7500), g = c.createGain(); g.gain.value = 0.5; s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(AU.rainG); }
-  { const s = loopNoise(), lp = flt('lowpass', 1300), g = c.createGain(); g.gain.value = 0.4; s.connect(lp); lp.connect(g); g.connect(AU.rainG); }
+  { const s = loopNoise(), hp = flt('highpass', 500), lp = flt('lowpass', 2600), g = c.createGain(); g.gain.value = 0.22; s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(AU.rainG); }
+  { const s = loopNoise(), lp = flt('lowpass', 600), g = c.createGain(); g.gain.value = 0.55; s.connect(lp); lp.connect(g); g.connect(AU.rainG); }
   AU.windG = c.createGain(); AU.windG.gain.value = 0; AU.windG.connect(AU.master);
   { const s = loopNoise(), bp = flt('bandpass', 420, 0.8), lfo = c.createOscillator(), lg = c.createGain();
     lfo.frequency.value = 0.18; lg.gain.value = 220; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
@@ -58,15 +58,14 @@ function sfxWater() { if (!AU.ctx) return; const t = AU.ctx.currentTime; noiseBu
 function sfxPlant() { if (!AU.ctx) return; noiseBurst(AU.ctx.currentTime, 0.18, 'lowpass', 600, 0.7, 0.2, 250); playTone(330, 0.1, 'sine', 0.06); }
 function sfxHarvest() { playTone(523, 0.1, 'sine', 0.08); setTimeout(() => playTone(784, 0.18, 'sine', 0.08), 80); setTimeout(sfxCoin, 160); }
 function sfxSplash() { if (!AU.ctx) return; const t = AU.ctx.currentTime; noiseBurst(t, 0.22, 'bandpass', 1800, 1.0, 0.07, 700); }
-function sfxBark() {
+function sfxBark() {   // "guk" lembut dan bulat
   if (!AU.ctx || !state.bgmOn) return;
   const c = AU.ctx;
   for (let k = 0; k < 2; k++) {
-    const t = c.currentTime + k * 0.22, o = c.createOscillator(), g = c.createGain(), lp = flt('lowpass', 1100, 2);
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.14);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(lp); lp.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.2);
-    noiseBurst(t, 0.1, 'bandpass', 900, 1, 0.06);
+    const t = c.currentTime + k * 0.24, o = c.createOscillator(), g = c.createGain(), lp = flt('lowpass', 750, 1);
+    o.type = 'triangle'; o.frequency.setValueAtTime(k ? 250 : 290, t); o.frequency.linearRampToValueAtTime(k ? 300 : 340, t + 0.03); o.frequency.exponentialRampToValueAtTime(150, t + 0.15);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.13, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(lp); lp.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.22);
   }
 }
 function sfxChirp() {
@@ -121,12 +120,18 @@ function updateAudio(dt) {
     if (AU.night < 0.4 && AU.rain < 0.15) sfxChirp();
   }
   AU.musicT -= dt;
-  if (AU.musicT <= 0 && state.bgmOn) {
-    AU.musicT = rand(0.55, 1.1);
-    AU.note = clamp(AU.note + Math.floor(rand(-2, 3.2)), 0, PENTA.length - 1);
-    playTone(PENTA[AU.note], 1.3, 'triangle', 0.05, AU.music);
-    if (AU.step % 4 === 0) playTone(PENTA[Math.max(0, AU.note - 3)] / 2, 2.0, 'sine', 0.06, AU.music);
-    AU.step++;
+  if (AU.musicT <= 0 && state.bgmOn) {   // lofi pelan: akor lembut + sedikit melodi
+    AU.musicT = 4.8;
+    const akor = [[174.6, 220, 261.6, 329.6], [164.8, 196, 246.9, 293.7], [146.8, 174.6, 220, 261.6], [130.8, 164.8, 196, 246.9]][AU.step++ % 4];
+    akor.forEach((f, i) => nadaHalus(f, i * 0.07, 5.4, 0.022));
+    nadaHalus(akor[0] / 2, 0, 4.6, 0.035);
+    [1.2, 2.4, 3.6].forEach(w => { if (Math.random() < 0.45) nadaHalus(akor[1 + Math.floor(Math.random() * 3)] * 2, w, 1.8, 0.016); });
   }
+}
+function nadaHalus(f, tunda, lama, vol) {
+  const c = AU.ctx, t = c.currentTime + tunda, o = c.createOscillator(), g = c.createGain(), lp = flt('lowpass', 900);
+  o.type = 'triangle'; o.frequency.value = f; o.detune.value = rand(-6, 6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.9, lama * 0.25)); g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
+  o.connect(lp); lp.connect(g); g.connect(AU.music); o.start(t); o.stop(t + lama + 0.1);
 }
 
