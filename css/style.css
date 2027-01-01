@@ -265,3 +265,7 @@ html.fl #toastBox { max-width: min(calc(var(--FW) * .88), 520px); }
   .glass, .toast, .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 .tidur *, .tidur *::before, .tidur *::after { animation-play-state: paused !important; }
+
+/* ukuran game dikunci (lihat screen.js): elemen fixed mengacu ke body, bukan ke viewport */
+html.kunci, html.kunci body { overflow: hidden; }
+html.kunci body { position: fixed; left: 0; top: 0; right: auto; bottom: auto; width: var(--FW); height: var(--FH); transform: translateZ(0); }
