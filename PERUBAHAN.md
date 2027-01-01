@@ -116,3 +116,7 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - rust/src/lib.rs: core_governor (resolusi adaptif, mengabaikan sentakan 1 detik). js/perf.js memakainya; ada cadangan JS.
 - wasm/lutio_core.wasm dibangun ulang (rustc 1.90); cache v20.
 - FPS dan suhu di HP belum diukur.
+
+## Tahap 5: satu mode (Rust) dan Three.js r187
+- Mode JS/?rust=1 dihapus. Pertumbuhan, peluang & ukuran mutasi, nilai tas, dan resolusi adaptif selalu dari Rust (js/inti.js memuat WASM).
+- vendor/three.min.js: Three.js 0.187.0 dibundel dengan esbuild. Butuh WebGL 2. Bayangan memakai PCFShadowMap. cache v21.
