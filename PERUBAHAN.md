@@ -110,3 +110,9 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - js/v15.js, css/v10.css: siang lebih hangat dengan tepi teduh; animasi kabut berhenti.
 - js/v13.js, map_pantai.js, map_kristal.js: air bening dengan sedikit garis tipis panjang.
 - sw.js, js/v16.js (baru): service worker kini didaftarkan; cache dulu, cek versi tiap 5 menit dan saat kembali, cache lama dihapus. Diuji lokal (termasuk buka tanpa internet). Deteksi deploy baru di GitHub Pages belum diuji.
+
+## Tahap 4: unduh data & pengatur resolusi Rust
+- js/unduh.js, js/aset.js (baru): layar unduh data sekali pakai dengan bar progres; sw.js tidak mengunduh ulang file yang sudah ada.
+- rust/src/lib.rs: core_governor (resolusi adaptif, mengabaikan sentakan 1 detik). js/perf.js memakainya; ada cadangan JS.
+- wasm/lutio_core.wasm dibangun ulang (rustc 1.90); cache v20.
+- FPS dan suhu di HP belum diukur.
