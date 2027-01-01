@@ -144,3 +144,12 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 
 ## Tahap 12
 - sw.js: file yang belum ada di cache diambil dari server dulu (cache lama hanya saat offline). Nomor versi tampil di loading. cache v28.
+
+## Tahap 13
+- Popup update; ukuran gambar tetap saat bar HP muncul; Bobi selalu mengejar hama; efek mutasi diringkas (cincin cahaya); pameran + kartu 3D; loading baru. cache v29.
+
+## Tahap 14
+- Cap waktu tumbuh per petak; update dicek dari nomor versi; air bening; audio santai; tombol pasang; tutorial; 9 tanaman baru; meta ke /LFR/. cache v30.
+
+## Tahap 15
+- Model sawit dibuat ulang dari foto (pelepah, serabut, 5 tandan). sw.js: server dulu. cache v31.
