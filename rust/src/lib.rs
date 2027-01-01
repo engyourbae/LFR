@@ -316,3 +316,15 @@ pub extern "C" fn core_governor(ms: f64, cap: f64, storm: u32, ratio: f64, base:
     }
     ratio
 }
+
+// ---------- jalur tetes air di kaca layar (p = 0..1) ----------
+#[no_mangle]
+pub extern "C" fn core_air_x(p: f64, seed: f64) -> f64 {
+    (p * 9.0 + seed).sin() + (p * 23.0 + seed * 2.0).sin() * 0.35
+}
+/// Jarak turun: tertahan lalu meluncur, tetapi tidak pernah naik.
+#[no_mangle]
+pub extern "C" fn core_air_y(p: f64) -> f64 {
+    let w = core::f64::consts::TAU * 3.0;
+    p - (p * w).sin() * 0.8 / w
+}
