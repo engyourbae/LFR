@@ -10,6 +10,7 @@
   addEventListener('resize', ukur); ukur();
   function gambar(now) {
     jalan = requestAnimationFrame(gambar);
+    if (window.KARTU_AKTIF || document.getElementById('labModal').classList.contains('open')) return;   // pameran terbuka: tetesan hujan diam
     const dt = Math.min(0.06, (now - last) / 1000); if (dt < 0.032) return; last = now;
     x.clearRect(0, 0, W, H); x.lineCap = 'round';
     air.forEach((d, i) => {

@@ -17,76 +17,8 @@
     box.querySelectorAll('[data-k]').forEach(b => b.removeAttribute('data-i'));
     hydrate(box);
     box.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => buka(a[+b.dataset.k]); });
-    hidupkan(a);
     const lagi = box.querySelector('.lagi'); if (lagi) lagi.onclick = () => { tampil += 24; renderShow(); };
   };
-
-  /* ---------- gambar bergerak di daftar pameran: model, warna, dan efek sama seperti panggung pajang ---------- */
-  const hidup = new Map();   // id hasil panen -> model yang sedang terlihat
-  let jam = 0, giliran = 0, panggungKecil, kamera;
-  function buang(h) { h.bahan.forEach(m => m.dispose()); if (h.cv.isConnected) h.cv.remove(); }
-  function siapModel(it, tombol) {
-    const p = buildPlant(it.crop, it.mut, it.sz), bahan = new Map();
-    p.leaves.visible = it.crop === 'kangkung'; p.fruit.visible = true;
-    p.g.children.forEach(c => { if (c !== p.fruit && c !== p.leaves && !(p.aura && c === p.aura.obj)) c.visible = false; });
-    /* salinan bahan khusus penggambar ikon (pantulannya harus milik penggambar itu sendiri) */
-    p.g.traverse(o => {
-      if (!o.material) return;
-      if (!bahan.has(o.material)) { const m = o.material.clone(); if (m.envMap) m.envMap = ICON.env; bahan.set(o.material, m); }
-      o.material = bahan.get(o.material);
-    });
-    p.anim = p.anim.map(a => ({ mut: a.mut, m: bahan.get(a.m) || a.m }));
-    const b = new T.Box3(); p.g.updateMatrixWorld(true);
-    [p.fruit, p.leaves].forEach(g => { if (g.visible) g.traverse(o => { if (o.isMesh) b.union(new T.Box3().setFromObject(o)); }); });
-    const tengah = b.getCenter(new T.Vector3()), ukur = b.getSize(new T.Vector3());
-    const setengah = Math.max(ukur.x, ukur.y, ukur.z) * 0.68 + 0.06;
-    p.g.position.copy(tengah).negate();
-    const poros = new T.Group(); poros.add(p.g);
-    const gcol = p.mut ? p.mut.color : SIZES[it.sz].color;
-    const sinar = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: gcol || '#000000', transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
-    sinar.scale.setScalar(setengah * 2); sinar.visible = !!gcol; bahan.set(sinar, sinar.material);
-    if (p.aura) p.aura.obj.children[1].material.size = 14;
-    const cv = document.createElement('canvas'); cv.width = cv.height = 200; cv.className = 'gerak';
-    const bingkai = tombol.querySelector('.thumb'); bingkai.appendChild(cv);
-    return { p, poros, sinar, setengah, cv, bahan };
-  }
-  function gambarKecil(h, t) {
-    const p = h.p, id = p.mut && p.mut.id;
-    h.poros.rotation.y = t * 0.8; tickPlantFx(p, t, 1);
-    if (id === 'prismatic') { prismaticColor(t, h.sinar.material.color); p.aura.obj.children[0].material.color.copy(h.sinar.material.color); }
-    else if (id === 'prisma') h.sinar.material.color.setHSL((t * 0.16) % 1, 1, 0.6);
-    h.sinar.material.opacity = 0.32 + Math.sin(t * 2.5) * 0.14;
-    const k = h.setengah; kamera.left = kamera.bottom = -k; kamera.right = kamera.top = k; kamera.updateProjectionMatrix();
-    panggungKecil.add(h.poros, h.sinar); ICON.r.render(panggungKecil, kamera); panggungKecil.remove(h.poros, h.sinar);
-    const x = h.cv.getContext('2d'); x.clearRect(0, 0, 200, 200); x.drawImage(ICON.r.domElement, 0, 0, 200, 200);
-    const img = h.cv.parentNode.querySelector('img'); if (img) img.style.visibility = 'hidden';
-  }
-  function hidupkan(urut) {
-    clearTimeout(jam);
-    const putar = () => {
-      const modal = $('labModal');
-      if (!modal.classList.contains('open')) { hidup.forEach(buang); hidup.clear(); return; }
-      jam = setTimeout(putar, 40);
-      if (window.KARTU_AKTIF || document.hidden) return;
-      if (ICON === undefined) initIcon();
-      if (!ICON) return;
-      if (!panggungKecil) {
-        panggungKecil = new T.Scene(); panggungKecil.add(new T.HemisphereLight('#dff0ff', '#6e8a4a', 1.0));
-        const d = new T.DirectionalLight('#fff1d6', 2.4); d.position.set(8, 12, 6); panggungKecil.add(d);
-        kamera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); kamera.position.set(1, 0.75, 1).normalize().multiplyScalar(20); kamera.lookAt(0, 0, 0);
-      }
-      const luar = modal.querySelector('.modal').getBoundingClientRect(), terlihat = [];
-      modal.querySelectorAll('.galeri button').forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom > luar.top && r.top < luar.bottom) terlihat.push(b); });
-      const pakai = new Set(terlihat.map(b => urut[+b.dataset.k].id));
-      hidup.forEach((h, id) => { if (!pakai.has(id) || !h.cv.isConnected) { const img = h.cv.parentNode && h.cv.parentNode.querySelector('img'); if (img) img.style.visibility = ''; buang(h); hidup.delete(id); } });
-      /* bergiliran 3 gambar per putaran agar HP tidak berat */
-      for (let n = 0; n < Math.min(3, terlihat.length); n++) {
-        const b = terlihat[giliran++ % terlihat.length], it = urut[+b.dataset.k];
-        try { if (!hidup.has(it.id)) hidup.set(it.id, siapModel(it, b)); gambarKecil(hidup.get(it.id), performance.now() / 1000); } catch (e) { console.warn('pameran', e); }
-      }
-    };
-    jam = setTimeout(putar, 60);   // modal baru dibuka setelah daftar ini disusun
-  }
 
   const gaya = document.createElement('style');
   gaya.textContent = `
@@ -94,9 +26,7 @@
 .galeri button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:8px;border:2px solid var(--mc);border-radius:16px;background:#fff;font:700 11px/1.25 inherit;color:#2c2a24;text-align:center;overflow:hidden}
 .galeri .thumb.lg{width:100%;max-width:100px;height:auto;aspect-ratio:1;margin:0;flex:none;border-radius:14px}
 .galeri .thumb.lg.sz1,.galeri .thumb.lg.sz2{outline-offset:-3px;box-shadow:none}
-.galeri .thumb .gerak{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
-.galeri .thumb{position:relative}
-.galeri .thumb .sp{z-index:3}
+#labModal .galeri *,#labModal .galeri *::before,#labModal .galeri *::after{animation:none!important;transition:none!important}
 html #labModal .mh h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:0;text-shadow:none}
 .lagi{display:block;margin:10px auto;padding:8px 18px;border:0;border-radius:99px;background:#2c2a24;color:#fff}
 #kartuModal{z-index:90;background:rgba(6,8,14,.9);backdrop-filter:none}
