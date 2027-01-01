@@ -38,8 +38,10 @@
 .kartu header b{display:block;font:700 19px/1.2 Georgia,serif;color:#f9e6ad;min-height:1.2em}
 .kartu header span{font:700 11px Georgia,serif;color:#fff;opacity:.85}
 .panggung{position:relative;flex:1;min-height:0}
-.panggung canvas,.panggung img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.panggung img{animation:k-apung 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px var(--mc))}
+.panggung{border-radius:14px;overflow:hidden}
+#kartuModal #gameCanvas{filter:none!important;transform:none!important;transition:none!important}
+body.kartu-buka>*:not(#kartuModal){visibility:hidden!important}
+body.kartu-buka>*:not(#kartuModal),body.kartu-buka>*:not(#kartuModal) *{animation-play-state:paused!important}
 .pindai{position:absolute;left:6%;right:6%;height:2px;background:#fff;box-shadow:0 0 16px 5px var(--mc);opacity:0}
 .scan .pindai{animation:k-pindai .8s ease-in-out 2 alternate}
 .status{text-align:center;font:600 12px Georgia,serif;color:#f4dfa6;min-height:16px}
@@ -54,54 +56,76 @@
 @keyframes k-masuk{from{opacity:0;transform:perspective(700px) rotateY(85deg) scale(.8)}}
 @keyframes k-kilau{0%{background-position:120% 0}28%,100%{background-position:-60% 0}}
 @keyframes k-pindai{0%{top:8%;opacity:1}100%{top:92%;opacity:1}}
-@keyframes k-kedip{to{opacity:.35}}
-@keyframes k-apung{to{transform:translateY(-10px) scale(1.05)}}`;
+@keyframes k-kedip{to{opacity:.35}}`;
   document.head.appendChild(gaya);
 
   const lapis = document.createElement('div'); lapis.id = 'kartuModal'; lapis.className = 'modal-backdrop';
-  lapis.innerHTML = `<div class="kartu"><header><b></b><span></span></header><div class="panggung"><canvas></canvas><img alt="" hidden><i class="pindai"></i></div><div class="status"></div><div class="data"><dl></dl><dl></dl><dl></dl><dl></dl></div><footer></footer></div><button class="x" aria-label="Tutup">✕</button>`;
+  lapis.innerHTML = `<div class="kartu"><header><b></b><span></span></header><div class="panggung"><i class="pindai"></i></div><div class="status"></div><div class="data"><dl></dl><dl></dl><dl></dl><dl></dl></div><footer></footer></div><button class="x" aria-label="Tutup">✕</button>`;
   document.body.appendChild(lapis);
-  const kanvas = lapis.querySelector('canvas');
-  let r, scene3, cam, env, tanaman, bintik, jalan = 0, ketik = 0, selesai = 0;
+  /* Panggung kartu memakai kanvas dan renderer kebun (sama seperti panggung pajangan 2x2):
+     bahan, pantulan, dan efeknya pasti sama. Selama kartu terbuka hanya panggung ini yang digambar. */
+  const kanvas = renderer.domElement, tanda = document.createComment('kanvas-kebun');
+  let scene3, cam, poros, tanaman, bintik, latar, jalan = 0, ketik = 0, selesai = 0, asal = null;
+  function siapkan() {
+    if (scene3) return;
+    scene3 = new T.Scene(); scene3.add(new T.HemisphereLight('#eef6ff', '#5a6e44', 1.6));
+    const d = new T.DirectionalLight('#fff3da', 2); d.position.set(2, 4, 3); scene3.add(d);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(270), 3));
+    bintik = new T.Points(g, new T.PointsMaterial({ size: 0.035, transparent: true, opacity: 0.85, depthWrite: false, blending: T.AdditiveBlending })); bintik.frustumCulled = false; scene3.add(bintik);
+    poros = new T.Group(); scene3.add(poros);
+    cam = new T.PerspectiveCamera(30, 1, 0.1, 80);
+  }
+  function buatLatar(warna) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), gr = x.createRadialGradient(64, 66, 4, 64, 64, 92);
+    const a = new T.Color('#10131f').lerp(new T.Color(warna), 0.34), b = new T.Color('#0b0d15');
+    gr.addColorStop(0, '#' + a.getHexString()); gr.addColorStop(1, '#' + b.getHexString());
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
   function tutup() {
     cancelAnimationFrame(jalan); jalan = 0; clearInterval(ketik); clearTimeout(selesai);
-    if (tanaman) { scene3.remove(tanaman.g); (tanaman.salinan || []).forEach(m => m.dispose()); if (tanaman.aura) tanaman.aura.obj.traverse(o => { if (o.material) o.material.dispose(); }); tanaman = null; }
+    if (tanaman) { poros.remove(tanaman.g); if (tanaman.aura) tanaman.aura.obj.traverse(o => { if (o.material) o.material.dispose(); }); tanaman = null; }
+    if (latar) { latar.dispose(); latar = null; }
     document.body.classList.remove('kartu-buka'); closeModal('kartuModal');
+    if (asal) {
+      tanda.replaceWith(kanvas); kanvas.style.cssText = asal.css;
+      renderer.toneMappingExposure = asal.terang; renderer.setPixelRatio(asal.rasio);
+      asal = null; window.KARTU_AKTIF = false; resize(); renderer.shadowMap.needsUpdate = true;
+    }
   }
   lapis.querySelector('.x').onclick = tutup;
   lapis.addEventListener('pointerdown', e => { if (e.target === lapis) tutup(); });
-  function siapkan() {
-    if (r) return true;
-    try { r = new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (_) { return false; }
-    r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping;
-    scene3 = new T.Scene(); scene3.add(new T.HemisphereLight('#eef6ff', '#5a6e44', 1.5));
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(270), 3));
-    bintik = new T.Points(g, new T.PointsMaterial({ size: 0.05, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending })); bintik.frustumCulled = false; scene3.add(bintik);
-    const d = new T.DirectionalLight('#fff3da', 2); d.position.set(2, 4, 3); scene3.add(d);
-    cam = new T.PerspectiveCamera(30, 1, 0.1, 60); env = makeEnvTex(r);
-    return true;
+  /* ukur bagian yang terlihat saja, lalu samakan besarnya: semua tanaman tampil sama besar */
+  function kotakTampak(o) {
+    const b = new T.Box3(); o.updateMatrixWorld(true);
+    o.traverse(x => { if (x.isMesh && x.geometry.attributes.position) b.union(new T.Box3().setFromObject(x)); });
+    return b;
   }
-  function salinBahan(p) {
-    const salin = new Map(), buat = m => {
-      if (!salin.has(m)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; if (c.envMap) c.envMap = env; salin.set(m, c); }
-      return salin.get(m);
-    };
-    [p.leaves, p.fruit].forEach(g => g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(buat) : buat(o.material); }));
-    p.anim = p.anim.map(a => Object.assign({}, a, { m: salin.get(a.m) || a.m }));
-    p.salinan = [...salin.values()];
+  function pasang(it) {
+    const p = buildPlant(it.crop, it.mut, it.sz);
+    p.leaves.visible = it.crop === 'kangkung'; p.fruit.visible = true;
+    p.g.children.forEach(c => { if (c !== p.fruit && c !== p.leaves && !(p.aura && c === p.aura.obj)) c.visible = false; });
+    p.g.position.set(0, 0, 0); p.g.scale.setScalar(1); p.g.rotation.set(0, 0, 0);
+    let b = kotakTampak(p.fruit); if (p.leaves.visible) b.union(kotakTampak(p.leaves));
+    if (b.isEmpty()) { p.leaves.visible = true; b = kotakTampak(p.leaves); }
+    const ukur = b.getSize(new T.Vector3()), skala = 2 / Math.max(ukur.x, ukur.y, ukur.z, 0.05);
+    p.g.scale.setScalar(skala); p.g.position.copy(b.getCenter(new T.Vector3())).multiplyScalar(-skala);
+    poros.add(p.g); return p;
   }
-  // true bila tanaman benar-benar tergambar di kanvas (bukan hanya partikel)
-  function tergambar() {
-    const c = document.createElement('canvas'); c.width = c.height = 24;
-    const x = c.getContext('2d'); x.drawImage(kanvas, 0, 0, 24, 24);
-    const d = x.getImageData(0, 0, 24, 24).data; let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 180) n++;
-    return n > 8;
+  function gambar(t) {
+    const muncul = Math.min(1, 0.35 + t / 1.4);
+    poros.scale.setScalar(muncul * (1 + Math.sin(t * 2.2) * 0.025));
+    poros.rotation.y = t * 0.8; poros.position.y = Math.sin(t * 2) * 0.06;
+    tickPlantFx(tanaman, t, 1);
+    const pos = bintik.geometry.attributes.position, ptr = LutioCore.core_kartu_partikel(t, 1.45, 2.8);
+    pos.array.set(new Float32Array(LutioCore.memory.buffer, ptr, 270)); pos.needsUpdate = true; bintik.position.y = -1.4;
+    renderer.gambarAsli(scene3, cam);
   }
   function buka(it) {
     const m = getMut(it.mut), c = getCrop(it.crop), sz = SIZES[it.sz], k = lapis.querySelector('.kartu');
-    tutup();
-    const nama = itemName(it), h3 = k.querySelector('header b'), st = k.querySelector('.status'), img = k.querySelector('img');
+    tutup(); siapkan();
+    const nama = itemName(it), h3 = k.querySelector('header b'), st = k.querySelector('.status'), panggung = k.querySelector('.panggung');
     const warna = m ? m.color : '#8fbf6a';
     k.style.setProperty('--mc', warna);
     h3.textContent = ''; k.querySelector('header span').textContent = m ? 'Tier ' + m.tier : 'Biasa';
@@ -115,31 +139,29 @@
       k.classList.remove('scan'); st.textContent = 'Identifikasi selesai';
       let n = 0; ketik = setInterval(() => { h3.textContent = nama.slice(0, ++n); if (n >= nama.length) clearInterval(ketik); }, 45);
     }, 1600);
-    // cadangan bila HP menolak kanvas 3D kedua: gambar tetap tampil dan bergerak
-    const cadangan = () => { kanvas.hidden = true; img.hidden = false; img.src = iconURL(it.crop, it.mut, it.sz, 'item') || iconURL(it.crop, it.mut, 0, 'plant') || ''; };
-    kanvas.hidden = false; img.hidden = true;
-    if (!siapkan() || r.getContext().isContextLost()) return cadangan();
-    const envLama = CUR_ENV; CUR_ENV = env;   // bahan mengilap butuh pantulan milik kanvas kartu
-    try { tanaman = buildPlant(it.crop, it.mut, it.sz); } catch (e) { console.warn(e); return cadangan(); } finally { CUR_ENV = envLama; }
-    salinBahan(tanaman);
-    scene3.add(tanaman.g);
-    const kotak = new T.Box3().setFromObject(tanaman.leaves).union(new T.Box3().setFromObject(tanaman.fruit));
-    const tengah = kotak.getCenter(new T.Vector3()), besar = Math.max(...kotak.getSize(new T.Vector3()).toArray(), 1.1);
-    const w = kanvas.clientWidth || 300, h = kanvas.clientHeight || 220; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    cam.position.set(0, tengah.y + besar * 0.9, besar * 3); cam.lookAt(0, tengah.y, 0);
+    window.KARTU_AKTIF = true;
+    asal = { css: kanvas.style.cssText, terang: renderer.toneMappingExposure, rasio: renderer.getPixelRatio() };
+    kanvas.replaceWith(tanda); panggung.prepend(kanvas);
+    kanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    const w = panggung.clientWidth || 300, h = panggung.clientHeight || 220;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(w, h, false); renderer.toneMappingExposure = 1.05;
+    cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(0, 1.9, 5 / Math.min(1, w / h)); cam.lookAt(0, -0.05, 0);
+    latar = buatLatar(warna); scene3.background = latar; bintik.material.color.set(warna);
+    try { tanaman = pasang(it); } catch (e) { console.error(e); st.textContent = 'Tanaman gagal dimuat'; return; }
     const mulai = performance.now(); let lalu = 0;
-    bintik.material.color.set(warna);
-    bintik.visible = true; let cek = 0;
     (function putar(now) {
       jalan = requestAnimationFrame(putar);
-      if (now - lalu < 32 || !tanaman) return; lalu = now;   // cukup 30 fps
-      const t = Math.max(0, (now - mulai) / 1000);
-      tanaman.g.rotation.y = Math.sin(t * 0.6) * 0.7; tickPlantFx(tanaman, t, 1);
-      const pos = bintik.geometry.attributes.position, ptr = LutioCore.core_kartu_partikel(t, besar * 0.75, besar * 1.6);
-      pos.array.set(new Float32Array(LutioCore.memory.buffer, ptr, 270)); pos.needsUpdate = true;
-      tanaman.g.scale.setScalar((1 + Math.sin(t * 2.2) * 0.025) * Math.min(1, t / 1.6));
-      r.render(scene3, cam);
-      if (++cek === 40 && !tergambar()) { cancelAnimationFrame(jalan); cadangan(); }   // 3D gagal di HP ini: pakai gambar
+      if (now - lalu < 32) return; lalu = now;   // cukup 30 fps
+      gambar(Math.max(0, (now - mulai) / 1000));
     })(mulai + 40);
   }
+  /* untuk uji: porsi piksel panggung yang ditempati tanaman */
+  lapis.cekTampil = () => {
+    const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4), b = new Uint8Array(w * h * 4);
+    bintik.visible = false; gambar(3); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a);
+    tanaman.g.visible = false; renderer.gambarAsli(scene3, cam); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
+    tanaman.g.visible = true; bintik.visible = true; gambar(3);
+    let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++;
+    return n / (w * h);
+  };
 })();

@@ -428,6 +428,7 @@ function step(dt) {
 function loop(now) {
   requestAnimationFrame(loop); // jadwalkan dulu: error satu frame tidak mematikan game
   if (window.__ctxLost) return;
+  if (window.KARTU_AKTIF) { last = now; return; }   // kartu pamer terbuka: kebun berhenti dulu
   const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
   try { step(dt); } catch (err) { if (!frameErr++) console.error(err); }
   try { renderer.render(scene, camera); } catch (err) { if (!frameErr++) console.error(err); }
