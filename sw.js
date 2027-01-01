@@ -9,7 +9,7 @@ const simpan = async (cache, lewatiYangAda) => {
 };
 
 self.addEventListener('install', (event) => {
-  // Pemasangan pertama: unduhan dilakukan pemain lewat layar "Unduh data". Pembaruan: diunduh otomatis.
+  // Pemasangan pertama: data diunduh oleh layar loading (js/simpan.js). Pembaruan: diunduh otomatis di sini.
   event.waitUntil(caches.keys().then((keys) => keys.some((k) => k.startsWith('lutio-rust-') && k !== CACHE_NAME)
     ? caches.open(CACHE_NAME).then((c) => simpan(c, true)) : null));
   self.skipWaiting();
