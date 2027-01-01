@@ -279,3 +279,40 @@ mod tests {
         assert_eq!(v["plotsByLoc"]["utama"][0]["mutation"], "besi"); assert_eq!(v["plotsByLoc"]["utama"][0]["sizeTier"], 0);
     }
 }
+
+// ---------- pengatur resolusi adaptif (dipanggil 1x per detik) ----------
+static mut SLOW: u32 = 0;
+static mut GOOD: u32 = 0;
+static mut COOL: u32 = 0;
+
+/// Mengembalikan pixel ratio baru. Turun hanya bila 2 detik berturut-turut berat
+/// (satu sentakan sesaat diabaikan), naik lagi setelah 8 detik lega dan tidak badai.
+#[no_mangle]
+pub extern "C" fn core_governor(ms: f64, cap: f64, storm: u32, ratio: f64, base: f64, min: f64) -> f64 {
+    let step = 1000.0 / cap.max(1.0);
+    let (slow, fast) = if cap >= 60.0 { (24.0, 18.5) } else { (step * 1.2, step * 1.05) };
+    unsafe {
+        COOL = COOL.saturating_sub(1);
+        if ms > slow {
+            GOOD = 0;
+            SLOW += 1;
+            if SLOW >= 2 && COOL == 0 && ratio > min {
+                SLOW = 0;
+                COOL = 4;
+                return (ratio - 0.25).max(min);
+            }
+        } else if ms < fast && storm == 0 {
+            SLOW = 0;
+            GOOD += 1;
+            if GOOD >= 8 && COOL == 0 && ratio < base {
+                GOOD = 0;
+                COOL = 6;
+                return (ratio + 0.25).min(base);
+            }
+        } else {
+            SLOW = 0;
+            GOOD = 0;
+        }
+    }
+    ratio
+}
