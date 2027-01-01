@@ -12,14 +12,20 @@
 
   /* 1. batas FPS + berhenti saat tersembunyi */
   const _raf = window.requestAnimationFrame.bind(window);
+  const _caf = window.cancelAnimationFrame.bind(window), jadwal = new Map();
+  let nomor = 0;   // nomor tetap: pembatalan tetap berlaku walau frame dijadwalkan ulang
+  window.cancelAnimationFrame = function (id) { if (jadwal.has(id)) { _caf(jadwal.get(id)); jadwal.delete(id); } };
   window.requestAnimationFrame = function (cb) {
-    return _raf(function w(now) {
+    const id = ++nomor;
+    const w = function (now) {
       const step = 1000 / P.cap;   // jadwal akumulatif: layar 90/144 Hz tetap rata-rata 60, bukan 45/48
-      if (P.hidden) { _raf(w); return; }
-      if (now < due - 2) { _raf(w); return; }
+      if (P.hidden || now < due - 2) { jadwal.set(id, _raf(w)); return; }
+      jadwal.delete(id);
       due = Math.max(due + step, now);
       acc += now - lastRun; frames++; lastRun = now; cb(now);
-    });
+    };
+    jadwal.set(id, _raf(w));
+    return id;
   };
   document.addEventListener('visibilitychange', () => { P.hidden = document.hidden; if (!P.hidden) lastRun = performance.now(); });
 
