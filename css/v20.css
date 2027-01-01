@@ -1,0 +1,10 @@
+#air{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:14}
+#air .tetesan{position:absolute;width:40px}
+#air .buka{position:absolute;left:0;top:0;width:40px;overflow:hidden;will-change:transform}
+#air svg{display:block;will-change:transform;fill:none;stroke:rgba(225,240,255,.38);stroke-linecap:round;stroke-linejoin:round}
+#air b{position:absolute;left:0;top:0;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;background:radial-gradient(circle at 34% 30%,#fff 0 12%,rgba(205,230,250,.75) 30%,rgba(150,190,225,.35) 70%,rgba(255,255,255,.7));will-change:transform,opacity}
+#air i{position:absolute;border-radius:50%;border:2px solid rgba(235,246,255,.85);will-change:transform,opacity}
+#updateBtn{display:none;position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);border:2px solid #fff;border-radius:999px;padding:8px 18px;background:#2f7d32;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#updateBtn.on{display:block}
+html #loading{transition:opacity .4s}
+html #loading.selesai{opacity:0;pointer-events:none}
