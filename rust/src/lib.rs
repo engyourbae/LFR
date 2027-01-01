@@ -242,6 +242,15 @@ fn set_out(s: String) -> *const u8 {
 #[no_mangle] pub extern "C" fn core_item_buff(m: i32, sz: u32) -> f64 { item_buff(m, sz) }
 #[no_mangle] pub extern "C" fn core_item_kg(crop: u32, m: i32, sz: u32, r: f64) -> f64 { item_kg(crop as usize, m, sz, r) }
 
+// ---------- slot tas & misi bertingkat ----------
+/// Bebas slot dan tidak pernah dikeluarkan otomatis: mutasi tier 4+ (Neon..Prismatic)
+/// atau tanaman Rahasia ke atas (grade 2). grade: 0 biasa, 1 misi, 2 rahasia/legend/mythic/dewa.
+#[no_mangle] pub extern "C" fn core_tas_kebal(tier: u32, grade: u32) -> u32 { (tier >= 4 || grade >= 2) as u32 }
+/// Target tingkat ke-t: awal x (1, 3, 6, 10, ...), jadi selalu ada tingkat berikutnya.
+#[no_mangle] pub extern "C" fn core_misi_target(awal: f64, t: u32) -> f64 { awal * ((t as f64 + 1.0) * (t as f64 + 2.0) / 2.0) }
+/// Hadiah koin naik per tingkat, dibatasi 10x agar ekonomi tidak jebol.
+#[no_mangle] pub extern "C" fn core_misi_hadiah(awal: f64, t: u32) -> f64 { (awal * (1.0 + t as f64 * 0.5).min(10.0)).round() }
+
 #[cfg(test)]
 mod tests {
     use super::*;
