@@ -222,7 +222,7 @@ function updateWorld(dt, t) {
   });
   ripples.forEach(r => { const u = r.userData; if (u.t < 0) { r.material.opacity = 0; return; } u.t += dt; const s = 0.1 + u.t * 0.9; r.scale.set(s, s, 1); r.material.opacity = Math.max(0, 0.6 * (1 - u.t / 1.1)); if (u.t > 1.1) u.t = -1; });
   waterMat.opacity = 0.8 + Math.sin(t * 1.5) * 0.02; waterMat.color.set('#2b86b8').lerp(CL.tmp2.set('#1d4d6a'), DAYSTATE.night * 0.7);
-  swayers.forEach(s => { const w = 0.012 + env.wind * 0.035; s.o.rotation.z = Math.sin(t * (0.9 + env.wind) + s.ph) * w; s.o.rotation.x = Math.cos(t * 0.8 + s.ph) * w * 0.7; });
+  if (env.wind > 0.5) swayers.forEach(s => { s.o.rotation.z = Math.sin(t * 1.6 + s.ph) * 0.015; });   // hanya saat berangin
   const dark = clamp(DAYSTATE.night + env.storm * 0.5 + env.rain * 0.1, 0, 1);
   updateLamps(t, dark);
 }
@@ -254,8 +254,7 @@ function updatePlots(dt, t) {
     const fk = smooth(0.5, 1, pct);
     pl.fruit.visible = pct > 0.5; pl.fruit.scale.setScalar(Math.max(0.01, fk) * sv);
     pl.fruit.position.y = pl.fruitY * sv; pl.leaves.position.y = 0;
-    const sw = (0.02 + env.wind * 0.06 + env.rain * 0.015) * (0.6 + 0.4 * pct);
-    pl.g.rotation.z = Math.sin(t * (1.4 + env.wind * 2) + i * 0.9) * sw; pl.g.rotation.x = Math.cos(t * 1.2 + i) * sw * 0.7;
+    pl.g.rotation.z = env.wind > 0.5 ? Math.sin(t * 2 + i * 0.9) * 0.025 : 0; pl.g.rotation.x = 0;
     s.zap = Math.max(0, (s.zap || 0) - dt * 1.8);
     pl.g.scale.setScalar(1.3 * (1 + s.zap * 0.12));
     const fxk = clamp((pct - 0.45) * 2.2, 0, 1) * (pct >= 1 ? 1 : 0.8);
@@ -269,7 +268,7 @@ function updatePlots(dt, t) {
     s.icon.visible = ripe || !p.watered;
     if (s.icon.visible) {
       const tex = ripe ? TEX.check : TEX.drop; if (s.icon.material.map !== tex) { s.icon.material.map = tex; s.icon.material.needsUpdate = true; }
-      s.icon.position.y = (ripe ? 1.45 + 0.4 * sv * (p.cropId === 'jagung' ? 1.6 : 0.6) : 1.25) + Math.sin(t * 3 + i) * 0.07;
+      s.icon.position.y = (ripe ? 1.45 + 0.4 * sv * (p.cropId === 'jagung' ? 1.6 : 0.6) : 1.25);
     }
   });
 }
@@ -284,6 +283,8 @@ function groundY(x, z) {
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return d; };
 function updateDog(dt, t) {
   const d = state.dog, g = dogM.g;
+  if (d.tidur === state.locId && d.patrol <= 0) return;   // Bobi pulas: tidak ada animasi yang dihitung
+  d.tidur = null;
   const nsig = state.locId + plotsOfLoc().map(p => p.unlocked ? (p.cropId ? 2 : 1) : 0).join('');
   if (nsig !== navSig) { navSig = nsig; navDirty = true; } // petak ditanam/dibuka: peta jalan Bobi diperbarui
   if (navDirty || !NAV.g) { buildNav(); navDirty = false; d.path = null; }
@@ -350,7 +351,9 @@ function updateDog(dt, t) {
   dogM.tail.rotation.y = Math.sin(t * (a > 0.5 ? 14 : 1.5)) * (a > 0.5 ? 0.6 : 0.12);
   dogM.tail.rotation.z = lerp(0.1, -0.9, a);
   const asleep = d.awake < 0.2;
-  zz.visible = asleep; if (asleep) { const k = (t * 0.5) % 1; zz.position.set(d.x, 1.0 + k * 0.9, d.z); zz.material.opacity = 1 - k; zz.scale.setScalar(0.5 + k * 0.5); }
+  zz.visible = asleep;
+  if (asleep) { zz.position.set(d.x, 1.5, d.z); zz.material.opacity = 0.9; zz.scale.setScalar(0.8); }
+  if (d.patrol <= 0 && d.awake < 0.02 && toRest < 0.5) d.tidur = state.locId;
 }
 let pestWait = 5;
 function updatePests(dt, t) {

@@ -3,7 +3,7 @@ const mutIdx = id => MUTATIONS.findIndex(m => m.id === id);   // -1 = tanpa muta
 const STORAGE_KEY = 'lutio_rust_save_v1';
 const LOCATIONS = [
   { id: 'utama', name: 'Utama', sub: '12 Petak', unlockCost: 0, speedMult: 1, coinMult: 1, plots: 12, tint: '#ffffff' },
-  { id: 'kilat', name: 'Kilat', sub: 'Grinding', unlockCost: 220, speedMult: 3.0, coinMult: 1.45, plots: 12, tint: '#f2e3b0' },
+  { id: 'kilat', name: 'Kilat', sub: 'Grinding', unlockCost: 220, speedMult: 6, coinMult: 1.45, plots: 12, tint: '#f2e3b0' },
   { id: 'kaca', name: 'Kaca', sub: 'Mutasi', unlockCost: 1400, speedMult: 1.3, coinMult: 1.25, plots: 8, tint: '#c9f0d3' },
   { id: 'bukit', name: 'Bukit', sub: 'Buah', unlockCost: 4800, speedMult: 1.2, coinMult: 1.8, plots: 12, tint: '#d6f5a8' }
 ];
