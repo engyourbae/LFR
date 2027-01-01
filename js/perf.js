@@ -19,10 +19,10 @@
     const id = ++nomor;
     const w = function (now) {
       const step = 1000 / P.cap;   // jadwal akumulatif: layar 90/144 Hz tetap rata-rata 60, bukan 45/48
-      if (P.hidden || now < due - 2) { jadwal.set(id, _raf(w)); return; }
+      if (P.hidden || (now !== lastRun && now < due - 2)) { jadwal.set(id, _raf(w)); return; }
       jadwal.delete(id);
-      due = Math.max(due + step, now);
-      acc += now - lastRun; frames++; lastRun = now; cb(now);
+      if (now !== lastRun) { due = Math.max(due + step, now); acc += now - lastRun; frames++; lastRun = now; }   // jatah dihitung per frame layar, bukan per animasi
+      cb(now);
     };
     jadwal.set(id, _raf(w));
     return id;
