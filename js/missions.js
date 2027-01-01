@@ -61,6 +61,39 @@ const MISSIONS = [
   mk('mythic1', 'bolt', 'Takdir Mythic', 'Temukan benih grade Mythic', () => seedsOfGrade('mythic'), 1, { c: 5000, d: 5, e: 2 }),
   mk('dewa1', 'sparkle', 'Berkah Dewa', 'Temukan benih grade Dewa', () => seedsOfGrade('dewa'), 1, { c: 15000, d: 10, e: 10 })
 ];
+/* ---------- misi bertingkat tanpa batas ----------
+   Tiap rantai selalu punya tingkat berikutnya. Target dan hadiah dihitung di Rust.
+   [id, ikon, nama, penghitung, target awal, kalimat, koin awal, berlian, esens] */
+const SERI = [
+  ['planted', 'seedling', 'Tanam Abadi', 'planted', 100, 'Tanam # tanaman', 250, 1, 0],
+  ['watered', 'drop', 'Siram Abadi', 'watered', 100, 'Siram # tanaman', 200, 1, 0],
+  ['harvested', 'basket', 'Panen Abadi', 'harvested', 100, 'Panen # tanaman', 400, 1, 1],
+  ['earned', 'coin', 'Harta Abadi', 'earned', 5000, 'Dapat # koin dari panen', 500, 2, 0],
+  ['mut', 'sparkle', 'Mutasi Abadi', 'mutHarv', 10, 'Panen # tanaman mutasi', 400, 1, 2],
+  ['big', 'weight', 'Jumbo Abadi', 'bigHarv', 15, 'Panen # tanaman Besar atau Raksasa', 350, 1, 0],
+  ['giant', 'weight', 'Raksasa Abadi', 'giantHarv', 5, 'Panen # tanaman Raksasa', 500, 1, 1],
+  ['pests', 'bug', 'Hama Abadi', 'pests', 20, 'Tangkap # hama', 200, 1, 0],
+  ['dogPests', 'dog', 'Patroli Abadi', 'dogPests', 10, 'Bobi menangkap # hama', 250, 1, 0],
+  ['feeds', 'dog', 'Kenyang Abadi', 'feeds', 10, 'Beri makan Bobi # kali', 150, 1, 0],
+  ['treasures', 'clover', 'Endusan Abadi', 'treasures', 10, 'Bobi menemukan # harta karun', 300, 1, 0],
+  ['storms', 'storm', 'Badai Abadi', 'storms', 5, 'Saksikan # badai petir', 250, 1, 1],
+  ['seedDrops', 'seedling', 'Benih Kembali', 'seedDrops', 20, 'Dapat # benih dari panen', 250, 1, 0],
+  ['seedBought', 'coin', 'Pelanggan Shop', 'seedBought', 20, 'Beli # benih di Shop', 200, 1, 0]
+];
+const TARGET_MUT = [15, 10, 8, 5, 3, 2, 1, 1];
+function daftarSeri() {
+  return SERI.concat(
+    MUTATIONS.map((m, i) => ['mut_' + m.id, 'gem', 'Buru ' + m.name, 'mut_' + m.id, TARGET_MUT[i] || 1, `Panen # mutasi ${m.name}`, 200 * m.tier * m.tier, Math.ceil(m.tier / 2), Math.ceil(m.tier / 3)]),
+    CROPS.filter(isCropOpen).map(c => ['crop_' + c.id, 'basket', 'Ahli ' + c.name, 'crop_' + c.id, c.dur >= 21600 ? 3 : 10, `Panen # ${c.name}`, c.coin * 2, c.secret ? 2 : 1, 0]));
+}
+function misiSeri([sid, icon, name, key, base, teks, koin, dia, esens]) {
+  const t = state.ext.claimed['e_' + sid] || 0, goal = LutioCore.core_misi_target(base, t);
+  const rw = { c: LutioCore.core_misi_hadiah(koin, t) };
+  if (dia && t % 3 === 2) rw.d = dia;
+  if (esens && t % 2 === 1) rw.e = esens;
+  return Object.assign(mk(`e_${sid}_${t}`, icon, `${name} · Tk ${t + 1}`, teks.replace('#', nf(goal)), () => stat(key), goal, rw), { seri: sid });
+}
+const misiAktif = () => MISSIONS.concat(daftarSeri().map(misiSeri));
 const missionForSeed = id => MISSIONS.find(m => m.rw.seed === id) || null;
 const mProg = m => Math.min(m.goal, Math.max(0, m.get()));
 const mDone = m => m.get() >= m.goal;
@@ -75,37 +108,52 @@ function rewardHTML(rw) {
   if (rw.seed) h += `<span class="rw seed" style="--gc:${GRADES.misi.color}">${ic('seedling', 13)}Benih ${getCrop(rw.seed).name}</span>`;
   return h;
 }
-let missionTab = 'all', missionSig = '';
-function setMissionTab(t) { missionTab = t; missionSig = ''; renderMissions(); }
-function readyCount() { return MISSIONS.filter(m => mDone(m) && !mClaimed(m)).length; }
+let missionTab = 'all', missionSig = '', missionShow = 30;
+function setMissionTab(t) { missionTab = t; missionSig = ''; missionShow = 30; renderMissions(); }
+function moreMissions() { missionShow += 30; renderMissions(); }
+function readyCount() { return misiAktif().filter(m => mDone(m) && !mClaimed(m)).length; }
 function renderMissions() {
   const body = $('missionBody'); if (!body) return;
-  const all = MISSIONS.map(m => ({ m, done: mDone(m), cl: mClaimed(m), p: mProg(m) }));
+  const all = misiAktif().map(m => ({ m, done: mDone(m), cl: mClaimed(m), p: mProg(m) }));
   const ready = all.filter(x => x.done && !x.cl), going = all.filter(x => !x.done), fin = all.filter(x => x.cl);
   going.sort((a, b) => b.p / b.m.goal - a.p / a.m.goal);
-  const list = missionTab === 'ready' ? ready : missionTab === 'going' ? going : missionTab === 'done' ? fin : ready.concat(going, fin);
-  const tabs = [['all', 'Semua'], ['ready', `Siap Klaim${ready.length ? ' (' + ready.length + ')' : ''}`], ['going', 'Berjalan'], ['done', 'Selesai']];
-  let h = `<div class="sumbar"><span>${ic('star', 16)} Selesai <b>${fin.length}/${MISSIONS.length}</b></span><span>${ic('basket', 16)} Siap klaim <b>${ready.length}</b></span></div>` +
-    `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === missionTab ? ' on' : ''}" onclick="setMissionTab('${k}')">${n}</button>`).join('')}</div>`;
-  h += list.length ? '<div class="mis-list">' + list.map(({ m, done, cl, p }) =>
+  const list = missionTab === 'ready' ? ready : missionTab === 'going' ? going : missionTab === 'done' ? fin
+    : missionTab === 'endless' ? ready.concat(going).filter(x => x.m.seri) : ready.concat(going, fin);
+  const tabs = [['all', 'Semua'], ['ready', `Siap Klaim${ready.length ? ' (' + ready.length + ')' : ''}`], ['going', 'Berjalan'], ['endless', 'Tanpa Batas'], ['done', 'Selesai']];
+  const tingkat = Object.keys(state.ext.claimed).reduce((a, k) => a + (k.startsWith('e_') ? state.ext.claimed[k] : 0), 0);
+  let h = `<div class="sumbar"><span>${ic('star', 16)} Selesai <b>${fin.length}/${MISSIONS.length}</b></span><span>${ic('sparkle', 16)} Tingkat abadi <b>${tingkat}</b></span><span>${ic('basket', 16)} Siap klaim <b>${ready.length}</b></span></div>` +
+    `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === missionTab ? ' on' : ''}" onclick="setMissionTab('${k}')">${n}</button>`).join('')}</div>` +
+    (ready.length > 1 ? `<button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="claimAllMissions()">Klaim semua (${ready.length})</button>` : '');
+  h += list.length ? '<div class="mis-list">' + list.slice(0, missionShow).map(({ m, done, cl, p }) =>
     `<div class="mis-row${done && !cl ? ' ready' : ''}${cl ? ' claimed' : ''}"><div class="mis-ic">${ic(m.icon, 26)}</div>` +
     `<div class="mis-bd"><b>${m.name}</b><small>${m.desc}</small><div class="mis-bar"><i style="width:${(p / m.goal * 100).toFixed(1)}%"></i><span>${nf(p)} / ${nf(m.goal)}</span></div><div class="mis-rw">${rewardHTML(m.rw)}</div></div>` +
     `<div class="mis-act">${cl ? `<span class="chip on">Diklaim</span>` : `<button class="btn mini ${done ? 'btn-primary' : ''}" ${done ? '' : 'disabled'} onclick="claimMission('${m.id}')">Klaim</button>`}</div></div>`).join('') + '</div>'
     : '<div class="empty">Tidak ada misi di kategori ini.</div>';
+  if (list.length > missionShow) h += `<button class="btn" style="width:100%;margin-top:8px" onclick="moreMissions()">Tampilkan lebih banyak (${list.length - missionShow})</button>`;
   body.innerHTML = h;
 }
-function claimMission(id) {
-  const m = MISSIONS.find(x => x.id === id); if (!m || mClaimed(m) || !mDone(m)) return;
-  state.ext.claimed[id] = 1; const rw = m.rw, parts = [];
-  if (rw.c) { state.coins += rw.c; parts.push(`+${nf(rw.c)} koin`); }
-  if (rw.d) { state.diamonds += rw.d; parts.push(`+${rw.d} berlian`); }
-  if (rw.e) { state.essence += rw.e; parts.push(`+${rw.e} esens`); }
-  sfxCoin(); setTimeout(sfxCoin, 140);
+function ambilHadiah(m) {
+  if (m.seri) state.ext.claimed['e_' + m.seri] = (state.ext.claimed['e_' + m.seri] || 0) + 1;
+  else state.ext.claimed[m.id] = 1;
+  const rw = m.rw;
+  if (rw.c) state.coins += rw.c; if (rw.d) state.diamonds += rw.d; if (rw.e) state.essence += rw.e;
   if (rw.seed) {
     if (!state.secrets.includes(rw.seed)) state.secrets.push(rw.seed); state.seen['s_' + rw.seed] = 1;
     showBanner(`Benih Misi: ${getCrop(rw.seed).name}!`, 'HADIAH MISI', GRADES.misi.color, 'seedling'); setTimeout(sfxHarvest, 300);
-  } else showToast(`Misi diklaim: ${parts.join(', ')}`);
-  save(); updateHud(); missionSig = ''; renderMissions(); updateMissionBadge();
+  }
+}
+function selesaiKlaim() { sfxCoin(); setTimeout(sfxCoin, 140); save(); updateHud(); missionSig = ''; renderMissions(); updateMissionBadge(); }
+function claimMission(id) {
+  const m = misiAktif().find(x => x.id === id); if (!m || mClaimed(m) || !mDone(m)) return;
+  ambilHadiah(m);
+  const rw = m.rw, parts = [];
+  if (rw.c) parts.push(`+${nf(rw.c)} koin`); if (rw.d) parts.push(`+${rw.d} berlian`); if (rw.e) parts.push(`+${rw.e} esens`);
+  if (!rw.seed) showToast(`Misi diklaim: ${parts.join(', ')}`);
+  selesaiKlaim();
+}
+function claimAllMissions() {
+  const a = misiAktif().filter(m => mDone(m) && !mClaimed(m)); if (!a.length) return;
+  a.forEach(ambilHadiah); showToast(`${a.length} hadiah misi diklaim`, 'star'); selesaiKlaim();
 }
 function updateMissionBadge() {
   const n = readyCount(), el = $('missionCnt'); if (!el) return;
@@ -116,7 +164,7 @@ let mFirst = true, lastWeather = state.weather;
 setInterval(function () {
   try {
     if (state.weather === 'Badai Petir' && lastWeather !== 'Badai Petir') bump('storms'); lastWeather = state.weather;
-    const fresh = MISSIONS.filter(m => mDone(m) && !state.ext.notified[m.id]);
+    const aktif = misiAktif(), fresh = aktif.filter(m => mDone(m) && !state.ext.notified[m.id]);
     if (fresh.length) {
       fresh.forEach(m => state.ext.notified[m.id] = 1);
       if (mFirst && fresh.length > 1) showToast(`${fresh.length} misi siap diklaim!`, 'star');
@@ -124,7 +172,7 @@ setInterval(function () {
       sfxCoin(); saveExt();
     }
     mFirst = false; updateMissionBadge();
-    if ($('missionModal').classList.contains('open')) { const sig = MISSIONS.map(m => mProg(m) + (mClaimed(m) ? 'c' : '')).join(',') + missionTab; if (sig !== missionSig) { missionSig = sig; renderMissions(); } }
+    if ($('missionModal').classList.contains('open')) { const sig = aktif.map(m => mProg(m) + (mClaimed(m) ? 'c' : '')).join(',') + missionTab; if (sig !== missionSig) { missionSig = sig; renderMissions(); } }
   } catch (_) {}
 }, 500);
 $('btnMission').onclick = () => { missionSig = ''; renderMissions(); openModal('missionModal'); };

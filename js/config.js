@@ -32,7 +32,17 @@ const CROPS = [
   { id: 'naga', name: 'Buah Naga Api', dur: 43200, coin: 18170, exp: 1000, color: '#e0227a', cname: 'Magenta bersisik hijau', kg: 0.7, secret: true, grade: 'mythic' },
   { id: 'delima', name: 'Delima Surya', dur: 64800, coin: 26495, exp: 1329, color: '#c1121f', cname: 'Merah delima', kg: 0.4, secret: true, grade: 'mythic' },
   { id: 'persik', name: 'Persik Dewa', dur: 86400, coin: 34620, exp: 1625, color: '#ff9ab0', cname: 'Merah muda keemasan', kg: 0.3, secret: true, grade: 'dewa' },
-  { id: 'lotus', name: 'Teratai Langit', dur: 172800, coin: 65960, exp: 2640, color: '#ff8fc8', cname: 'Putih bersemu merah muda', kg: 0.2, secret: true, grade: 'dewa' }
+  { id: 'lotus', name: 'Teratai Langit', dur: 172800, coin: 65960, exp: 2640, color: '#ff8fc8', cname: 'Putih bersemu merah muda', kg: 0.2, secret: true, grade: 'dewa' },
+  /* tanaman tambahan: wajib di sini (sebelum load), kalau tidak isi tasnya hilang saat dimuat ulang */
+  { id: 'kangkung', name: 'Kangkung Embun', dur: 90, coin: 60, exp: 13, color: '#4f9a3f', cname: 'Hijau segar', kg: 0.2 },
+  { id: 'bawang', name: 'Bawang Ungu', dur: 480, coin: 275, exp: 43, color: '#9a4a8c', cname: 'Ungu', kg: 0.15 },
+  { id: 'pepaya', name: 'Pepaya Manis', dur: 1500, coin: 800, exp: 95, color: '#f08a2c', cname: 'Jingga', kg: 1.5 },
+  { id: 'rambutan', name: 'Rambutan Merah', dur: 5400, coin: 2625, exp: 233, color: '#d8283a', cname: 'Merah berambut', kg: 0.05, secret: true, grade: 'rahasia' },
+  { id: 'nangka', name: 'Nangka Emas', dur: 18000, coin: 8050, exp: 542, color: '#b9b43a', cname: 'Hijau keemasan', kg: 9, secret: true, grade: 'rahasia' },
+  { id: 'manggis', name: 'Manggis Ratu', dur: 25200, coin: 11005, exp: 686, color: '#5a1f52', cname: 'Ungu tua', kg: 0.12, secret: true, grade: 'legend' },
+  { id: 'salak', name: 'Salak Sisik Naga', dur: 50400, coin: 20970, exp: 1114, color: '#7a4a24', cname: 'Cokelat bersisik', kg: 0.1, secret: true, grade: 'mythic' },
+  { id: 'sawit', name: 'Sawit Sultan', dur: 86400, coin: 48470, exp: 1625, color: '#e8641e', cname: 'Merah jingga', kg: 25, secret: true, grade: 'dewa' },
+  { id: 'kelapa', name: 'Kelapa Dewata', dur: 129600, coin: 70670, exp: 2158, color: '#c9b23a', cname: 'Kuning gading', kg: 2, secret: true, grade: 'dewa' }
 ];
 /* tier 1 (paling umum) → 7 (paling langka). w = bobot RNG dasar. Bukan 0: semua tier tetap bisa muncul. */
 const MUTATIONS = [
@@ -52,7 +62,7 @@ const SIZES = [
   { id: 2, name: 'Raksasa', kg: 3.2, coin: 2.2, vis: 1.62, color: '#ffd24a' }
 ];
 const SIZE_VIS = SIZES.map(s => s.vis);
-const BAG_MAX = 150;
+const BAG_MAX = 200;   // slot tas; item langka (lihat bebasSlot) tidak dihitung
 const OLD_MUT = { emas: 'emas', safir: 'perak', zamrud: 'besi', rubi: 'blood', petir: 'neon' };
 
 const state = {
@@ -136,6 +146,26 @@ function itemBuff(it) { return it ? LutioCore.core_item_buff(mutIdx(it.mut), it.
 /* luck total dari 4 pilar: makin tinggi tier barang yang dipajang, makin besar peluang tier tinggi */
 function pillarLuck() { return state.display.reduce((a, id) => a + itemLuck(id != null ? itemOf(id) : null), 0); }
 function stageBuff() { return state.display.reduce((a, id) => a + itemBuff(id != null ? itemOf(id) : null), 0); }
+
+/* ---------- slot tas ----------
+   Bebas slot (dan tidak pernah dikeluarkan otomatis): mutasi Neon sampai Prismatic (tier 4-8),
+   serta semua hasil tanaman Rahasia, Legend, Mythic, dan Dewa. Aturannya dihitung di Rust. */
+const gradeKode = c => !c.secret ? 0 : c.grade === 'misi' ? 1 : 2;
+function bebasSlot(it) { const m = getMut(it.mut); return !!LutioCore.core_tas_kebal(m ? m.tier : 0, gradeKode(getCrop(it.crop))); }
+const slotTerpakai = () => state.bag.reduce((a, it) => a + (bebasSlot(it) ? 0 : 1), 0);
+/* dipanggil sebelum item baru masuk: item baru selalu diterima, yang keluar hanya item biasa terendah */
+function beriRuang(baru) {
+  if (bebasSlot(baru)) return;
+  while (slotTerpakai() >= BAG_MAX) {
+    let lo = null, r = Infinity;
+    state.bag.forEach(x => {
+      if (x.fav || state.display.includes(x.id) || bebasSlot(x)) return;
+      const v = itemRank(x); if (v < r) { r = v; lo = x; }
+    });
+    if (!lo) return;
+    state.bag.splice(state.bag.indexOf(lo), 1);
+  }
+}
 
 /* ---------- RNG mutasi / ukuran / rahasia ---------- */
 function mutChance(locId, weather, L) {

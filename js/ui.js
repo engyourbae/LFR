@@ -104,7 +104,7 @@ let bagFilter = 'all';
 function setBagFilter(f) { bagFilter = f; renderBag(); }
 function renderBag() {
   const list = sorted(bagFilter), tot = state.bag.reduce((a, b) => a + b.kg, 0);
-  let h = `<div class="sumbar"><span>${ic('bag', 16)} <b>${state.bag.length}</b>/${BAG_MAX} item</span><span>${ic('weight', 16)} ${fmtKg(tot)}</span><span>${ic('sparkle', 16)} ${state.bag.filter(i => i.mut).length} mutasi</span></div>` + tabsHTML(bagFilter, 'setBagFilter');
+  let h = `<div class="sumbar"><span>${ic('bag', 16)} <b>${slotTerpakai()}</b>/${BAG_MAX} slot</span><span>${ic('lock', 16)} ${state.bag.filter(bebasSlot).length} bebas slot</span><span>${ic('weight', 16)} ${fmtKg(tot)}</span><span>${ic('sparkle', 16)} ${state.bag.filter(i => i.mut).length} mutasi</span></div>` + tabsHTML(bagFilter, 'setBagFilter');
   if (!list.length) h += `<div class="empty">${state.bag.length ? 'Tidak ada item di kategori ini.' : 'Tas masih kosong. Tanam, siram, lalu panen dulu!'}</div>`;
   h += '<div class="bag-list">' + list.map(it => {
     const m = getMut(it.mut), c = getCrop(it.crop), pi = pillarOf(it.id);
@@ -112,7 +112,7 @@ function renderBag() {
     const warna = m ? `${dot(m.color)}${m.cname} <small>• warna asli ${dot(c.color)}${c.cname}</small>` : `${dot(c.color)}${c.cname}`;
     const ukuran = it.sz ? `${SIZES[it.sz].name} <small>(berat ×${SIZES[it.sz].kg})</small>` : 'Normal';
     return `<div class="bag-row${m ? ' m t' + m.tier : ''}${it.sz ? ' big' : ''}">${thumbHTML(it, 'item', 'md')}` +
-      `<div class="bi"><div class="bn">${itemName(it)} <span class="chip">${itemKind(it)}</span>${pi >= 0 ? `<span class="chip on">Pilar ${pi + 1}</span>` : ''}</div>` +
+      `<div class="bi"><div class="bn">${itemName(it)} <span class="chip">${itemKind(it)}</span>${bebasSlot(it) ? '<span class="chip on">Bebas slot</span>' : ''}${pi >= 0 ? `<span class="chip on">Pilar ${pi + 1}</span>` : ''}</div>` +
       `<div class="bd"><span>${ic('weight', 14)} Berat: <b>${fmtKg(it.kg)}</b></span><span>Status: ${status}</span><span>Warna: ${warna}</span><span>Ukuran: ${ukuran}</span></div></div>` +
       `<div class="ba"><button class="btn mini" onclick="quickDisplay(${it.id})">${pi >= 0 ? 'Lepas' : 'Pajang'}</button><button class="btn mini ghost" ${pi >= 0 ? 'disabled' : ''} onclick="dropItem(${it.id})">Buang</button></div></div>`;
   }).join('') + '</div>';
@@ -227,10 +227,7 @@ function harvestPlot(p, idx) {
   }
   if (m) { state.essence += 1; state.seen[m.id] = 1; }
   const it = makeItem(crop, m, sz);
-  if (state.bag.length >= BAG_MAX) { // tas penuh: buang item terendah yang tidak dipajang
-    let lo = null; state.bag.forEach(x => { if (pillarOf(x.id) < 0 && (!lo || itemRank(x) < itemRank(lo))) lo = x; });
-    if (lo) state.bag.splice(state.bag.indexOf(lo), 1);
-  }
+  beriRuang(it);
   state.bag.push(it);
   if (idx != null && slots[idx] && state.plotsByLoc[state.locId] === plotsOfLoc()) {
     const sp = plotPos(idx, getLoc().plots);

@@ -17,18 +17,12 @@
     const dia = list.reduce((a, it) => a + berlian(it), 0); state.diamonds += dia;
     sfxCoin(); save(); updateHud(); showToast(`${list.length} item terjual, +${fmtCoin(total)} koin${dia ? `, +${dia} berlian` : ''}`, 'coin');
   }
-  dropItem = id => { sell([id]); renderBag(); };
-
-  /* tas penuh: item favorit tidak boleh terbuang */
-  const _harvest = harvestPlot;
-  harvestPlot = function (p, idx) {
-    if (state.bag.length >= BAG_MAX) {
-      let lo = null; state.bag.forEach(x => { if (sellable(x) && (!lo || itemRank(x) < itemRank(lo))) lo = x; });
-      if (lo) state.bag.splice(state.bag.indexOf(lo), 1);
-    }
-    const favs = state.bag.filter(x => x.fav), out = _harvest(p, idx);
-    favs.forEach(f => { if (!state.bag.includes(f)) state.bag.push(f); });
-    return out;
+  /* item langka: jual satuan minta dua ketukan, supaya tidak terjual karena salah sentuh */
+  let yakin = 0, sampai = 0;
+  dropItem = id => {
+    const it = item(id);
+    if (sellable(it) && bebasSlot(it) && (yakin !== id || Date.now() > sampai)) { yakin = id; sampai = Date.now() + 4000; return showToast(`${itemName(it)} item langka. Tekan Jual lagi untuk menjual`); }
+    yakin = 0; sell([id]); renderBag();
   };
 
   const _render = renderBag;
@@ -78,7 +72,8 @@
     else if (act === 'cancel') stop();
     else if (act === 'all') {
       armed = false;
-      $('bagBody').querySelectorAll('.bag-row').forEach(r => { const it = item(rowId(r)); if ((!onlyFav || it.fav) && (mode === 'love' || sellable(it))) picked.add(it.id); });
+      $('bagBody').querySelectorAll('.bag-row').forEach(r => { const it = item(rowId(r)); if ((!onlyFav || it.fav) && (mode === 'love' || (sellable(it) && !bebasSlot(it)))) picked.add(it.id); });
+      if (mode === 'sell') showToast('Item langka tidak ikut terpilih. Ketuk satu per satu bila ingin dijual');
     } else if (act === 'go') {
       if (mode === 'sell') { if (!armed) { armed = true; return paint(); } sell([...picked]); }
       else { const list = [...picked].map(item).filter(Boolean), v = list.every(x => x.fav) ? 0 : 1; list.forEach(x => x.fav = v); save(); }

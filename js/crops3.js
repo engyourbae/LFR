@@ -1,15 +1,6 @@
 /* Tanaman tambahan (semua tier). Data + model 3D sederhana agar ringan. */
 (function () {
-  CROPS.push(
-  { id: 'kangkung', name: 'Kangkung Embun', dur: 90, coin: 60, exp: 13, color: '#4f9a3f', cname: 'Hijau segar', kg: 0.2 },
-  { id: 'bawang', name: 'Bawang Ungu', dur: 480, coin: 275, exp: 43, color: '#9a4a8c', cname: 'Ungu', kg: 0.15 },
-  { id: 'pepaya', name: 'Pepaya Manis', dur: 1500, coin: 800, exp: 95, color: '#f08a2c', cname: 'Jingga', kg: 1.5 },
-  { id: 'rambutan', name: 'Rambutan Merah', dur: 5400, coin: 2625, exp: 233, color: '#d8283a', cname: 'Merah berambut', kg: 0.05, secret: true, grade: 'rahasia' },
-  { id: 'nangka', name: 'Nangka Emas', dur: 18000, coin: 8050, exp: 542, color: '#b9b43a', cname: 'Hijau keemasan', kg: 9, secret: true, grade: 'rahasia' },
-  { id: 'manggis', name: 'Manggis Ratu', dur: 25200, coin: 11005, exp: 686, color: '#5a1f52', cname: 'Ungu tua', kg: 0.12, secret: true, grade: 'legend' },
-  { id: 'salak', name: 'Salak Sisik Naga', dur: 50400, coin: 20970, exp: 1114, color: '#7a4a24', cname: 'Cokelat bersisik', kg: 0.1, secret: true, grade: 'mythic' },
-  { id: 'sawit', name: 'Sawit Sultan', dur: 86400, coin: 48470, exp: 1625, color: '#e8641e', cname: 'Merah jingga', kg: 25, secret: true, grade: 'dewa' },
-  { id: 'kelapa', name: 'Kelapa Dewata', dur: 129600, coin: 70670, exp: 2158, color: '#c9b23a', cname: 'Kuning gading', kg: 2, secret: true, grade: 'dewa' });
+  /* data tanamannya ada di config.js, supaya sudah terdaftar saat simpanan dibaca */
   const grup = () => ({ leaves: new T.Group(), fruit: new T.Group() });
   const batang = (p, t, r) => p.leaves.add(cyl(r, r * 0.75, t, M('#7a5534'), 0, t / 2, 0, 7));
   const tajuk = (p, y, n, w, h, angkat) => rosette(p.leaves, n, w, h, '#2a6a2c', '#63ad4a', 0.2, 0.45, leafMat(), y, angkat, 1);

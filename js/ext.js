@@ -34,7 +34,7 @@ const stat = key => state.ext.stats[key] || 0;
     const cid = p.cropId, mid = p.mutation, sz = p.sizeTier || 0, c0 = state.coins;
     _harv(p, idx);
     if (!cid) return;
-    bump('harvested'); if (mid) { bump('mutHarv'); bump('mut_' + mid); }
+    bump('harvested'); bump('crop_' + cid); if (mid) { bump('mutHarv'); bump('mut_' + mid); }
     if (sz >= 1) bump('bigHarv'); if (sz === 2) bump('giantHarv');
     const gain = state.coins - c0; if (gain > 0) bump('earned', gain);
   };
