@@ -20,13 +20,13 @@
   <meta name="application-name" content="Luti'O Farmstead" />
   <meta name="generator" content="Luti'O Farmstead" />
   <meta name="category" content="games" />
-  <link rel="canonical" href="https://engyourbae.github.io/LF/" />
+  <link rel="canonical" href="https://engyourbae.github.io/LFR/" />
   <!-- gambar pratinjau untuk WhatsApp / Google / penyimak lain yang tidak membaca og:image -->
   <meta itemprop="name" content="Luti'O Farmstead" />
-  <meta itemprop="image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
-  <link rel="image_src" href="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
-  <link rel="alternate" hreflang="id" href="https://engyourbae.github.io/LF/" />
-  <link rel="alternate" hreflang="x-default" href="https://engyourbae.github.io/LF/" />
+  <meta itemprop="image" content="https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2" />
+  <link rel="image_src" href="https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2" />
+  <link rel="alternate" hreflang="id" href="https://engyourbae.github.io/LFR/" />
+  <link rel="alternate" hreflang="x-default" href="https://engyourbae.github.io/LFR/" />
 
   <!-- ===== Tampilan perangkat: layar penuh & landscape otomatis ===== -->
   <meta name="theme-color" content="#16301f" />
@@ -57,9 +57,9 @@
   <meta property="og:site_name" content="Luti'O Farmstead" />
   <meta property="og:title" content="Luti'O Farmstead | Berkebun 3D, Mutasi Langka &amp; Awan Petir" />
   <meta property="og:description" content="Tanam, siram, panen. Awan datang menyambar tanamanmu dengan petir sesuai warna tier mutasinya. Gratis, offline, langsung dari browser." />
-  <meta property="og:url" content="https://engyourbae.github.io/LF/" />
-  <meta property="og:image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
-  <meta property="og:image:secure_url" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <meta property="og:url" content="https://engyourbae.github.io/LFR/" />
+  <meta property="og:image" content="https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2" />
+  <meta property="og:image:secure_url" content="https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -71,9 +71,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Luti'O Farmstead | Game Berkebun 3D Offline" />
   <meta name="twitter:description" content="Tanam, panen, mutasi 7 tier, dan saksikan awan petir menyambar tanamanmu. Gratis dan bisa offline." />
-  <meta name="twitter:image" content="https://engyourbae.github.io/LF/assets/og-image.jpg?v=2" />
+  <meta name="twitter:image" content="https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2" />
   <meta name="twitter:image:alt" content="Kebun 3D Luti'O Farmstead dengan sayur mutasi bercahaya" />
-  <meta name="twitter:url" content="https://engyourbae.github.io/LF/" />
+  <meta name="twitter:url" content="https://engyourbae.github.io/LFR/" />
   <meta name="twitter:creator" content="@engyourbae" />
 
   <!-- ===== Data terstruktur (rich result Google) ===== -->
@@ -83,9 +83,9 @@
     "@type": "VideoGame",
     "name": "Luti'O Farmstead",
     "alternateName": "LF",
-    "url": "https://engyourbae.github.io/LF/",
+    "url": "https://engyourbae.github.io/LFR/",
     "description": "Game berkebun 3D di browser: tanam sayur dan buah, mutasi langka 7 tier dengan petir berwarna, anjing penjaga Bobi, altar pameran dengan 4 pilar buff, dan cuaca dinamis. Bisa dimainkan offline.",
-    "image": "https://engyourbae.github.io/LF/assets/og-image.jpg?v=2",
+    "image": "https://engyourbae.github.io/LFR/assets/og-image.jpg?v=2",
     "genre": ["Simulation", "Farming", "Casual"],
     "applicationCategory": "GameApplication",
     "gamePlatform": "Web Browser",
@@ -115,6 +115,7 @@
   <link rel="stylesheet" href="./css/v19.css" />
   <link rel="stylesheet" href="./css/muat.css" />
   <link rel="stylesheet" href="./css/v20.css" />
+  <link rel="stylesheet" href="./css/v21.css" />
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -216,9 +217,12 @@
   </div>
 
   <div id="loading">
+    <span id="muatVer"></span><h1 class="judul">Luti'O Farmstead</h1>
+    <i class="awan"></i><i class="awan a2"></i><i class="bukit"></i><i class="bukit b2"></i>
     <div class="pemandangan" aria-hidden="true"><i class="surya"></i><i class="tetes"></i><i class="tetes t2"></i>
       <div class="tunas"><b></b><em></em><em class="kanan"></em><u></u></div><div class="pot"></div></div>
     <div class="jalur"><span id="muatIsi"></span></div>
+    <div id="muatPersen">0%</div>
     <div id="muatTeks" role="status">Menyiapkan kebun…</div>
     <div id="muatTips"></div>
   </div>
