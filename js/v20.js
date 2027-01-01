@@ -48,7 +48,20 @@
   let tunda = 0;
   tbl.querySelector('.ya').onclick = e => { save(); e.target.textContent = 'Memuat update…'; e.target.disabled = true; location.reload(); };
   tbl.querySelector('.nanti').onclick = () => { tbl.className = ''; tunda = Date.now() + 600000; };
+  /* kabar setelah update terpasang diam-diam (game dibuka setelah repositori berubah) */
+  (function kabar() {
+    if (document.getElementById('loading')) return setTimeout(kabar, 1000);
+    const v = String(self.LF_CACHE).replace('lutio-rust-', '');
+    if (localStorage.getItem('lf_versi') === v) return;
+    if (state.level > 1) {
+      const k = document.createElement('div'); k.id = 'updatePop'; k.className = 'on';
+      k.innerHTML = `<div><h3>Game diperbarui ke ${v}</h3><p>Progres kebunmu tetap tersimpan.</p><button class="ya">Oke</button></div>`;
+      k.querySelector('button').onclick = () => k.remove(); document.body.appendChild(k);
+    }
+    localStorage.setItem('lf_versi', v);
+  })();
   async function cek() {
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
     if (document.hidden || !navigator.onLine) return;
     try {
       const t = await (await fetch('./js/aset.js?cek=' + Date.now(), { cache: 'no-store' })).text();

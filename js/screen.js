@@ -5,11 +5,28 @@
 (function () {
   const root = document.documentElement;
   const standalone = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone;
+  /* Bar HP / panel notifikasi muncul: viewport menyusut sedikit. Dalam layar penuh, ukuran game
+     dan jarak aman ditahan di ukuran penuh, sehingga bar hanya menimpa tepi, tidak mendorong. */
+  let penuh = !!standalone;
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  root.appendChild(probe);
+  const maks = {};
+  function ukuran() {
+    const w = innerWidth, h = innerHeight, k = w > h ? 'l' : 'p', m = maks[k];
+    if (document.fullscreenElement || document.webkitFullscreenElement) penuh = true;
+    if (coarse && penuh && m && w <= m.w && h <= m.h && w >= m.w * 0.82 && h >= m.h * 0.82) return m;
+    const s = getComputedStyle(probe);
+    return (maks[k] = { w, h, t: s.paddingTop, r: s.paddingRight, b: s.paddingBottom, l: s.paddingLeft });
+  }
   function fit() {
-    const fl = FLmode();
+    const fl = FLmode(), u = ukuran();
+    window.KUNCI = u;
+    root.classList.toggle('kunci', coarse && !fl);
+    ['t', 'r', 'b', 'l'].forEach(x => root.style.setProperty('--sa' + x, u[x]));
     root.classList.toggle('fl', fl);
-    root.style.setProperty('--FW', (fl ? innerHeight : innerWidth) + 'px');
-    root.style.setProperty('--FH', (fl ? innerWidth : innerHeight) + 'px');
+    root.style.setProperty('--FW', (fl ? u.h : u.w) + 'px');
+    root.style.setProperty('--FH', (fl ? u.w : u.h) + 'px');
     if (typeof resize === 'function') resize();
   }
   async function enter() {

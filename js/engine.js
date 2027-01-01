@@ -18,7 +18,7 @@ function FLmode() { return coarse && window.innerHeight > window.innerWidth; }
 let tinggiTetap = 0, lebarTetap = 0;
 // bar sistem muncul sebentar: jangan ubah ukuran gambar (lebar sama, tinggi menyusut sedikit)
 function tinggiLayar() { const w = window.innerWidth, h = window.innerHeight; if (w !== lebarTetap || h > tinggiTetap || h < tinggiTetap * 0.8) { lebarTetap = w; tinggiTetap = h; } return tinggiTetap; }
-function viewSize() { return FLmode() ? { W: window.innerHeight, H: window.innerWidth, fl: true } : { W: window.innerWidth, H: coarse ? tinggiLayar() : window.innerHeight, fl: false }; }
+function viewSize() { const u = window.KUNCI; return FLmode() ? { W: u ? u.h : window.innerHeight, H: u ? u.w : window.innerWidth, fl: true } : { W: u ? u.w : window.innerWidth, H: u ? u.h : coarse ? tinggiLayar() : window.innerHeight, fl: false }; }
 function resize() {
   const vs = viewSize(), W = vs.W, H = vs.H, asp = W / H;
   renderer.setSize(W, H, false);
