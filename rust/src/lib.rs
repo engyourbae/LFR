@@ -334,3 +334,30 @@ pub extern "C" fn core_air_y(p: f64) -> f64 {
 pub extern "C" fn core_peluang(bobot: f64, total: f64, peluang_mutasi: f64) -> f64 {
     if total <= 0.0 { 0.0 } else { 100.0 * peluang_mutasi * bobot / total }
 }
+
+// ---------- Bobi, jual mutasi, panen bertahap, kartu pamer ----------
+/// Hama baru diburu setelah 2,5 detik berada di kebun.
+#[no_mangle] pub extern "C" fn core_bobi_incar(lama: f64) -> u32 { (lama >= 2.5) as u32 }
+/// Berlian saat menjual hasil mutasi tier tinggi.
+#[no_mangle] pub extern "C" fn core_berlian(tier: u32) -> u32 { match tier { 5 => 1, 6 => 2, t if t >= 7 => 4, _ => 0 } }
+/// Petak per gelombang panen massal.
+#[no_mangle] pub extern "C" fn core_panen_batch(sisa: u32) -> u32 { ((sisa + 29) / 30).max(1) }
+
+const N_PARTIKEL: usize = 90;
+static mut PARTIKEL: [f32; N_PARTIKEL * 3] = [0.0; N_PARTIKEL * 3];
+/// Posisi partikel yang berputar naik mengelilingi tanaman di kartu.
+#[no_mangle] pub extern "C" fn core_kartu_partikel(t: f64, r: f64, tinggi: f64) -> *const f32 {
+    unsafe {
+        let buf = &mut *std::ptr::addr_of_mut!(PARTIKEL);
+        for (i, p) in buf.chunks_exact_mut(3).enumerate() {
+            let k = i as f64 / N_PARTIKEL as f64;
+            let naik = (k * 7.0 + t * 0.12).fract();
+            let a = k * 97.0 + t * (0.35 + k * 0.4);
+            let jari = r * (0.65 + 0.35 * (k * 41.0).sin().abs());
+            p[0] = (a.cos() * jari) as f32;
+            p[1] = (naik * tinggi) as f32;
+            p[2] = (a.sin() * jari) as f32;
+        }
+        buf.as_ptr()
+    }
+}
