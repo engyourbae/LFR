@@ -158,3 +158,7 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - Tas 200 slot. Mutasi Neon-Prismatic dan tanaman Rahasia/Legend/Mythic/Dewa bebas slot, tidak dikeluarkan otomatis, tidak ikut "pilih Semua" saat jual.
 - Perbaikan: 9 tanaman tambahan (termasuk bijinya yang terbuka) hilang dari tas saat dimuat ulang.
 - Misi bertingkat tanpa batas + Klaim semua. Aturan slot dan misi di Rust; WASM dibangun ulang. cache v40.
+
+## Tahap 17
+- Tas penuh: item biasa terendah dijual otomatis jadi koin (harga sama dengan jual manual). Item langka tetap aman.
+- Daftar misi dihitung sekali per detik. cache v41.
