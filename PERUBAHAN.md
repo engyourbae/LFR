@@ -162,3 +162,6 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 ## Tahap 17
 - Tas penuh: item biasa terendah dijual otomatis jadi koin (harga sama dengan jual manual). Item langka tetap aman.
 - Daftar misi dihitung sekali per detik. cache v41.
+
+## Tahap 18
+- Saat bar HP/notifikasi muncul di layar penuh, game tidak lagi turun: posisinya ditahan, bar hanya menimpa bagian atas. cache v42.
