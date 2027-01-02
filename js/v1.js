@@ -277,14 +277,7 @@
       pending.forEach(im => io.observe(im));
     } else pending.forEach(enq);
   };
-  /* siapkan gambar saat game menganggur / layar pindah dunia, supaya menu terbuka instan */
-  setInterval(() => {
-    if (document.hidden || modalOpen || busy || performance.now() - lastAct < 2500 || typeof iconURL !== 'function') return;
-    const todo = [];
-    CROPS.filter(isCropOpen).forEach(c => todo.push([c.id, null, 0, 'plant']));
-    state.bag.forEach(it => todo.push([it.crop, it.mut || null, it.sz || 0, 'item']));
-    for (const [c, m, s, mode] of todo) { if (iconCache[[c, m || '-', mode === 'plant' ? 0 : s, mode].join('|')] === undefined) { iconURL(c, m, s, mode); break; } }
-  }, 450);
+  /* gambar tas hanya dibuat saat terlihat (IntersectionObserver di atas), tanpa penyiapan di latar */
 
   /* ====================================================================== 8. RNG BENIH ====================================================================== */
   /* sebelumnya: rahasia 1.5% / legend 0.5% / mythic 0.15% / dewa 0.04% per panen (terlalu seret). Sekarang masih langka, tapi pasti bisa didapat. */
