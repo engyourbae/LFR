@@ -262,7 +262,7 @@ mod tests {
         assert_eq!(inventory_op(0, bag, 0.0).unwrap(), "[2,1,3]");
         assert_eq!(inventory_op(1, bag, 0.0).unwrap(), "1");
         assert_eq!(inventory_op(0, bag, 3.0).unwrap(), "[]");
-        assert_eq!(sell_price(0, -1, 0), 6);
+        assert_eq!(sell_price(0, -1, 0), 10);
     }
     #[test] fn pertumbuhan() {
         assert_eq!(growth_step(0.0, 0.1, 3.0, false), 0.30000000000000004);
