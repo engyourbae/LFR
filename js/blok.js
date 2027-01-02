@@ -10,19 +10,19 @@ window.bukaBlok = function () {
   try { rekor = +localStorage.getItem('lf_blok_rekor') || 0; } catch (e) {}
   const el = document.createElement('div'); el.id = 'blok';
   el.innerHTML = `<style>#blok{position:fixed;inset:0;z-index:9999;background:radial-gradient(#3d6b3a,#1b2f1c);color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;font-weight:800;touch-action:none;user-select:none;overflow:hidden}
-  #blok .papan{width:min(92vh,56vw);aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:3px;padding:6px;border-radius:14px;background:#122214;box-shadow:0 8px 0 #0a150c}
-  #blok .s{border-radius:7px;background:#21391f}
-  #blok .b{background:var(--p) center/165% no-repeat,var(--w);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 4px 0 0 rgba(255,255,255,.22),inset -4px 0 0 rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.34)}
-  #blok .hantu{opacity:.55}#blok .akan{filter:brightness(1.5)}
-  #blok .sisi{display:flex;flex-direction:column;align-items:center;gap:6px;width:170px}
-  #blok .kartu{display:grid;grid-template:repeat(4,22px)/repeat(4,22px);gap:2px;padding:6px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
-  #blok button{font:inherit;padding:8px 22px;border:0;border-radius:99px;background:#ffd24a;color:#3a2a00}
-  #blok .kata{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:46px;color:#ffe55c;text-shadow:0 4px 0 #a3420a;pointer-events:none}
-  #blok .serpih{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none}
-  #blok .kalah{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-size:24px}</style>
-  <div class="papan"></div><div class="sisi"><div class="nilai"></div><div class="baki"></div><button data-x>Tutup</button></div>`;
+  #blok .bp-papan{width:min(90vh,56vw);flex:none;box-sizing:border-box;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:3px;padding:6px;border-radius:14px;background:#122214;box-shadow:0 8px 0 #0a150c}
+  #blok .bp-s{border-radius:7px;background:#21391f}
+  #blok .bp-b{background:var(--p) center/165% no-repeat,var(--w);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 4px 0 0 rgba(255,255,255,.22),inset -4px 0 0 rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.34)}
+  #blok .bp-hantu{opacity:.85}#blok .bp-tolak{opacity:.35}#blok .bp-akan{filter:brightness(1.5)}
+  #blok .bp-sisi{display:flex;flex-direction:column;align-items:center;gap:1.5vh;width:170px;max-height:100%}
+  #blok .bp-kartu{display:grid;grid-template:repeat(4,3.8vh)/repeat(4,3.8vh);gap:2px;padding:1.2vh 14px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
+  #blok button{font:inherit;padding:1.5vh 22px;border:0;border-radius:99px;background:#ffd24a;color:#3a2a00}
+  #blok .bp-kata{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:46px;color:#ffe55c;text-shadow:0 4px 0 #a3420a;pointer-events:none}
+  #blok .bp-serpih{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none}
+  #blok .bp-kalah{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-size:24px}</style>
+  <div class="bp-papan"></div><div class="bp-sisi"><div class="bp-nilai"></div><div class="bp-baki"></div><button data-x>Tutup</button></div>`;
   document.body.appendChild(el);
-  const papan = el.querySelector('.papan'), baki = el.querySelector('.baki');
+  const papan = el.querySelector('.bp-papan'), baki = el.querySelector('.bp-baki');
   const sel = Array.from({ length: N * N }, () => papan.appendChild(document.createElement('div')));
   let ac = null;
   function nada(f, t, d, jenis, ke) {
@@ -35,34 +35,38 @@ window.bukaBlok = function () {
     } catch (e) {}
   }
   const cat = (d, v, cls) => { d.className = cls; if (v >= 0) { d.style.setProperty('--w', WARNA[v]); d.style.setProperty('--p', pic[v] ? `url(${pic[v]})` : 'none'); } };
-  const lukis = () => sel.forEach((d, i) => cat(d, grid[i], grid[i] < 0 ? 's' : 's b'));
+  const lukis = () => sel.forEach((d, i) => cat(d, grid[i], grid[i] < 0 ? 'bp-s' : 'bp-s bp-b'));
   const muat = (b, r, c) => b.every(([y, x]) => r + y >= 0 && r + y < N && c + x >= 0 && c + x < N && grid[(r + y) * N + c + x] < 0);
   const garisPenuh = (g) => { const h = []; for (let a = 0; a < N; a++) for (const l of [[...Array(N).keys()].map(k => a * N + k), [...Array(N).keys()].map(k => k * N + a)]) if (l.every(i => g[i] >= 0)) h.push(l); return h; };
   function info() {
-    el.querySelector('.nilai').innerHTML = `<div style="font-size:30px">${skor}</div><div style="opacity:.7">Rekor ${rekor}</div>`;
-    baki.innerHTML = tangan.map((t, i) => `<div class="kartu" data-t="${i}">${t ? t.b.map(([y, x]) => `<i class="b" style="grid-area:${y + 1}/${x + 1};border-radius:5px;--w:${WARNA[t.v]};--p:url(${pic[t.v]})"></i>`).join('') : ''}</div>`).join('');
+    el.querySelector('.bp-nilai').innerHTML = `<div style="font-size:7vh;line-height:1.1;text-align:center">${skor}</div><div style="opacity:.7">Rekor ${rekor}</div>`;
+    baki.innerHTML = tangan.map((t, i) => `<div class="bp-kartu" data-t="${i}">${t ? t.b.map(([y, x]) => `<i class="bp-b" style="grid-area:${y + 1}/${x + 1};border-radius:5px;--w:${WARNA[t.v]};--p:url(${pic[t.v]})"></i>`).join('') : ''}</div>`).join('');
   }
   const isi = () => { tangan = [0, 1, 2].map(() => ({ b: BENTUK[Math.random() * BENTUK.length | 0], v: Math.random() * pic.length | 0 })); };
   function mulai() { grid = Array(N * N).fill(-1); skor = 0; runtun = 0; isi(); lukis(); info(); }
+  let pos = null;   // posisi bayangan terakhir
   function arah(e) {
-    lukis(); sasar = null;
-    const t = tangan[seret], d = document.elementFromPoint(e.clientX, e.clientY - 55), i = sel.indexOf(d); if (!t || i < 0) return;
-    const r = (i / N | 0) - (Math.max(...t.b.map(p => p[0])) >> 1), c = i % N - (Math.max(...t.b.map(p => p[1])) >> 1);
-    if (!muat(t.b, r, c)) return;
-    sasar = [r, c]; const coba = grid.slice();
-    t.b.forEach(([y, x]) => { const k = (r + y) * N + c + x; coba[k] = t.v; cat(sel[k], t.v, 's b hantu'); });
-    if (garisPenuh(coba).length) sel.forEach((d, k) => { if (coba[k] >= 0) d.classList.add('akan'); });
+    const t = tangan[seret], d = document.elementFromPoint(e.clientX, e.clientY - 35); if (!t || d === papan) return;   // celah antar petak: biarkan
+    const i = sel.indexOf(d), h = Math.max(...t.b.map(p => p[0])) + 1, w = Math.max(...t.b.map(p => p[1])) + 1;
+    if (i >= 0) pos = [Math.max(0, Math.min(N - h, (i / N | 0) - (h - 1 >> 1))), Math.max(0, Math.min(N - w, i % N - (w - 1 >> 1)))];
+    lukis(); sasar = null; if (!pos) return;
+    const [r, c] = pos, bisa = i >= 0 && muat(t.b, r, c), coba = grid.slice();
+    // tidak bisa ditaruh: balok tetap terlihat, hanya transparan
+    t.b.forEach(([y, x]) => { const k = (r + y) * N + c + x; coba[k] = t.v; cat(sel[k], t.v, 'bp-s bp-b ' + (bisa ? 'bp-hantu' : 'bp-tolak')); });
+    if (!bisa) return;
+    sasar = pos;
+    if (garisPenuh(coba).length) sel.forEach((q, k) => { if (coba[k] >= 0) q.classList.add('bp-akan'); });
   }
   function pecah(k, tunda) {
     const q = sel[k].getBoundingClientRect(), w = WARNA[grid[k]];
     sel[k].animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.25)', filter: 'brightness(2.5)' }, { transform: 'scale(0) rotate(90deg)' }], { duration: 320, delay: tunda, fill: 'backwards' });
     for (let n = 0; n < 2; n++) {
-      const s = document.createElement('i'); s.className = 'serpih'; s.style.cssText = `left:${q.x + q.width / 2}px;top:${q.y + q.height / 2}px;background:${w}`; el.appendChild(s);
+      const s = document.createElement('i'); s.className = 'bp-serpih'; s.style.cssText = `left:${q.x + q.width / 2}px;top:${q.y + q.height / 2}px;background:${w}`; el.appendChild(s);
       s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${rand(-60, 60)}px,${rand(-40, 80)}px) rotate(220deg)`, opacity: 0 }], { duration: 550, delay: tunda + 100, fill: 'both' }).onfinish = () => s.remove();
     }
   }
   function seru(teks) {
-    const d = document.createElement('div'); d.className = 'kata'; d.textContent = teks; el.appendChild(d);
+    const d = document.createElement('div'); d.className = 'bp-kata'; d.textContent = teks; el.appendChild(d);
     d.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.3 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-50px)', opacity: 0 }], 1100).onfinish = () => d.remove();
   }
   function taruh() {
@@ -88,15 +92,15 @@ window.bukaBlok = function () {
     info();
     const bisa = tangan.some(p => p && grid.some((_, i) => muat(p.b, i / N | 0, i % N)));
     if (!bisa) setTimeout(() => {
-      const d = document.createElement('div'); d.className = 'kalah'; d.innerHTML = `<div>Kalah, ruang habis</div><div>Skor ${skor}</div><button data-u>Main lagi</button>`; el.appendChild(d);
+      const d = document.createElement('div'); d.className = 'bp-kalah'; d.innerHTML = `<div>Kalah, ruang habis</div><div>Skor ${skor}</div><button data-u>Main lagi</button>`; el.appendChild(d);
       [392, 311, 233].forEach((f, i) => nada(f, i * 0.18, 0.3));
     }, 700);
   }
   el.onclick = e => {
     if (e.target.dataset.x !== undefined) { renderer.render = asli; if (ac) ac.close(); el.remove(); updateHud(); }
-    else if (e.target.dataset.u !== undefined) { el.querySelector('.kalah').remove(); mulai(); }
+    else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
-  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(440, 0, 0.06); };
+  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(440, 0, 0.06); };
   el.onpointermove = e => { if (seret >= 0) arah(e); };
   el.onpointerup = el.onpointercancel = e => { if (seret < 0) return; if (e.type === 'pointerup') arah(e); if (sasar && e.type === 'pointerup') taruh(); else { lukis(); info(); } seret = -1; sasar = null; };
   mulai();
