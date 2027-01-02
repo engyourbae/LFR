@@ -162,6 +162,7 @@ function updateMissionBadge(aktif) {
 /* pemantau ringan: misi baru selesai, badai, lencana */
 let mFirst = true, lastWeather = state.weather;
 setInterval(function () {
+  if (document.body.classList.contains('bp-main')) return;
   try {
     if (state.weather === 'Badai Petir' && lastWeather !== 'Badai Petir') bump('storms'); lastWeather = state.weather;
     const aktif = misiAktif(), fresh = aktif.filter(m => mDone(m) && !state.ext.notified[m.id]);

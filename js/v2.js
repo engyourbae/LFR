@@ -37,7 +37,7 @@
     return MUTATIONS[0].id;
   }
   setInterval(() => {
-    if (document.hidden || document.body.classList.contains('menu-open') || pendingStrikes.some(s => s.grant)) return;
+    if (document.hidden || document.body.classList.contains('bp-main') || document.body.classList.contains('menu-open') || pendingStrikes.some(s => s.grant)) return;
     if (Math.random() >= (CHANCE[state.weather] || 0.08)) return;
     const plots = plotsOfLoc(), n = getLoc().plots, ripe = [];
     plots.forEach((p, i) => { if (i < n && p.unlocked && p.cropId && !p.mutation && p.growth >= getCrop(p.cropId).dur) ripe.push(i); });

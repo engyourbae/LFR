@@ -8,6 +8,13 @@ window.bukaBlok = function () {
   /* kebun berhenti total (loop game + gambar latar); hanya pertumbuhan tanaman yang dihitung tiap detik */
   window.KARTU_AKTIF = true; document.body.classList.add('bp-main');
   let lalu = Date.now(); const hitung = () => { const kini = Date.now(); updateGrowth((kini - lalu) / 1000); lalu = kini; }, jam = setInterval(hitung, 1000);
+  // suara alam dimatikan; hanya musik yang lanjut. updateAudio memulihkannya saat Block Blast ditutup
+  if (AU.ctx) {
+    const kini = AU.ctx.currentTime;
+    [AU.rainG, AU.windG, AU.cricG].forEach(n => { n.gain.cancelScheduledValues(kini); n.gain.setTargetAtTime(0, kini, 0.08); });
+    AU.music.gain.setTargetAtTime(0.5, kini, 0.3);
+  }
+  const musik = setInterval(() => { if (!document.hidden) mainMusik(0.25); }, 250);
   let grid, tangan, skor, runtun, garis = 0, seret = -1, sasar = null, rekor = 0;
   try { rekor = +localStorage.getItem('lf_blok_rekor') || 0; } catch (e) {}
   const el = document.createElement('div'); el.id = 'blok';
@@ -161,7 +168,7 @@ window.bukaBlok = function () {
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { clearInterval(jam); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; clearTimeout(tidur); el.remove(); updateHud(); }
+    if (e.target.dataset.x !== undefined) { clearInterval(jam); clearInterval(musik); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; clearTimeout(tidur); el.remove(); updateHud(); }
     else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
   el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(660, 0, 0.07, 0.08); pegang(e); };

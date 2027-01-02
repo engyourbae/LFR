@@ -174,6 +174,7 @@ function buySeed(id, k) {
 })();
 setInterval(function () {
   try {
+    if (document.body.classList.contains('bp-main')) return;
     grantSecretSeeds();
     if ($('shopModal').classList.contains('open')) { const sig = Math.floor(state.coins) + '|' + state.diamonds + '|' + JSON.stringify(state.ext.seeds) + shopTab; if (sig !== shopSig) { shopSig = sig; renderShop(); } }
   } catch (_) {}

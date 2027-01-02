@@ -119,6 +119,11 @@ function updateAudio(dt) {
     AU.birdT = rand(3, 9);
     if (AU.night < 0.4 && AU.rain < 0.15) sfxChirp();
   }
+  mainMusik(dt);
+}
+// musik dipisah agar tetap bisa berjalan saat kebun dijeda (Block Blast)
+function mainMusik(dt) {
+  if (!AU.ctx) return;
   AU.musicT -= dt;
   if (AU.musicT <= 0 && state.bgmOn) {   // lofi pelan: akor lembut + sedikit melodi
     AU.musicT = 4.8;
