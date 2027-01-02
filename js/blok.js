@@ -24,7 +24,7 @@ async function transisi(nama, ket, isi) {
 }
 window.bukaBlok = function () {
   if (document.getElementById('blok')) return;
-  transisi('Blok Panen', 'Memuat permainan…', async () => { buatBlok(); await tunggu(400); await bingkai(); });
+  transisi('Blok Panen', 'Menyiapkan dunia…', async () => { buatBlok(); await tunggu(400); await bingkai(); });
 };
 /* lepas gambar kebun dari GPU selama Block Blast */
 function lepasKebun() {
@@ -42,6 +42,16 @@ async function siapkanKebun() {
     await bingkai(); const kini = performance.now(); lancar = kini - lalu < 50 ? lancar + 1 : 0; lalu = kini;
   }
 }
+/* Blok Panen tampil di daftar peta, seperti kebun lain */
+const _rail = renderLocRail;
+renderLocRail = function () {
+  _rail();
+  const b = document.createElement('button'); b.className = 'loc-btn'; b.id = 'petaBlok';
+  b.innerHTML = 'Blok Panen<small>susun balok 8x8</small>';
+  b.onclick = () => { ensureAudio(); window.bukaBlok(); };
+  document.getElementById('locRail').appendChild(b);
+};
+renderLocRail();
 function buatBlok() {
   if (document.getElementById('blok')) return;
   const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
@@ -73,7 +83,7 @@ function buatBlok() {
   #blok .bp-kata{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:46px;color:#ffe55c;text-shadow:0 4px 0 #a3420a;pointer-events:none}
   #blok .bp-serpih{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none}
   #blok .bp-kalah{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-size:24px}</style>
-  <div class="bp-papan"></div><div class="bp-sisi"><div class="bp-nilai"></div><div class="bp-baki"></div><button data-x>Tutup</button></div>`;
+  <div class="bp-papan"></div><div class="bp-sisi"><div class="bp-nilai"></div><div class="bp-baki"></div><button data-x>Kembali ke kebun</button></div>`;
   document.body.appendChild(el);
   const papan = el.querySelector('.bp-papan'), baki = el.querySelector('.bp-baki');
   const sel = Array.from({ length: N * N }, () => papan.appendChild(document.createElement('div')));
@@ -210,7 +220,7 @@ function buatBlok() {
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) transisi('Kebun', 'Menyiapkan dunia…', async () => {
+    if (e.target.dataset.x !== undefined) transisi(getLoc().name, 'Menyiapkan dunia…', async () => {
       clearInterval(jam); clearInterval(musik); hitung(); if (keluar) keluar.disconnect(); keluar = null; el.remove();
       window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); updateHud();
       await siapkanKebun();
