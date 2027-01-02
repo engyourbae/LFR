@@ -42,7 +42,11 @@ const CROPS = [
   { id: 'manggis', name: 'Manggis Ratu', dur: 25200, coin: 11005, exp: 686, color: '#5a1f52', cname: 'Ungu tua', kg: 0.12, secret: true, grade: 'legend' },
   { id: 'salak', name: 'Salak Sisik Naga', dur: 50400, coin: 20970, exp: 1114, color: '#7a4a24', cname: 'Cokelat bersisik', kg: 0.1, secret: true, grade: 'mythic' },
   { id: 'sawit', name: 'Sawit Sultan', dur: 86400, coin: 48470, exp: 1625, color: '#e8641e', cname: 'Merah jingga', kg: 25, secret: true, grade: 'dewa' },
-  { id: 'kelapa', name: 'Kelapa Dewata', dur: 129600, coin: 70670, exp: 2158, color: '#c9b23a', cname: 'Kuning gading', kg: 2, secret: true, grade: 'dewa' }
+  { id: 'kelapa', name: 'Kelapa Dewata', dur: 129600, coin: 70670, exp: 2158, color: '#c9b23a', cname: 'Kuning gading', kg: 2, secret: true, grade: 'dewa' },
+  { id: 'kakao', name: 'Kakao Nusantara', dur: 18000, coin: 8030, exp: 545, color: '#b5502a', cname: 'Merah bata', kg: 0.5, secret: true, grade: 'rahasia' },
+  { id: 'pisang', name: 'Pisang Raja', dur: 36000, coin: 15400, exp: 880, color: '#f2c92e', cname: 'Kuning emas', kg: 12, secret: true, grade: 'legend' },
+  { id: 'mangga', name: 'Mangga Harum Manis', dur: 64800, coin: 27800, exp: 1330, color: '#f0a51e', cname: 'Jingga ranum', kg: 0.45, secret: true, grade: 'mythic' },
+  { id: 'kurma', name: 'Kurma Ajwa', dur: 108000, coin: 59500, exp: 1900, color: '#b8641c', cname: 'Cokelat madu', kg: 7, secret: true, grade: 'dewa' }
 ];
 /* tier 1 (paling umum) → 7 (paling langka). w = bobot RNG dasar. Bukan 0: semua tier tetap bisa muncul. */
 const MUTATIONS = [

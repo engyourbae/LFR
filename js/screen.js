@@ -35,7 +35,8 @@
   async function enter() {
     if (!coarse) return; // hanya perangkat sentuh; di PC tidak memaksa fullscreen
     try {
-      if (!standalone && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      /* juga saat terpasang: layar penuh imersif membuat bar HP melayang tembus pandang */
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
         const rq = root.requestFullscreen || root.webkitRequestFullscreen;
         if (rq) await rq.call(root, { navigationUI: 'hide' });
       }
