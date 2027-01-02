@@ -37,10 +37,14 @@
       P.forEach(p => obs.push([p[0], p[1], 0.6]));
       const cap = (r, len) => new T.CapsuleGeometry(r, len, 4, 10);
       G.add(H.inst(cap(0.28, 1.5), cac, 5, (k, d) => d.position.set(P[k][0], 1.03, P[k][1]), true));
-      G.add(H.inst(cap(0.15, 0.4), cac, 20, (k, d) => { const p = P[k % 5], s = k % 10 < 5 ? 1 : -1, up = k >= 10, y = s > 0 ? 1.25 : 0.9; d.position.set(p[0] + s * (up ? 0.58 : 0.38), up ? y + 0.28 : y, p[1]); if (!up) d.rotation.z = Math.PI / 2; }));
-      /* cabang tambahan arah depan-belakang + tunas atas */
-      G.add(H.inst(cap(0.11, 0.35), cac, 20, (k, d) => { const p = P[k % 5], s = k % 10 < 5 ? 1 : -1, up = k >= 10, y = s > 0 ? 0.7 : 1.5; d.position.set(p[0], up ? y + 0.24 : y, p[1] + s * (up ? 0.52 : 0.34)); if (!up) d.rotation.x = Math.PI / 2; }));
-      G.add(H.inst(new T.SphereGeometry(0.12, 8, 6), M('#ff6f91'), 5, (k, d) => d.position.set(P[k][0], 2.1, P[k][1])));
+      /* cabang siku: bentuknya cukup besar supaya tidak disembunyikan mode grafik rendah (v13: radius < 0.45) */
+      const siku = new T.CatmullRomCurve3([[0, 0, 0], [0.42, 0.02, 0], [0.6, 0.22, 0], [0.62, 0.75, 0]].map(v => new T.Vector3(v[0], v[1], v[2])));
+      const arah = [0, Math.PI, -Math.PI / 2], tinggi = [1.05, 0.65, 0.85], ujung = new T.SphereGeometry(0.15, 8, 6), bunga = new T.SphereGeometry(0.13, 8, 6), pink = M('#ff6f91');
+      G.add(H.inst(new T.TubeGeometry(siku, 10, 0.15, 8), cac, 15, (k, d) => { const p = P[k % 5], j = k / 5 | 0; d.position.set(p[0], tinggi[j], p[1]); d.rotation.y = arah[j]; }, true));
+      P.forEach(p => {
+        arah.forEach((r, j) => { const m = new T.Mesh(ujung, cac); m.position.set(p[0] + Math.cos(r) * 0.62, tinggi[j] + 0.75, p[1] - Math.sin(r) * 0.62); G.add(m); });
+        const f = new T.Mesh(bunga, pink); f.position.set(p[0], 2.1, p[1]); G.add(f);
+      });
       G.add(H.inst(new T.DodecahedronGeometry(0.3, 0), M('#a9824c', { flatShading: true }), 14, (k, d) => { d.position.set((k % 2 ? 1 : -1) * rr(7.2, 11), 0.12, rr(-6, 6)); d.scale.set(rr(0.5, 1.4), rr(0.4, 0.8), rr(0.5, 1.2)); }));
       const fall = H.precip({ n: 80, w: 11, d0: 7, d1: 7, top: 2.5, v0: 0.1, v1: 0.4, color: '#f3d9a0', size: 3, opacity: 0.6, drift: 3, sway: 0.4 }); G.add(fall.obj);
       return {
