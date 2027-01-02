@@ -38,6 +38,8 @@
       const cap = (r, len) => new T.CapsuleGeometry(r, len, 4, 10);
       G.add(H.inst(cap(0.28, 1.5), cac, 5, (k, d) => d.position.set(P[k][0], 1.03, P[k][1]), true));
       G.add(H.inst(cap(0.15, 0.4), cac, 20, (k, d) => { const p = P[k % 5], s = k % 10 < 5 ? 1 : -1, up = k >= 10, y = s > 0 ? 1.25 : 0.9; d.position.set(p[0] + s * (up ? 0.58 : 0.38), up ? y + 0.28 : y, p[1]); if (!up) d.rotation.z = Math.PI / 2; }));
+      /* cabang tambahan arah depan-belakang + tunas atas */
+      G.add(H.inst(cap(0.11, 0.35), cac, 20, (k, d) => { const p = P[k % 5], s = k % 10 < 5 ? 1 : -1, up = k >= 10, y = s > 0 ? 0.7 : 1.5; d.position.set(p[0], up ? y + 0.24 : y, p[1] + s * (up ? 0.52 : 0.34)); if (!up) d.rotation.x = Math.PI / 2; }));
       G.add(H.inst(new T.SphereGeometry(0.12, 8, 6), M('#ff6f91'), 5, (k, d) => d.position.set(P[k][0], 2.1, P[k][1])));
       G.add(H.inst(new T.DodecahedronGeometry(0.3, 0), M('#a9824c', { flatShading: true }), 14, (k, d) => { d.position.set((k % 2 ? 1 : -1) * rr(7.2, 11), 0.12, rr(-6, 6)); d.scale.set(rr(0.5, 1.4), rr(0.4, 0.8), rr(0.5, 1.2)); }));
       const fall = H.precip({ n: 80, w: 11, d0: 7, d1: 7, top: 2.5, v0: 0.1, v1: 0.4, color: '#f3d9a0', size: 3, opacity: 0.6, drift: 3, sway: 0.4 }); G.add(fall.obj);

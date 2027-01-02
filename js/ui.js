@@ -267,14 +267,17 @@ $('btnHarvestAll').onclick = () => {
   const q = []; plotsOfLoc().forEach((p, i) => { if (matang(p)) q.push(i); });
   if (!q.length) return;
   antrePanen = true; let n = 0; const lv = state.level;
+  // lama asli (gelombang Rust, jeda 70 ms) + 0,5 detik, dibagi rata satu petak per langkah
+  let gel = 0; for (let r = q.length; r > 0; r -= LutioCore.core_panen_batch(r)) gel++;
+  const jeda = (70 * (gel - 1) + 500) / Math.max(1, q.length - 1);
   (function langkah() {
     if (state.locId === loc) {
       // simpan, HUD, dan notifikasi ditahan selama satu gelombang, lalu dijalankan sekali
       const s = save, h = updateHud, t = showToast; save = updateHud = showToast = () => {};
-      try { for (let k = LutioCore.core_panen_batch(q.length); k > 0 && q.length; k--) { const i = q.shift(), p = plotsOfLoc()[i]; if (matang(p)) { harvestPlot(p, i); n++; } } }
+      try { for (let k = 1; k > 0 && q.length; k--) { const i = q.shift(), p = plotsOfLoc()[i]; if (matang(p)) { harvestPlot(p, i); n++; } } }
       finally { save = s; updateHud = h; showToast = t; }
-      updateHud();
-      if (q.length) return setTimeout(langkah, 70);
+      if (n % 5 === 0) updateHud();
+      if (q.length) return setTimeout(langkah, jeda);
     }
     antrePanen = false; save(); updateHud();
     showToast(`Panen ${n} petak selesai!${state.level > lv ? ` Naik ke Level ${state.level}, +${state.level - lv} Berlian` : ''}`);
