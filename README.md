@@ -3,7 +3,6 @@
 <img src="assets/readme-banner.svg" alt="Luti'O Farmstead" width="100%">
 
 [![Main Sekarang](https://img.shields.io/badge/▶_MAIN_SEKARANG-2ea44f?style=for-the-badge)](https://engyourbae.github.io/LFR/)
-[![Download](https://img.shields.io/badge/⬇_DOWNLOAD_ZIP-1f6feb?style=for-the-badge)](https://github.com/engyourbae/LFR/archive/refs/heads/main.zip)
 
 ![3D](https://img.shields.io/badge/3D-Three.js-black?style=flat-square&logo=threedotjs)
 ![Rust](https://img.shields.io/badge/Inti-Rust_WASM-orange?style=flat-square&logo=rust)
@@ -36,7 +35,7 @@
 
 ## 🛠️ Jalankan di Komputer
 
-Ekstrak zip, lalu di dalam foldernya:
+Di dalam folder proyek:
 
 ```bash
 python -m http.server 8000
