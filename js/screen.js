@@ -32,21 +32,29 @@
     root.style.setProperty('--FH', (fl ? u.w : u.h) + 'px');
     if (typeof resize === 'function') resize();
   }
+  /* Setelah panel notifikasi ditutup, bar HP bisa menetap walau status layar penuh masih tercatat.
+     Web hanya boleh meminta layar penuh dari sentuhan, jadi dipulihkan pada sentuhan pertama. */
+  let perlu = false, keras = false, sibuk = false;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const terpotong = () => { const m = maks[innerWidth > innerHeight ? 'l' : 'p']; return !!m && innerHeight < m.h; };
+  addEventListener('blur', () => { perlu = true; });
+  addEventListener('focus', () => setTimeout(fit, 250));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) perlu = true; else setTimeout(fit, 250); });
   async function enter() {
-    if (!coarse) return; // hanya perangkat sentuh; di PC tidak memaksa fullscreen
+    if (!coarse || sibuk) return; // hanya perangkat sentuh; di PC tidak memaksa fullscreen
+    if (fsEl() && !perlu && !terpotong()) return;
+    sibuk = true;
     try {
-      /* juga saat terpasang: layar penuh imersif membuat bar HP melayang tembus pandang */
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const rq = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (rq) await rq.call(root, { navigationUI: 'hide' });
-      }
+      const rq = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (keras && fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      if (rq) await rq.call(root, { navigationUI: 'hide' });
+      perlu = false;
     } catch (e) {}
     try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
-    setTimeout(fit, 150);
+    /* kalau permintaan biasa belum menghilangkan bar, sentuhan berikutnya keluar lalu masuk lagi */
+    setTimeout(() => { fit(); keras = !!fsEl() && terpotong(); sibuk = false; }, 500);
   }
-  ['pointerup', 'touchend', 'click'].forEach(ev => addEventListener(ev, () => {
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) enter();
-  }, { capture: true, passive: true }));
+  ['pointerup', 'touchend', 'click'].forEach(ev => addEventListener(ev, () => { enter(); }, { capture: true, passive: true }));
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
   document.addEventListener('fullscreenchange', () => {
     /* keluar layar penuh (di browser biasa): lepas ukuran yang ditahan */
