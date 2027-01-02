@@ -30,10 +30,10 @@
     bonusLama = 1 + Math.min(2, jam / 4);
     _hp(p, i);
     bonusLama = 1;
-    let d = jam >= 1 ? Math.ceil(jam / 2) : (Math.random() < 0.2 ? 1 : 0);
+    let d = jam >= 1 ? Math.ceil(jam) + 1 : (Math.random() < 0.5 ? 1 : 0);
     d += (state.level - lv) * 4;
     const n = (+Simpan.getItem('lfr_panen') || 0) + 1; Simpan.setItem('lfr_panen', n);
-    if (n % 25 === 0) { state.coins += 750; d += 5; showToast('Bonus rajin: +750 koin, +5 berlian', 'sparkle'); }
+    if (n % 15 === 0) { state.coins += 750; d += 10; showToast('Bonus rajin: +750 koin, +10 berlian', 'sparkle'); }
     state.diamonds += d; save(); updateHud();
   };
 

@@ -75,7 +75,7 @@ function updateSeedLabel() {
 }
 const SEED_DIA = { rahasia: 4, legend: 12, mythic: 30, dewa: 75 };      // harga per benih (berlian)
 const seedCoinPrice = c => Math.max(5, Math.round(c.coin * 0.28));       // harga per benih (koin)
-const SEED_DROP = { base: 0.45, misi: 0.35, rahasia: 0.3, legend: 0.2, mythic: 0.12, dewa: 0.06 };
+const SEED_DROP = { base: 0.75, misi: 0.65, rahasia: 0.55, legend: 0.45, mythic: 0.35, dewa: 0.25 };
 let lastNoSeed = 0;
 (function () {
   const _pa = plantAt;
@@ -94,8 +94,8 @@ let lastNoSeed = 0;
     const cid = p.cropId, mid = p.mutation, sz = p.sizeTier || 0; _hp(p, idx);
     if (!cid) return;
     const g = gradeOf(getCrop(cid)) || 'base';
-    if (Math.random() < Math.min(0.8, (SEED_DROP[g] || 0.3) + (mid ? 0.08 : 0) + sz * 0.07)) {
-      const n = Math.random() < 0.12 ? 2 : 1; state.ext.seeds[cid] = Math.min(999, seedCount(cid) + n); bump('seedDrops', n);
+    if (Math.random() < Math.min(0.95, (SEED_DROP[g] || 0.3) + (mid ? 0.08 : 0) + sz * 0.07)) {
+      const n = Math.random() < 0.25 ? 2 : 1; state.ext.seeds[cid] = Math.min(999, seedCount(cid) + n); bump('seedDrops', n);
       if (idx != null) { const sp = plotPos(idx, getLoc().plots); burst(new T.Vector3(sp.x, 1.1, sp.z), '#8fe06a', 7, 2.4, 1, 7); }
       saveExt(); updateSeedLabel();
     }
