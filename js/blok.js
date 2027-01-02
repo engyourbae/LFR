@@ -1,12 +1,55 @@
-/* Blok Panen: seret blok 8x8. Dibuat saat dibuka, dibuang saat ditutup; render 3D dijeda selama main. */
+/* Blok Panen: halaman terpisah. Masuk & keluar lewat layar loading (seperti pindah peta).
+   Selama main: kebun 3D tidak digambar, disembunyikan total, dan memori grafisnya dilepas. */
+(function () {
+'use strict';
+let sibuk = false;
+const bingkai = () => new Promise(ok => requestAnimationFrame(ok));
+const tunggu = ms => new Promise(ok => setTimeout(ok, ms));
+async function transisi(nama, ket, isi) {
+  const f = document.getElementById('worldFade');
+  if (sibuk) return;
+  sibuk = true;
+  try {
+    if (f) {
+      f.querySelector('.wf-name').textContent = nama; f.querySelector('.wf-sub').textContent = ket;
+      f.style.zIndex = 10000; f.classList.remove('out'); f.classList.add('on'); await tunggu(320);
+    }
+    await isi();
+  } catch (e) { console.error(e); }
+  if (f) {
+    f.classList.add('out'); f.classList.remove('on'); await tunggu(360);
+    f.style.zIndex = ''; f.querySelector('.wf-sub').textContent = 'Menyiapkan dunia…';
+  }
+  sibuk = false;
+}
 window.bukaBlok = function () {
+  if (document.getElementById('blok')) return;
+  transisi('Blok Panen', 'Memuat permainan…', async () => { buatBlok(); await tunggu(400); await bingkai(); });
+};
+/* lepas gambar kebun dari GPU selama Block Blast */
+function lepasKebun() {
+  renderer.setSize(2, 2, false);
+  scene.traverse(o => { if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } });
+}
+/* siapkan lagi di balik loading; tirai baru dibuka setelah gambar stabil */
+async function siapkanKebun() {
+  const P = window.LFPerf;
+  if (P) { P.ratio = P.base; P.shadowN = 2; renderer.setPixelRatio(P.base); }
+  resize(); renderer.shadowMap.needsUpdate = true;
+  try { if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), tunggu(4000)]); } catch (e) {}
+  const mulai = performance.now(); let lalu = mulai, lancar = 0;
+  while (lancar < 20 && performance.now() - mulai < 5000) {
+    await bingkai(); const kini = performance.now(); lancar = kini - lalu < 50 ? lancar + 1 : 0; lalu = kini;
+  }
+}
+function buatBlok() {
   if (document.getElementById('blok')) return;
   const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
     .map(s => s.split('.').flatMap((b, r) => [...b].map(c => [r, +c]))).filter(b => b.length);
   const WARNA = ['#ff6b5e', '#ffb52e', '#55c95a', '#45a7ff', '#b477ff'], KATA = ['Bagus!', 'Keren!', 'Savage!', 'Maniac!', 'Legendary!', 'Sempurna!'];
   const pic = CROPS.filter(c => !c.grade).slice(0, 5).map(c => iconURL(c.id, null, 0, 'item'));
   /* kebun berhenti total (loop game + gambar latar); hanya pertumbuhan tanaman yang dihitung tiap detik */
-  window.KARTU_AKTIF = true; document.body.classList.add('bp-main');
+  window.KARTU_AKTIF = true; document.body.classList.add('bp-main'); lepasKebun();
   let lalu = Date.now(); const hitung = () => { const kini = Date.now(); updateGrowth((kini - lalu) / 1000); lalu = kini; }, jam = setInterval(hitung, 1000);
   // suara alam dimatikan; hanya musik yang lanjut. updateAudio memulihkannya saat Block Blast ditutup
   if (AU.ctx) {
@@ -18,7 +61,7 @@ window.bukaBlok = function () {
   let grid, tangan, skor, runtun, garis = 0, seret = -1, sasar = null, rekor = 0;
   try { rekor = +localStorage.getItem('lf_blok_rekor') || 0; } catch (e) {}
   const el = document.createElement('div'); el.id = 'blok';
-  el.innerHTML = `<style>body.bp-main>:not(#blok){visibility:hidden!important}body.bp-main>:not(#blok) *{animation-play-state:paused!important;visibility:hidden!important}
+  el.innerHTML = `<style>body.bp-main>:not(#blok):not(#worldFade){display:none!important}
   #blok{position:fixed;inset:0;z-index:9999;background:radial-gradient(#3d6b3a,#1b2f1c);color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;font-weight:800;touch-action:none;user-select:none;overflow:hidden}
   #blok .bp-papan{width:min(90vh,56vw);flex:none;box-sizing:border-box;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:3px;padding:6px;border-radius:14px;background:#122214;box-shadow:0 8px 0 #0a150c}
   #blok .bp-s{border-radius:7px;background:#21391f}
@@ -36,19 +79,18 @@ window.bukaBlok = function () {
   const sel = Array.from({ length: N * N }, () => papan.appendChild(document.createElement('div')));
   /* suara lembut: gelombang sinus, awal halus, sedikit gema */
   let ac = null, keluar = null;
-  function siap() {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    if (keluar) return;
+  function siap() {   // memakai audio game, tidak membuat mesin suara kedua
+    ensureAudio(); ac = AU.ctx;
+    if (keluar || !ac) return;
     keluar = ac.createBiquadFilter(); keluar.type = 'lowpass'; keluar.frequency.value = 7000;
     const gema = ac.createDelay(), ulang = ac.createGain(), pelan = ac.createGain();
     gema.delayTime.value = 0.11; ulang.gain.value = 0.25; pelan.gain.value = 0.3;
     keluar.connect(ac.destination); keluar.connect(gema); gema.connect(ulang); ulang.connect(gema); gema.connect(pelan); pelan.connect(ac.destination);
   }
-  let tidur = 0, bising = null;
-  function bangun() { siap(); clearTimeout(tidur); tidur = setTimeout(() => ac && ac.suspend(), 2500); }   // audio diistirahatkan saat diam
+  let bising = null;
   function nada(f, t, d, keras = 0.16, ke) {
     try {
-      bangun();
+      if (!el.isConnected) return; siap();
       const m = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain();
       o.frequency.setValueAtTime(f, m); if (ke) o.frequency.exponentialRampToValueAtTime(ke, m + d * 0.6);
       g.gain.setValueAtTime(0.001, m); g.gain.linearRampToValueAtTime(keras, m + 0.006); g.gain.exponentialRampToValueAtTime(0.001, m + d);
@@ -57,7 +99,7 @@ window.bukaBlok = function () {
   }
   function derau(t, d, f, keras) {   // serpihan renyah, satu buffer dipakai ulang
     try {
-      bangun();
+      if (!el.isConnected) return; siap();
       if (!bising || bising.sampleRate !== ac.sampleRate) { bising = ac.createBuffer(1, ac.sampleRate / 2 | 0, ac.sampleRate); const a = bising.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
       const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), m = ac.currentTime + t;
       s.buffer = bising; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 1.2;
@@ -168,11 +210,16 @@ window.bukaBlok = function () {
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { clearInterval(jam); clearInterval(musik); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; clearTimeout(tidur); el.remove(); updateHud(); }
+    if (e.target.dataset.x !== undefined) transisi('Kebun', 'Menyiapkan dunia…', async () => {
+      clearInterval(jam); clearInterval(musik); hitung(); if (keluar) keluar.disconnect(); keluar = null; el.remove();
+      window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); updateHud();
+      await siapkanKebun();
+    });
     else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
   el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(660, 0, 0.07, 0.08); pegang(e); };
   el.onpointermove = e => { if (seret >= 0) arah(e); };
   el.onpointerup = el.onpointercancel = e => { if (seret < 0) return; if (e.type === 'pointerup') arah(e); lepas(); if (sasar && e.type === 'pointerup') taruh(); else { lukis(); info(); } seret = -1; sasar = null; };
   mulai();
-};
+}
+})();
