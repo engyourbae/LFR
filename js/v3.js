@@ -1,11 +1,10 @@
 /* UPDATE v3: Jual (satuan & banyak) + Favorit love di Tas */
 (function () {
   'use strict';
-  const RATE = 0.25;                       // harga jual = 25% nilai dasar (koin panen sudah diterima)
   const picked = new Set();
   let mode = null, onlyFav = false, armed = false;
   const item = id => state.bag.find(x => x.id === id);
-  const price = it => { const m = getMut(it.mut); return Math.max(1, Math.round(getCrop(it.crop).coin * (m ? m.mult : 1) * SIZES[it.sz || 0].coin * RATE)); };
+  const price = hargaJual;   // harga jual = 25% nilai dasar (koin panen sudah diterima)
   const berlian = it => { const m = getMut(it.mut); return m ? LutioCore.core_berlian(m.tier) : 0; };
   const sellable = it => it && !it.fav && pillarOf(it.id) < 0;
   const rowId = r => +r.dataset.id;

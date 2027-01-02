@@ -98,7 +98,7 @@ const missionForSeed = id => MISSIONS.find(m => m.rw.seed === id) || null;
 const mProg = m => Math.min(m.goal, Math.max(0, m.get()));
 const mDone = m => m.get() >= m.goal;
 const mClaimed = m => !!state.ext.claimed[m.id];
-const nf = n => n.toLocaleString('id-ID');
+const NF = new Intl.NumberFormat('id-ID'), nf = n => NF.format(n);
 
 function rewardHTML(rw) {
   let h = '';
@@ -155,8 +155,8 @@ function claimAllMissions() {
   const a = misiAktif().filter(m => mDone(m) && !mClaimed(m)); if (!a.length) return;
   a.forEach(ambilHadiah); showToast(`${a.length} hadiah misi diklaim`, 'star'); selesaiKlaim();
 }
-function updateMissionBadge() {
-  const n = readyCount(), el = $('missionCnt'); if (!el) return;
+function updateMissionBadge(aktif) {
+  const n = aktif ? aktif.filter(m => mDone(m) && !mClaimed(m)).length : readyCount(), el = $('missionCnt'); if (!el) return;
   el.style.display = n ? '' : 'none'; if (el.textContent !== String(n)) el.textContent = n;
 }
 /* pemantau ringan: misi baru selesai, badai, lencana */
@@ -171,8 +171,8 @@ setInterval(function () {
       else fresh.slice(0, 2).forEach(m => showToast(`Misi selesai: ${m.name}! Klaim di menu Misi`, 'star'));
       sfxCoin(); saveExt();
     }
-    mFirst = false; updateMissionBadge();
+    mFirst = false; updateMissionBadge(aktif);
     if ($('missionModal').classList.contains('open')) { const sig = aktif.map(m => mProg(m) + (mClaimed(m) ? 'c' : '')).join(',') + missionTab; if (sig !== missionSig) { missionSig = sig; renderMissions(); } }
   } catch (_) {}
-}, 500);
+}, 1000);   // cukup 1x per detik: daftar misi dihitung sekali, dipakai bersama
 $('btnMission').onclick = () => { missionSig = ''; renderMissions(); openModal('missionModal'); };

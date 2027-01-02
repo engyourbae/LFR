@@ -153,18 +153,29 @@ function stageBuff() { return state.display.reduce((a, id) => a + itemBuff(id !=
 const gradeKode = c => !c.secret ? 0 : c.grade === 'misi' ? 1 : 2;
 function bebasSlot(it) { const m = getMut(it.mut); return !!LutioCore.core_tas_kebal(m ? m.tier : 0, gradeKode(getCrop(it.crop))); }
 const slotTerpakai = () => state.bag.reduce((a, it) => a + (bebasSlot(it) ? 0 : 1), 0);
-/* dipanggil sebelum item baru masuk: item baru selalu diterima, yang keluar hanya item biasa terendah */
+/* harga jual (25% nilai dasar); dipakai jual manual dan tas penuh */
+const hargaJual = it => { const m = getMut(it.mut); return Math.max(1, Math.round(getCrop(it.crop).coin * (m ? m.mult : 1) * SIZES[it.sz || 0].coin * 0.25)); };
+/* satu notifikasi untuk satu gelombang panen, supaya tetap ringan */
+let jualN = 0, jualKoin = 0, jualT = 0;
+function kabarJual() {
+  showToast(`Tas penuh: ${jualN} item biasa terjual, +${jualKoin.toLocaleString('id-ID')} koin`, 'coin');
+  jualN = jualKoin = jualT = 0;
+}
+/* dipanggil sebelum item baru masuk: item baru selalu diterima, item biasa terendah dijual jadi koin */
 function beriRuang(baru) {
   if (bebasSlot(baru)) return;
-  while (slotTerpakai() >= BAG_MAX) {
-    let lo = null, r = Infinity;
-    state.bag.forEach(x => {
-      if (x.fav || state.display.includes(x.id) || bebasSlot(x)) return;
-      const v = itemRank(x); if (v < r) { r = v; lo = x; }
-    });
-    if (!lo) return;
-    state.bag.splice(state.bag.indexOf(lo), 1);
-  }
+  let isi = 0; const calon = [];
+  state.bag.forEach(x => {
+    if (bebasSlot(x)) return;
+    isi++;
+    if (!x.fav && !state.display.includes(x.id)) calon.push(x);
+  });
+  if (isi < BAG_MAX || !calon.length) return;
+  let lo = calon[0], r = itemRank(lo);
+  for (let i = 1; i < calon.length; i++) { const v = itemRank(calon[i]); if (v < r) { r = v; lo = calon[i]; } }
+  state.bag.splice(state.bag.indexOf(lo), 1);
+  const h = hargaJual(lo); state.coins += h; jualN++; jualKoin += h;
+  if (!jualT) jualT = setTimeout(kabarJual, 600);
 }
 
 /* ---------- RNG mutasi / ukuran / rahasia ---------- */
