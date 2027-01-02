@@ -1,7 +1,7 @@
 /* Blok Panen: seret blok 8x8. Dibuat saat dibuka, dibuang saat ditutup; render 3D dijeda selama main. */
 window.bukaBlok = function () {
   if (document.getElementById('blok')) return;
-  const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.012.012', '012.0.0', '012..', '012.012']
+  const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
     .map(s => s.split('.').flatMap((b, r) => [...b].map(c => [r, +c]))).filter(b => b.length);
   const WARNA = ['#ff6b5e', '#ffb52e', '#55c95a', '#45a7ff', '#b477ff'], KATA = ['Bagus!', 'Keren!', 'Savage!', 'Maniac!', 'Legendary!', 'Sempurna!'];
   const pic = CROPS.filter(c => !c.grade).slice(0, 5).map(c => iconURL(c.id, null, 0, 'item'));
@@ -32,32 +32,36 @@ window.bukaBlok = function () {
   function siap() {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
     if (keluar) return;
-    keluar = ac.createBiquadFilter(); keluar.type = 'lowpass'; keluar.frequency.value = 3200;
+    keluar = ac.createBiquadFilter(); keluar.type = 'lowpass'; keluar.frequency.value = 7000;
     const gema = ac.createDelay(), ulang = ac.createGain(), pelan = ac.createGain();
     gema.delayTime.value = 0.11; ulang.gain.value = 0.25; pelan.gain.value = 0.3;
     keluar.connect(ac.destination); keluar.connect(gema); gema.connect(ulang); ulang.connect(gema); gema.connect(pelan); pelan.connect(ac.destination);
   }
-  function nada(f, t, d, jenis, ke) {
+  let tidur = 0, bising = null;
+  function bangun() { siap(); clearTimeout(tidur); tidur = setTimeout(() => ac && ac.suspend(), 2500); }   // audio diistirahatkan saat diam
+  function nada(f, t, d, keras = 0.16, ke) {
     try {
-      siap();
-      const m = ac.currentTime + t;
-      [[1, 0.16], [2, 0.035]].forEach(([kali, keras]) => {   // nada dasar + oktaf tipis, seperti marimba
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(f * kali, m); if (ke) o.frequency.exponentialRampToValueAtTime(ke * kali, m + d);
-        g.gain.setValueAtTime(0.001, m); g.gain.linearRampToValueAtTime(keras, m + 0.015); g.gain.exponentialRampToValueAtTime(0.001, m + d * (kali > 1 ? 0.9 : 1.6));
-        o.connect(g); g.connect(keluar); o.start(m); o.stop(m + d * 1.7);
-      });
+      bangun();
+      const m = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(f, m); if (ke) o.frequency.exponentialRampToValueAtTime(ke, m + d * 0.6);
+      g.gain.setValueAtTime(0.001, m); g.gain.linearRampToValueAtTime(keras, m + 0.006); g.gain.exponentialRampToValueAtTime(0.001, m + d);
+      o.connect(g); g.connect(keluar); o.start(m); o.stop(m + d);
     } catch (e) {}
   }
-  function desir() {   // hembusan halus saat pecah
+  function derau(t, d, f, keras) {   // serpihan renyah, satu buffer dipakai ulang
     try {
-      siap();
-      const n = ac.sampleRate * 0.35 | 0, buf = ac.createBuffer(1, n, ac.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-      const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), m = ac.currentTime;
-      src.buffer = buf; fl.type = 'bandpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(500, m); fl.frequency.exponentialRampToValueAtTime(2400, m + 0.35);
-      g.gain.value = 0.09; src.connect(fl); fl.connect(g); g.connect(keluar); src.start(m);
+      bangun();
+      if (!bising || bising.sampleRate !== ac.sampleRate) { bising = ac.createBuffer(1, ac.sampleRate / 2 | 0, ac.sampleRate); const a = bising.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+      const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), m = ac.currentTime + t;
+      s.buffer = bising; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 1.2;
+      g.gain.setValueAtTime(keras, m); g.gain.exponentialRampToValueAtTime(0.001, m + d);
+      s.connect(fl); fl.connect(g); g.connect(keluar); s.start(m); s.stop(m + d);
     } catch (e) {}
+  }
+  function pecahSuara(jumlah) {   // "pop" gelembung beruntun + gemerincing kaca + dentum lembut
+    nada(150, 0, 0.22, 0.25, 55);
+    for (let i = 0; i < Math.min(12, jumlah); i++) { const t = i * 0.028, f = 380 + i * 55 + Math.random() * 60; nada(f, t, 0.09, 0.13, f * 2.3); derau(t, 0.05, 2600 + Math.random() * 1600, 0.12); }
+    [1568, 2093, 2637, 3136].forEach((f, i) => nada(f, 0.08 + i * 0.05, 0.45, 0.04));
   }
   const cat = (d, v, cls) => { d.className = cls; if (v >= 0) { d.style.setProperty('--w', WARNA[v]); d.style.setProperty('--p', pic[v] ? `url(${pic[v]})` : 'none'); } };
   const lukis = () => sel.forEach((d, i) => cat(d, grid[i], grid[i] < 0 ? 'bp-s' : 'bp-s bp-b'));
@@ -67,24 +71,50 @@ window.bukaBlok = function () {
     el.querySelector('.bp-nilai').innerHTML = `<div style="font-size:7vh;line-height:1.1;text-align:center">${skor}</div><div style="opacity:.7">Rekor ${rekor}</div>`;
     baki.innerHTML = tangan.map((t, i) => `<div class="bp-kartu" data-t="${i}">${t ? t.b.map(([y, x]) => `<i class="bp-b" style="grid-area:${y + 1}/${x + 1};border-radius:5px;--w:${WARNA[t.v]};--p:url(${pic[t.v]})"></i>`).join('') : ''}</div>`).join('');
   }
-  const isi = () => { tangan = [0, 1, 2].map(() => ({ b: BENTUK[Math.random() * BENTUK.length | 0], v: Math.random() * pic.length | 0 })); };
+  // santai: hanya balok yang masih muat, dan cukup sering yang bisa memecahkan baris
+  const tempat = b => grid.map((_, i) => [i / N | 0, i % N]).filter(([r, c]) => muat(b, r, c));
+  const bisaPecah = b => tempat(b).some(([r, c]) => { const g = grid.slice(); b.forEach(([y, x]) => { g[(r + y) * N + c + x] = 0; }); return garisPenuh(g).length; });
+  const pilih = a => a[Math.random() * a.length | 0];
+  const isi = () => {
+    const cocok = BENTUK.filter(b => tempat(b).length), pecahan = cocok.filter(bisaPecah);
+    // balok pertama pasti muat; dua lainnya kadang acak penuh, jadi tetap bisa kalah
+    tangan = [0, 1, 2].map(n => ({ b: pilih(pecahan.length && Math.random() < 0.45 ? pecahan : cocok.length && (n === 0 || Math.random() < 0.75) ? cocok : BENTUK), v: Math.random() * pic.length | 0 }));
+  };
   function mulai() { grid = Array(N * N).fill(-1); skor = 0; runtun = 0; isi(); lukis(); info(); }
   let pos = null;   // posisi bayangan terakhir
+  // balok melayang mengikuti jari (transform saja); papan digambar ulang hanya saat sasaran berubah
+  let angkat = null, geo = null;
+  function pegang(e) {
+    lepas(); sasar = null; lukis();
+    const t = tangan[seret], a = sel[0].getBoundingClientRect(), dx = sel[1].getBoundingClientRect().x - a.x, dy = sel[N].getBoundingClientRect().y - a.y;
+    const h = Math.max(...t.b.map(p => p[0])) + 1, w = Math.max(...t.b.map(p => p[1])) + 1;
+    geo = { x: a.x, y: a.y, dx, dy, w, h, naik: e.pointerType === 'mouse' ? 0 : dy * 1.2 };
+    angkat = el.appendChild(document.createElement('div'));
+    angkat.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;will-change:transform';
+    t.b.forEach(([y, x]) => { const d = angkat.appendChild(document.createElement('div')); cat(d, t.v, 'bp-b'); d.style.cssText += `;position:absolute;border-radius:7px;left:${x * dx}px;top:${y * dy}px;width:${a.width}px;height:${a.height}px`; });
+    arah(e);
+  }
+  function lepas() { if (angkat) angkat.remove(); angkat = null; }
   function arah(e) {
-    const t = tangan[seret], d = document.elementFromPoint(e.clientX, e.clientY - 35); if (!t || d === papan) return;   // celah antar petak: biarkan
-    const i = sel.indexOf(d), h = Math.max(...t.b.map(p => p[0])) + 1, w = Math.max(...t.b.map(p => p[1])) + 1;
-    if (i >= 0) pos = [Math.max(0, Math.min(N - h, (i / N | 0) - (h - 1 >> 1))), Math.max(0, Math.min(N - w, i % N - (w - 1 >> 1)))];
-    lukis(); sasar = null; if (!pos) return;
-    const [r, c] = pos, bisa = i >= 0 && muat(t.b, r, c), coba = grid.slice();
-    // tidak bisa ditaruh: balok tetap terlihat, hanya transparan
-    t.b.forEach(([y, x]) => { const k = (r + y) * N + c + x; coba[k] = t.v; cat(sel[k], t.v, 'bp-s bp-b ' + (bisa ? 'bp-hantu' : 'bp-tolak')); });
-    if (!bisa) return;
-    sasar = pos;
+    const t = tangan[seret]; if (!t || !angkat) return;
+    const px = e.clientX - geo.w * geo.dx / 2, py = e.clientY - geo.h * geo.dy / 2 - geo.naik;
+    angkat.style.transform = `translate3d(${px}px,${py}px,0)`;
+    const c = (px - geo.x) / geo.dx, r = (py - geo.y) / geo.dy;
+    // magnet lembut ke petak kosong terdekat; sasaran lama dipertahankan agar tidak berkedip
+    let baru = null, dekat = 0.95;
+    for (const y of [Math.floor(r), Math.ceil(r)]) for (const x of [Math.floor(c), Math.ceil(c)]) {
+      const j = Math.hypot(y - r, x - c) - (sasar && sasar[0] === y && sasar[1] === x ? 0.18 : 0);
+      if (j < dekat && muat(t.b, y, x)) { dekat = j; baru = [y, x]; }
+    }
+    if (String(baru) === String(sasar)) return;
+    sasar = baru; lukis(); if (!baru) return;
+    const coba = grid.slice();
+    t.b.forEach(([y, x]) => { const k = (baru[0] + y) * N + baru[1] + x; coba[k] = t.v; cat(sel[k], t.v, 'bp-s bp-b bp-hantu'); });
     garisPenuh(coba).forEach(l => l.forEach(k => sel[k].classList.add('bp-akan')));
   }
   function pecah(k, tunda) {
     const q = sel[k].getBoundingClientRect(), w = WARNA[grid[k]];
-    sel[k].animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.25)', filter: 'brightness(2.5)' }, { transform: 'scale(0) rotate(90deg)' }], { duration: 320, delay: tunda, fill: 'backwards' });
+    sel[k].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(0) rotate(90deg)' }], { duration: 320, delay: tunda, fill: 'backwards' });
     for (let n = 0; n < 2; n++) {
       const s = document.createElement('i'); s.className = 'bp-serpih'; s.style.cssText = `left:${q.x + q.width / 2}px;top:${q.y + q.height / 2}px;background:${w}`; el.appendChild(s);
       s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${rand(-60, 60)}px,${rand(-40, 80)}px) rotate(220deg)`, opacity: 0 }], { duration: 550, delay: tunda + 100, fill: 'both' }).onfinish = () => s.remove();
@@ -107,36 +137,35 @@ window.bukaBlok = function () {
     const t = tangan[seret], [r, c] = sasar, baru = t.b.map(([y, x]) => (r + y) * N + c + x);
     baru.forEach(k => { grid[k] = t.v; }); tangan[seret] = null; skor += baru.length * 10; lukis();
     baru.forEach(k => sel[k].animate([{ transform: 'translateY(-14px) scale(1.15)' }, { transform: 'scale(1.08,.86)' }, { transform: 'none' }], 220));
-    nada(260, 0, 0.1, 0, 150);
+    nada(240, 0, 0.12, 0.2, 120); derau(0, 0.035, 1800, 0.08);
     const L = garisPenuh(grid), n = L.length;
     if (n) {
       const kena = [...new Set(L.flat())];
       kena.forEach((k, i) => pecah(k, i * 18)); kena.forEach(k => { grid[k] = -1; });
       const bersih = grid.every(v => v < 0);   // tidak ada balok lain tersisa
       if (bersih) runtun++;
-      const b = ((garis + n) / 5 | 0) - (garis / 5 | 0); garis += n;
-      skor += n * n * 100 + (bersih ? 1000 * runtun : 0); state.coins += n * n * 250; state.diamonds += b; save();
+      const b = ((garis + n) / 10 | 0) - (garis / 10 | 0); garis += n;
+      skor += n * n * 100 + (bersih ? 1000 * runtun : 0); state.coins += n * n * 100; state.diamonds += b; save();
       setTimeout(lukis, kena.length * 18 + 320);
       if (bersih) { seru(['Savage!', 'Maniac!', 'Legendary!'][Math.min(2, runtun - 1)] + ' CLEAR!'); kilau(); } else seru('+' + n * n * 100);
-      [523, 659, 784, 1047, 1319].slice(0, 1 + Math.min(4, n)).forEach((f, i) => nada(f, i * 0.07, 0.22));
-      desir();
-      if (bersih) [1047, 1319, 1568, 2093].forEach((f, i) => nada(f, 0.4 + i * 0.09, 0.3));
+      pecahSuara(kena.length);
+      if (bersih) [1047, 1319, 1568, 2093].forEach((f, i) => nada(f, 0.4 + i * 0.09, 0.4, 0.09));
     }
     if (tangan.every(x => !x)) isi();
     if (skor > rekor) { rekor = skor; try { localStorage.setItem('lf_blok_rekor', rekor); } catch (e) {} }
     info();
-    const bisa = tangan.some(p => p && grid.some((_, i) => muat(p.b, i / N | 0, i % N)));
+    const bisa = tangan.some(p => p && tempat(p.b).length);
     if (!bisa) setTimeout(() => {
       const d = document.createElement('div'); d.className = 'bp-kalah'; d.innerHTML = `<div>Kalah, ruang habis</div><div>Skor ${skor}</div><button data-u>Main lagi</button>`; el.appendChild(d);
-      [392, 311, 233].forEach((f, i) => nada(f, i * 0.18, 0.3));
+      [392, 311, 233].forEach((f, i) => nada(f, i * 0.18, 0.4, 0.09));
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { clearInterval(jam); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; el.remove(); updateHud(); }
+    if (e.target.dataset.x !== undefined) { clearInterval(jam); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; clearTimeout(tidur); el.remove(); updateHud(); }
     else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
-  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(587, 0, 0.07); };
+  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(660, 0, 0.07, 0.08); pegang(e); };
   el.onpointermove = e => { if (seret >= 0) arah(e); };
-  el.onpointerup = el.onpointercancel = e => { if (seret < 0) return; if (e.type === 'pointerup') arah(e); if (sasar && e.type === 'pointerup') taruh(); else { lukis(); info(); } seret = -1; sasar = null; };
+  el.onpointerup = el.onpointercancel = e => { if (seret < 0) return; if (e.type === 'pointerup') arah(e); lepas(); if (sasar && e.type === 'pointerup') taruh(); else { lukis(); info(); } seret = -1; sasar = null; };
   mulai();
 };
