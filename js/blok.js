@@ -24,14 +24,36 @@ window.bukaBlok = function () {
   document.body.appendChild(el);
   const papan = el.querySelector('.bp-papan'), baki = el.querySelector('.bp-baki');
   const sel = Array.from({ length: N * N }, () => papan.appendChild(document.createElement('div')));
-  let ac = null;
+  /* suara lembut: gelombang sinus, awal halus, sedikit gema */
+  let ac = null, keluar = null;
+  function siap() {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    if (keluar) return;
+    keluar = ac.createBiquadFilter(); keluar.type = 'lowpass'; keluar.frequency.value = 3200;
+    const gema = ac.createDelay(), ulang = ac.createGain(), pelan = ac.createGain();
+    gema.delayTime.value = 0.11; ulang.gain.value = 0.25; pelan.gain.value = 0.3;
+    keluar.connect(ac.destination); keluar.connect(gema); gema.connect(ulang); ulang.connect(gema); gema.connect(pelan); pelan.connect(ac.destination);
+  }
   function nada(f, t, d, jenis, ke) {
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-      const o = ac.createOscillator(), g = ac.createGain(), m = ac.currentTime + t;
-      o.type = jenis || 'triangle'; o.frequency.setValueAtTime(f, m); if (ke) o.frequency.exponentialRampToValueAtTime(ke, m + d);
-      g.gain.setValueAtTime(0.18, m); g.gain.exponentialRampToValueAtTime(0.001, m + d);
-      o.connect(g); g.connect(ac.destination); o.start(m); o.stop(m + d);
+      siap();
+      const m = ac.currentTime + t;
+      [[1, 0.16], [2, 0.035]].forEach(([kali, keras]) => {   // nada dasar + oktaf tipis, seperti marimba
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f * kali, m); if (ke) o.frequency.exponentialRampToValueAtTime(ke * kali, m + d);
+        g.gain.setValueAtTime(0.001, m); g.gain.linearRampToValueAtTime(keras, m + 0.015); g.gain.exponentialRampToValueAtTime(0.001, m + d * (kali > 1 ? 0.9 : 1.6));
+        o.connect(g); g.connect(keluar); o.start(m); o.stop(m + d * 1.7);
+      });
+    } catch (e) {}
+  }
+  function desir() {   // hembusan halus saat pecah
+    try {
+      siap();
+      const n = ac.sampleRate * 0.35 | 0, buf = ac.createBuffer(1, n, ac.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+      const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), m = ac.currentTime;
+      src.buffer = buf; fl.type = 'bandpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(500, m); fl.frequency.exponentialRampToValueAtTime(2400, m + 0.35);
+      g.gain.value = 0.09; src.connect(fl); fl.connect(g); g.connect(keluar); src.start(m);
     } catch (e) {}
   }
   const cat = (d, v, cls) => { d.className = cls; if (v >= 0) { d.style.setProperty('--w', WARNA[v]); d.style.setProperty('--p', pic[v] ? `url(${pic[v]})` : 'none'); } };
@@ -55,7 +77,7 @@ window.bukaBlok = function () {
     t.b.forEach(([y, x]) => { const k = (r + y) * N + c + x; coba[k] = t.v; cat(sel[k], t.v, 'bp-s bp-b ' + (bisa ? 'bp-hantu' : 'bp-tolak')); });
     if (!bisa) return;
     sasar = pos;
-    if (garisPenuh(coba).length) sel.forEach((q, k) => { if (coba[k] >= 0) q.classList.add('bp-akan'); });
+    garisPenuh(coba).forEach(l => l.forEach(k => sel[k].classList.add('bp-akan')));
   }
   function pecah(k, tunda) {
     const q = sel[k].getBoundingClientRect(), w = WARNA[grid[k]];
@@ -69,23 +91,33 @@ window.bukaBlok = function () {
     const d = document.createElement('div'); d.className = 'bp-kata'; d.textContent = teks; el.appendChild(d);
     d.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.3 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-50px)', opacity: 0 }], 1100).onfinish = () => d.remove();
   }
+  function kilau() {   // dua cincin cahaya dari tengah papan (hanya transform + opacity, ringan)
+    const q = papan.getBoundingClientRect();
+    ['#ffe55c', '#7ff6ff'].forEach((w, i) => {
+      const d = document.createElement('i'); d.className = 'bp-serpih';
+      d.style.cssText = `left:${q.x}px;top:${q.y}px;width:${q.width}px;height:${q.height}px;border-radius:50%;border:8px solid ${w};box-sizing:border-box`;
+      el.appendChild(d);
+      d.animate([{ transform: 'scale(.1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 750, delay: 150 + i * 180, fill: 'both' }).onfinish = () => d.remove();
+    });
+  }
   function taruh() {
     const t = tangan[seret], [r, c] = sasar, baru = t.b.map(([y, x]) => (r + y) * N + c + x);
     baru.forEach(k => { grid[k] = t.v; }); tangan[seret] = null; skor += baru.length * 10; lukis();
     baru.forEach(k => sel[k].animate([{ transform: 'translateY(-14px) scale(1.15)' }, { transform: 'scale(1.08,.86)' }, { transform: 'none' }], 220));
-    nada(180, 0, 0.12, 'sine', 70);
+    nada(260, 0, 0.1, 0, 150);
     const L = garisPenuh(grid), n = L.length;
     if (n) {
-      const kena = grid.map((v, k) => v >= 0 ? k : -1).filter(k => k >= 0);
-      kena.forEach((k, i) => pecah(k, i * 8)); kena.forEach(k => { grid[k] = -1; });
-      runtun++;
+      const kena = [...new Set(L.flat())];
+      kena.forEach((k, i) => pecah(k, i * 18)); kena.forEach(k => { grid[k] = -1; });
+      const bersih = grid.every(v => v < 0);   // tidak ada balok lain tersisa
+      if (bersih) runtun++;
       const b = ((garis + n) / 5 | 0) - (garis / 5 | 0); garis += n;
-      skor += n * n * 100 * runtun + kena.length * 10; state.coins += n * n * 250; state.diamonds += b; save();
-      setTimeout(lukis, kena.length * 8 + 320);
-      seru(KATA[Math.min(5, n + runtun - 2)] + ' Clear semua' + (runtun > 1 ? ' x' + runtun : ''));
-      [523, 659, 784, 1047, 1319].slice(0, 2 + Math.min(3, n + runtun - 1)).forEach((f, i) => nada(f, i * 0.07, 0.22));
-      nada(900, 0, 0.25, 'sawtooth', 90);
-      [1047, 1319, 1568, 2093].forEach((f, i) => nada(f, 0.4 + i * 0.09, 0.3));
+      skor += n * n * 100 + (bersih ? 1000 * runtun : 0); state.coins += n * n * 250; state.diamonds += b; save();
+      setTimeout(lukis, kena.length * 18 + 320);
+      if (bersih) { seru(['Savage!', 'Maniac!', 'Legendary!'][Math.min(2, runtun - 1)] + ' CLEAR!'); kilau(); } else seru('+' + n * n * 100);
+      [523, 659, 784, 1047, 1319].slice(0, 1 + Math.min(4, n)).forEach((f, i) => nada(f, i * 0.07, 0.22));
+      desir();
+      if (bersih) [1047, 1319, 1568, 2093].forEach((f, i) => nada(f, 0.4 + i * 0.09, 0.3));
     }
     if (tangan.every(x => !x)) isi();
     if (skor > rekor) { rekor = skor; try { localStorage.setItem('lf_blok_rekor', rekor); } catch (e) {} }
@@ -97,10 +129,10 @@ window.bukaBlok = function () {
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { renderer.render = asli; if (ac) ac.close(); el.remove(); updateHud(); }
+    if (e.target.dataset.x !== undefined) { renderer.render = asli; if (ac) ac.close(); ac = keluar = null; el.remove(); updateHud(); }
     else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
-  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(440, 0, 0.06); };
+  el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(587, 0, 0.07); };
   el.onpointermove = e => { if (seret >= 0) arah(e); };
   el.onpointerup = el.onpointercancel = e => { if (seret < 0) return; if (e.type === 'pointerup') arah(e); if (sasar && e.type === 'pointerup') taruh(); else { lukis(); info(); } seret = -1; sasar = null; };
   mulai();
