@@ -268,4 +268,4 @@ html.fl #toastBox { max-width: min(calc(var(--FW) * .88), 520px); }
 
 /* ukuran game dikunci (lihat screen.js): elemen fixed mengacu ke body, bukan ke viewport */
 html.kunci, html.kunci body { overflow: hidden; }
-html.kunci body { position: fixed; left: 0; top: 0; right: auto; bottom: auto; width: var(--FW); height: var(--FH); transform: translateZ(0); }
+html.kunci body { position: fixed; left: 0; top: var(--FY, 0px); right: auto; bottom: auto; width: var(--FW); height: var(--FH); transform: translateZ(0); }
