@@ -153,3 +153,8 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 
 ## Tahap 15
 - Model sawit dibuat ulang dari foto (pelepah, serabut, 5 tandan). sw.js: server dulu. cache v31.
+
+## Tahap 16
+- Tas 200 slot. Mutasi Neon-Prismatic dan tanaman Rahasia/Legend/Mythic/Dewa bebas slot, tidak dikeluarkan otomatis, tidak ikut "pilih Semua" saat jual.
+- Perbaikan: 9 tanaman tambahan (termasuk bijinya yang terbuka) hilang dari tas saat dimuat ulang.
+- Misi bertingkat tanpa batas + Klaim semua. Aturan slot dan misi di Rust; WASM dibangun ulang. cache v40.
