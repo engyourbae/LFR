@@ -1,6 +1,6 @@
 /* Service worker (server dulu): saat online selalu mengambil file terbaru dari server,
-   salinan di perangkat dipakai saat offline atau jaringan terlalu lambat. Revisi: 43 (v66) */
-importScripts('./js/aset.js?v=66');
+   salinan di perangkat dipakai saat offline atau jaringan terlalu lambat. Revisi: 45 (v68) */
+importScripts('./js/aset.js?v=68');
 const CACHE_NAME = self.LF_CACHE;
 
 self.addEventListener('install', () => self.skipWaiting());
