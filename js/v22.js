@@ -31,6 +31,7 @@
   }
   tabir.querySelector('.lewati').onclick = selesai;
   tabir.querySelector('.lanjut').onclick = () => { if (++n >= LANGKAH.length) selesai(); else gambar(); };
+  window.LF_TUTOR = () => { n = 0; document.body.classList.remove('rapi'); tabir.className = 'on'; gambar(); };
   // hanya untuk pemain baru; pemain lama tidak diganggu
   if (!Simpan.getItem('lfr_tutor') && state.level <= 2) {
     (function tunggu() { if (document.getElementById('loading')) return setTimeout(tunggu, 500); document.body.classList.remove('rapi'); tabir.className = 'on'; gambar(); })();
