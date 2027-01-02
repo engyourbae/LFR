@@ -21,7 +21,9 @@
 .shop-buy .btn small { color: inherit; opacity: .85; font-size: 10px; }
 .shop-note { font-size: 10px; color: var(--ink-soft); }
 
-/* tab Shop lebih besar dan jelas */
-#shopBody .tabs{gap:10px;flex-wrap:wrap}
-#shopBody .tabs .tab{flex:1 1 150px;min-height:52px;font-size:17px;font-weight:800;border:2px solid #8a6a2f;color:#3d2c12;background:#fff}
-#shopBody .tabs .tab.on{background:#b9770a;border-color:#6e4500;color:#fff}
+/* tab Shop: satu jalur dengan pil geser */
+#shopBody .tabs{position:relative;display:flex;gap:0;padding:5px;border-radius:99px;background:rgba(120,90,40,.13);box-shadow:inset 0 2px 5px rgba(80,55,20,.18)}
+#shopBody .tabs .pil{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:linear-gradient(#ffd66b,#f0a52c);box-shadow:0 3px 0 #b9730f,0 5px 10px rgba(120,75,10,.25)}
+#shopBody .tabs[data-on="berlian"] .pil{transform:translateX(100%);background:linear-gradient(#a9e6ff,#59b9ee);box-shadow:0 3px 0 #2c7fb0,0 5px 10px rgba(30,90,130,.25)}
+#shopBody .tabs .tab,#shopBody .tabs .tab.on{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;background:none;box-shadow:none;font-size:16px;font-weight:800;color:#8a7350;cursor:pointer}
+#shopBody .tabs .tab.on{color:#3a2606}
