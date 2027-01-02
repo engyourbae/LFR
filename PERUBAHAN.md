@@ -173,3 +173,6 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 - screen.js: aplikasi terpasang juga meminta layar penuh saat disentuh, agar bar HP melayang di atas game.
 - Tanaman baru (js/crops4.js): Kakao (Rahasia), Pisang Raja (Legend), Mangga Harum Manis (Mythic), Kurma Ajwa (Dewa). cache v44.
 - rust/data/config.json disamakan dengan js/config.js (4 tanaman baru, angka 20 tanaman lama); WASM dibangun ulang.
+
+## Tahap 21
+- screen.js: sentuhan pertama setelah panel notifikasi ditutup memulihkan layar penuh. cache v45.
