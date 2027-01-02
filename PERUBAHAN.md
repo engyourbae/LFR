@@ -176,3 +176,6 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 
 ## Tahap 21
 - screen.js: sentuhan pertama setelah panel notifikasi ditutup memulihkan layar penuh. cache v45.
+
+## Tahap 22
+- js/v23.js: Shop dan daftar benih berurutan per tier, tombol harga sejajar, ketuk judul untuk mengulang tutorial. cache v46.
