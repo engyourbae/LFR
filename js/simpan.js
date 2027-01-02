@@ -43,7 +43,7 @@
         await cache.put(a, r);
       }
       if (!gagal) {
-        for (const k of await caches.keys()) if (k !== nama && k !== self.LF_CACHE) await caches.delete(k);
+        for (const k of await caches.keys()) if (k.startsWith('lutio-rust-') && k !== nama && k !== self.LF_CACHE) await caches.delete(k);
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
         if (baru) { location.reload(); return; }
       }
@@ -55,7 +55,10 @@
     const lama = await new Promise(async ok => { try { const q = (await idb()).transaction('f').objectStore('f').get('db'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch (_) { ok(null); } });
     db = new SQL.Database(lama || undefined);
     db.run('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)');
-    const cermin = Object.keys(localStorage);
+    // hanya data game ini: origin github.io dipakai bersama proyek lain
+    db.run("DELETE FROM kv WHERE k NOT GLOB 'lf_*' AND k NOT GLOB 'lfr_*' AND k NOT GLOB 'lutio_rust_*'");
+    db.run('VACUUM');
+    const cermin = Object.keys(localStorage).filter(k => /^(lf_|lfr_|lutio_rust_)/.test(k));
     if (cermin.length) cermin.forEach(k => db.run('INSERT OR REPLACE INTO kv VALUES(?,?)', [k, localStorage.getItem(k)]));
     else { const r = db.exec('SELECT k,v FROM kv'); if (r.length) r[0].values.forEach(([k, v]) => localStorage.setItem(k, v)); }
     nanti();
