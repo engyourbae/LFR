@@ -54,7 +54,7 @@ renderLocRail = function () {
 renderLocRail();
 function buatBlok() {
   if (document.getElementById('blok')) return;
-  const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
+  const SAPU = 12, N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
     .map(s => s.split('.').flatMap((b, r) => [...b].map(c => [r, +c]))).filter(b => b.length);
   const WARNA = ['#ff6b5e', '#ffb52e', '#55c95a', '#45a7ff', '#b477ff'], KATA = ['Bagus!', 'Keren!', 'Savage!', 'Maniac!', 'Legendary!', 'Sempurna!'];
   const pic = CROPS.filter(c => !c.grade).slice(0, 5).map(c => iconURL(c.id, null, 0, 'item'));
@@ -81,6 +81,8 @@ function buatBlok() {
   #blok .bp-kartu{display:grid;grid-template:repeat(4,3.8vh)/repeat(4,3.8vh);gap:2px;padding:1.2vh 14px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
   #blok button{font:inherit;padding:1.5vh 22px;border:0;border-radius:99px;background:#ffd24a;color:#3a2a00}
   #blok .bp-kata{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:46px;color:#ffe55c;text-shadow:0 4px 0 #a3420a;pointer-events:none}
+  #blok .bp-3d{position:absolute;left:0;right:0;top:32%;z-index:5;text-align:center;pointer-events:none;font-family:Fredoka,sans-serif;line-height:1.1}
+  #blok .bp-3d b{display:block;font-size:min(13vw,19vh);letter-spacing:3px;-webkit-text-stroke:1px #fff}#blok .bp-3d small{display:block;color:#fff;text-shadow:0 2px 0 #000,0 4px 8px #000;font-size:min(5vw,7vh);letter-spacing:6px}
   #blok .bp-serpih{position:fixed;width:10px;height:10px;border-radius:3px;pointer-events:none}
   #blok .bp-kalah{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-size:24px}</style>
   <div class="bp-papan"></div><div class="bp-sisi"><div class="bp-nilai"></div><div class="bp-baki"></div><button data-x>Kembali ke kebun</button></div>`;
@@ -137,7 +139,7 @@ function buatBlok() {
   const isi = () => {
     const cocok = BENTUK.filter(b => tempat(b).length), pecahan = cocok.filter(bisaPecah);
     // balok pertama pasti muat; dua lainnya kadang acak penuh, jadi tetap bisa kalah
-    tangan = [0, 1, 2].map(n => ({ b: pilih(pecahan.length && Math.random() < 0.45 ? pecahan : cocok.length && (n === 0 || Math.random() < 0.75) ? cocok : BENTUK), v: Math.random() * pic.length | 0 }));
+    tangan = [0, 1, 2].map(n => ({ b: pilih(pecahan.length && Math.random() < 0.85 ? pecahan : cocok.length && (n === 0 || Math.random() < 0.75) ? cocok : BENTUK), v: Math.random() * pic.length | 0 }));
   };
   function mulai() { grid = Array(N * N).fill(-1); skor = 0; runtun = 0; isi(); lukis(); info(); }
   let pos = null;   // posisi bayangan terakhir
@@ -183,6 +185,17 @@ function buatBlok() {
     const d = document.createElement('div'); d.className = 'bp-kata'; d.textContent = teks; el.appendChild(d);
     d.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.3 }, { transform: 'scale(1)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-50px)', opacity: 0 }], 1100).onfinish = () => d.remove();
   }
+  function seru3d(teks, i) {   // tipografi 3D: lapisan bayangan jadi tebal huruf, masuk sambil berputar
+    el.querySelectorAll('.bp-3d').forEach(x => x.remove());
+    const [muka, sisi] = [['#fff06a', '#b8510a'], ['#ff8df0', '#7a1470'], ['#8ffbff', '#0b5c91']][i];
+    const d = document.createElement('div'); d.className = 'bp-3d';
+    d.style.cssText = `color:${muka};text-shadow:${Array.from({ length: 10 }, (_, k) => `0 ${k + 1}px 0 ${sisi}`).join(',')},0 18px 18px rgba(0,0,0,.55)`;
+    d.innerHTML = `<b>${teks}</b><small>PECAH SEMUA</small>`; el.appendChild(d);
+    const p = 'perspective(600px) ';
+    d.animate([{ transform: p + 'rotateX(85deg) scale(.2)', opacity: 0 }, { transform: p + 'rotateX(-18deg) scale(1.25)', opacity: 1, offset: 0.2 },
+      { transform: p + 'rotateX(14deg) rotateY(-14deg) scale(1)', opacity: 1, offset: 0.4 }, { transform: p + 'rotateX(14deg) rotateY(14deg) scale(1.05)', opacity: 1, offset: 0.82 },
+      { transform: p + 'translateY(-60px) scale(1.3)', opacity: 0 }], 2200).onfinish = () => d.remove();
+  }
   function kilau() {   // dua cincin cahaya dari tengah papan (hanya transform + opacity, ringan)
     const q = papan.getBoundingClientRect();
     ['#ffe55c', '#7ff6ff'].forEach((w, i) => {
@@ -200,13 +213,16 @@ function buatBlok() {
     const L = garisPenuh(grid), n = L.length;
     if (n) {
       const kena = [...new Set(L.flat())];
+      // sapu bersih: kalau sisa balok di luar baris yang pecah cuma sedikit, ikut meledak semua
+      const sisa = grid.map((v, i) => v >= 0 && !kena.includes(i) ? i : -1).filter(i => i >= 0);
+      if (sisa.length <= SAPU) kena.push(...sisa);
       kena.forEach((k, i) => pecah(k, i * 18)); kena.forEach(k => { grid[k] = -1; });
       const bersih = grid.every(v => v < 0);   // tidak ada balok lain tersisa
       if (bersih) runtun++;
       const b = ((garis + n) / 10 | 0) - (garis / 10 | 0); garis += n;
       skor += n * n * 100 + (bersih ? 1000 * runtun : 0); state.coins += n * n * 100; state.diamonds += b; save();
       setTimeout(lukis, kena.length * 18 + 320);
-      if (bersih) { seru(['Savage!', 'Maniac!', 'Legendary!'][Math.min(2, runtun - 1)] + ' CLEAR!'); kilau(); } else seru('+' + n * n * 100);
+      if (bersih) { seru3d(['SAVAGE!', 'MANIAC!', 'LEGENDARY!'][Math.min(2, runtun - 1)], Math.min(2, runtun - 1)); kilau(); } else seru('+' + n * n * 100);
       pecahSuara(kena.length);
       if (bersih) [1047, 1319, 1568, 2093].forEach((f, i) => nada(f, 0.4 + i * 0.09, 0.4, 0.09));
     }
