@@ -115,12 +115,23 @@ let lastNoSeed = 0;
 
 /* ---------- Shop ---------- */
 let shopTab = 'koin', shopSig = '';
-function setShopTab(t) { shopTab = t; renderShop(); }
+function setShopTab(t) {
+  if (t === shopTab) return;
+  shopTab = t; renderShop();
+  const p = document.querySelector('#shopBody .tabs .pil');   // pil meluncur dari sisi sebelumnya
+  if (p && p.animate) p.animate([{ transform: `translateX(${t === 'koin' ? 100 : 0}%)` }, { transform: `translateX(${t === 'koin' ? 0 : 100}%)` }], { duration: 260, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+}
+/* geser kiri/kanan di dalam Shop untuk pindah tab */
+(function () {
+  const b = document.getElementById('shopBody'); if (!b) return; let x = 0, y = 0;
+  b.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  b.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) setShopTab(dx < 0 ? 'berlian' : 'koin'); }, { passive: true });
+})();
 function shopItems() { return CROPS.filter(c => shopTab === 'koin' ? (!c.secret || c.grade === 'misi') : (c.secret && c.grade !== 'misi')); }
 function renderShop() {
   const body = $('shopBody'); if (!body) return;
   let h = `<div class="sumbar"><span>${ic('coin', 16)} Koin <b>${fmtCoin(state.coins)}</b></span><span>${ic('gem', 16)} Berlian <b>${state.diamonds}</b></span></div>` +
-    `<div class="tabs"><button class="tab${shopTab === 'koin' ? ' on' : ''}" onclick="setShopTab('koin')">Benih (Koin)</button><button class="tab${shopTab === 'berlian' ? ' on' : ''}" onclick="setShopTab('berlian')">Benih Premium (Berlian)</button></div>` +
+    `<div class="tabs" data-on="${shopTab}"><i class="pil"></i><button class="tab${shopTab === 'koin' ? ' on' : ''}" onclick="setShopTab('koin')">${ic('coin', 20)} Benih Koin</button><button class="tab${shopTab === 'berlian' ? ' on' : ''}" onclick="setShopTab('berlian')">${ic('gem', 20)} Benih Premium</button></div>` +
     `<p class="note">${shopTab === 'koin' ? 'Benih terpakai tiap kali menanam. Saat panen ada peluang acak benihnya kembali; kalau kurang, beli di sini.' : 'Benih langka hanya bisa dibeli dengan berlian. Membeli benih yang belum ditemukan langsung membukanya.'}</p><div class="shop-grid">`;
   shopItems().forEach(c => {
     const g = gradeOf(c), gr = g ? GRADES[g] : null, open = isCropOpen(c), n = seedCount(c.id), dia = shopTab === 'berlian', price = dia ? SEED_DIA[g] : seedCoinPrice(c);

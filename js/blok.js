@@ -5,11 +5,14 @@ window.bukaBlok = function () {
     .map(s => s.split('.').flatMap((b, r) => [...b].map(c => [r, +c]))).filter(b => b.length);
   const WARNA = ['#ff6b5e', '#ffb52e', '#55c95a', '#45a7ff', '#b477ff'], KATA = ['Bagus!', 'Keren!', 'Savage!', 'Maniac!', 'Legendary!', 'Sempurna!'];
   const pic = CROPS.filter(c => !c.grade).slice(0, 5).map(c => iconURL(c.id, null, 0, 'item'));
-  const asli = renderer.render; renderer.render = () => {};
+  /* kebun berhenti total (loop game + gambar latar); hanya pertumbuhan tanaman yang dihitung tiap detik */
+  window.KARTU_AKTIF = true; document.body.classList.add('bp-main');
+  let lalu = Date.now(); const hitung = () => { const kini = Date.now(); updateGrowth((kini - lalu) / 1000); lalu = kini; }, jam = setInterval(hitung, 1000);
   let grid, tangan, skor, runtun, garis = 0, seret = -1, sasar = null, rekor = 0;
   try { rekor = +localStorage.getItem('lf_blok_rekor') || 0; } catch (e) {}
   const el = document.createElement('div'); el.id = 'blok';
-  el.innerHTML = `<style>#blok{position:fixed;inset:0;z-index:9999;background:radial-gradient(#3d6b3a,#1b2f1c);color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;font-weight:800;touch-action:none;user-select:none;overflow:hidden}
+  el.innerHTML = `<style>body.bp-main>:not(#blok){visibility:hidden!important}body.bp-main>:not(#blok) *{animation-play-state:paused!important;visibility:hidden!important}
+  #blok{position:fixed;inset:0;z-index:9999;background:radial-gradient(#3d6b3a,#1b2f1c);color:#fff;display:flex;gap:18px;align-items:center;justify-content:center;font-weight:800;touch-action:none;user-select:none;overflow:hidden}
   #blok .bp-papan{width:min(90vh,56vw);flex:none;box-sizing:border-box;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:3px;padding:6px;border-radius:14px;background:#122214;box-shadow:0 8px 0 #0a150c}
   #blok .bp-s{border-radius:7px;background:#21391f}
   #blok .bp-b{background:var(--p) center/165% no-repeat,var(--w);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 4px 0 0 rgba(255,255,255,.22),inset -4px 0 0 rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.34)}
@@ -129,7 +132,7 @@ window.bukaBlok = function () {
     }, 700);
   }
   el.onclick = e => {
-    if (e.target.dataset.x !== undefined) { renderer.render = asli; if (ac) ac.close(); ac = keluar = null; el.remove(); updateHud(); }
+    if (e.target.dataset.x !== undefined) { clearInterval(jam); hitung(); window.KARTU_AKTIF = false; document.body.classList.remove('bp-main'); if (ac) ac.close(); ac = keluar = null; el.remove(); updateHud(); }
     else if (e.target.dataset.u !== undefined) { el.querySelector('.bp-kalah').remove(); mulai(); }
   };
   el.onpointerdown = e => { const d = e.target.closest('[data-t]'); if (!d || !tangan[+d.dataset.t]) return; seret = +d.dataset.t; pos = null; el.setPointerCapture(e.pointerId); d.style.borderColor = '#ffd24a'; nada(587, 0, 0.07); };
