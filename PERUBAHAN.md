@@ -165,3 +165,11 @@ Terukur di Chromium headless (tiruan layar HP, resolusi sama 1.5, waktu gambar p
 
 ## Tahap 18
 - Saat bar HP/notifikasi muncul di layar penuh, game tidak lagi turun: posisinya ditahan, bar hanya menimpa bagian atas. cache v42.
+
+## Tahap 19
+- Nomor versi dinaikkan. sw.js memuat aset.js?v=43 supaya service worker lama pasti mengenali versi baru. cache v43.
+
+## Tahap 20
+- screen.js: aplikasi terpasang juga meminta layar penuh saat disentuh, agar bar HP melayang di atas game.
+- Tanaman baru (js/crops4.js): Kakao (Rahasia), Pisang Raja (Legend), Mangga Harum Manis (Mythic), Kurma Ajwa (Dewa). cache v44.
+- rust/data/config.json disamakan dengan js/config.js (4 tanaman baru, angka 20 tanaman lama); WASM dibangun ulang.
