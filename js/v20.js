@@ -77,6 +77,15 @@
   (async () => {
     const teks = document.getElementById('muatTeks'); if (teks) teks.textContent = 'Menyiapkan gambar 3D…';
     try { if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise(ok => setTimeout(ok, 6000))]); } catch (_) { }
+    // gambar semua ikon benih sekarang (tersimpan di iconCache), agar menu Benih & Shop langsung tampil
+    for (let i = 0; i < CROPS.length; i++) {
+      if (teks) teks.textContent = 'Menggambar benih ' + (i + 1) + '/' + CROPS.length + '…';
+      await new Promise(ok => setTimeout(ok, 0));
+      const p = Math.max(+layar.style.getPropertyValue('--p') || 0, 0.9 + 0.09 * i / CROPS.length), persen = document.getElementById('muatPersen');
+      layar.style.setProperty('--p', p.toFixed(3)); if (persen) persen.textContent = Math.round(p * 100) + '%';
+      const url = iconURL(CROPS[i].id, null, 0, 'plant');
+      if (url) { const im = new Image(); im.src = url; if (im.decode) await im.decode().catch(() => {}); }
+    }
     let lancar = 0, lalu = performance.now(); const mulai = lalu;
     (function tunggu(now) {
       lancar = now - lalu < 60 ? lancar + 1 : 0; lalu = now;

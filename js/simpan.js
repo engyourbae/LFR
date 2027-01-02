@@ -14,7 +14,7 @@
   };
   const layar = document.getElementById('loading'), teks = document.getElementById('muatTeks'), tips = document.getElementById('muatTips');
   const ver = document.getElementById('muatVer'); if (ver) ver.textContent = String(self.LF_CACHE).replace('lutio-rust-', '');
-  const maju = (p, t) => { const persen = document.getElementById('muatPersen'); if (persen) persen.textContent = Math.round(p * 100) + '%'; if (layar) layar.style.setProperty('--p', p.toFixed(3)); if (teks && t) teks.textContent = t; };
+  const maju = (p, t) => { p = Math.max(p, +(layar && layar.style.getPropertyValue('--p')) || 0); const persen = document.getElementById('muatPersen'); if (persen) persen.textContent = Math.round(p * 100) + '%'; if (layar) layar.style.setProperty('--p', p.toFixed(3)); if (teks && t) teks.textContent = t; };
   const TIPS = ['Siram lagi saat air habis: tumbuhnya 2x lebih cepat.', 'Pupuk memotong 35% sisa waktu.', 'Map Kilat paling cepat untuk grinding.', 'Tanaman berumur panjang memberi berlian.', 'Bobi menjaga kebun dari hama.'];
   let n = Math.floor(Math.random() * TIPS.length);
   const ganti = () => { if (tips) tips.textContent = TIPS[n++ % TIPS.length]; }; ganti(); setInterval(ganti, 2500);
@@ -71,5 +71,5 @@
     window.LutioCore = (await WebAssembly.instantiate(await r.arrayBuffer(), {})).instance.exports;
   } catch (e) { return bootFail('Modul Rust gagal dimuat: ' + e.message); }
   let jadi = 0;
-  GAME.forEach(n => { const s = document.createElement('script'); s.src = './js/' + n + '.js'; s.async = false; s.onload = () => maju(0.72 + ++jadi / GAME.length * 0.28); document.body.appendChild(s); });
+  GAME.forEach(n => { const s = document.createElement('script'); s.src = './js/' + n + '.js'; s.async = false; s.onload = () => maju(0.72 + ++jadi / GAME.length * 0.18); document.body.appendChild(s); });
 })();

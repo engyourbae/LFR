@@ -432,7 +432,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
   try { step(dt); } catch (err) { if (!frameErr++) console.error(err); }
   try { renderer.render(scene, camera); } catch (err) { if (!frameErr++) console.error(err); }
-  if (firstFrame) { firstFrame = false; const ld = document.getElementById('loading'); setTimeout(() => ld && ld.remove(), 20000); }   // normalnya ditutup js/v20.js; ini cadangan agar tidak macet
+  if (firstFrame) { firstFrame = false; const ld = document.getElementById('loading'); setTimeout(() => ld && ld.remove(), 45000); }   // normalnya ditutup js/v20.js; ini cadangan agar tidak macet
 }
 applyLocation(); renderLocRail(); updateHud();
 requestAnimationFrame(loop);
