@@ -54,7 +54,7 @@ renderLocRail = function () {
 renderLocRail();
 function buatBlok() {
   if (document.getElementById('blok')) return;
-  const SAPU = 12, N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
+  const N = 8, BENTUK = ['0', '01', '0.1', '012', '0.1.2', '01.1', '01.0', '0.01', '1.01', '01.01', '0123', '0.1.2.3', '012.1', '01.12', '12.01', '012.0.0', '012..', '012.012']
     .map(s => s.split('.').flatMap((b, r) => [...b].map(c => [r, +c]))).filter(b => b.length);
   const WARNA = ['#ff6b5e', '#ffb52e', '#55c95a', '#45a7ff', '#b477ff'], KATA = ['Bagus!', 'Keren!', 'Savage!', 'Maniac!', 'Legendary!', 'Sempurna!'];
   const pic = CROPS.filter(c => !c.grade).slice(0, 5).map(c => iconURL(c.id, null, 0, 'item'));
@@ -139,7 +139,11 @@ function buatBlok() {
   const isi = () => {
     const cocok = BENTUK.filter(b => tempat(b).length), pecahan = cocok.filter(bisaPecah);
     // balok pertama pasti muat; dua lainnya kadang acak penuh, jadi tetap bisa kalah
-    tangan = [0, 1, 2].map(n => ({ b: pilih(pecahan.length && Math.random() < 0.85 ? pecahan : cocok.length && (n === 0 || Math.random() < 0.75) ? cocok : BENTUK), v: Math.random() * pic.length | 0 }));
+    tangan = [0, 1, 2].map(n => ({ b: pilih(pecahan.length && Math.random() < 0.6 ? pecahan : cocok.length && (n === 0 || Math.random() < 0.75) ? cocok : BENTUK), v: Math.random() * pic.length | 0 }));
+    // bantuan ringan: kadang beri balok penuntas, jadi papan bisa habis kalau ditaruh di tempat yang tepat
+    const tuntas = cocok.filter(b => tempat(b).some(([r, c]) => { const g = grid.slice(); b.forEach(([y, x]) => { g[(r + y) * N + c + x] = 0; }); const kena = new Set(garisPenuh(g).flat()); return kena.size && g.every((v, k) => v < 0 || kena.has(k)); }));
+    if (tuntas.length && Math.random() < 0.5) tangan[0].b = pilih(tuntas);
+    else if (grid.every(v => v < 0) && Math.random() < 0.12) tangan[0].b = tangan[1].b = BENTUK.find(b => b.length === 4 && b.every(p => p[0] === 0));   // dua balok panjang = satu baris penuh
   };
   function mulai() { grid = Array(N * N).fill(-1); skor = 0; runtun = 0; isi(); lukis(); info(); }
   let pos = null;   // posisi bayangan terakhir
@@ -213,9 +217,6 @@ function buatBlok() {
     const L = garisPenuh(grid), n = L.length;
     if (n) {
       const kena = [...new Set(L.flat())];
-      // sapu bersih: kalau sisa balok di luar baris yang pecah cuma sedikit, ikut meledak semua
-      const sisa = grid.map((v, i) => v >= 0 && !kena.includes(i) ? i : -1).filter(i => i >= 0);
-      if (sisa.length <= SAPU) kena.push(...sisa);
       kena.forEach((k, i) => pecah(k, i * 18)); kena.forEach(k => { grid[k] = -1; });
       const bersih = grid.every(v => v < 0);   // tidak ada balok lain tersisa
       if (bersih) runtun++;
