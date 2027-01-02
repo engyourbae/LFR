@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" role="img" aria-label="Luti'O Farmstead">
+<style>
+text{font-family:Segoe UI,Arial,sans-serif;font-weight:800;text-anchor:middle}
+.a{animation:goyang 3s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.w{animation:geser 14s linear infinite}
+.m{animation:denyut 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.j{animation:warna 6s linear infinite}
+@keyframes goyang{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes geser{from{transform:translateX(-200px)}to{transform:translateX(1000px)}}
+@keyframes denyut{50%{transform:scale(1.12)}}
+@keyframes warna{0%,100%{fill:#fff3b0}33%{fill:#ffb3d1}66%{fill:#a8f0ff}}
+</style>
+<defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9f5"/><stop offset="1" stop-color="#c9f1ff"/></linearGradient>
+<g id="t"><path d="M0 0v-34" stroke="#2f7d32" stroke-width="5"/><ellipse cx="-11" cy="-24" rx="12" ry="6" fill="#4caf50"/><ellipse cx="11" cy="-32" rx="12" ry="6" fill="#66bb6a"/><circle cy="-42" r="9" fill="#ff5252"/></g></defs>
+<rect width="900" height="260" rx="18" fill="url(#l)"/>
+<circle class="m" cx="820" cy="55" r="32" fill="#ffd54f"/>
+<g class="w" fill="#fff" opacity=".85"><circle cx="40" cy="55" r="22"/><circle cx="70" cy="45" r="28"/><circle cx="100" cy="57" r="20"/></g>
+<text class="j" x="450" y="100" font-size="56" stroke="#16301f" stroke-width="8" paint-order="stroke">Luti'O Farmstead</text>
+<text x="450" y="138" font-size="20" fill="#16301f">Tanam · Siram · Panen · Mutasi</text>
+<path d="M0 200Q225 165 450 195T900 190V242Q900 260 882 260H18Q0 260 0 242Z" fill="#5cb85c"/>
+<g transform="translate(110 220)"><use href="#t" class="a"/></g><g transform="translate(270 235)"><use href="#t" class="a" style="animation-delay:-.6s"/></g><g transform="translate(450 225)"><use href="#t" class="a" style="animation-delay:-1.2s"/></g><g transform="translate(630 238)"><use href="#t" class="a" style="animation-delay:-1.8s"/></g><g transform="translate(790 218)"><use href="#t" class="a" style="animation-delay:-2.4s"/></g>
+</svg>
